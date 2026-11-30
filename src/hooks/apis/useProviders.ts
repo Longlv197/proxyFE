@@ -182,18 +182,41 @@ export const useProviderApiTransactions = (
   })
 }
 
-// Hook để lấy lịch sử giao dịch nạp tiền của provider
-export const useProviderTransactions = (providerId?: number | string, enabled: boolean = true) => {
+// Khoảng ngày lọc giao dịch NCC — dạng dd-mm-yyyy (giống DateRangeFilter). Rỗng = toàn thời gian.
+export type ProviderTxRange = { start?: string; end?: string }
+
+// Báo cáo giao dịch THẬT tại NCC theo khoảng ngày → { summary, data }.
+// NCC không lọc ngày được nên BE tự lật trang: khoảng gần đây ~1s, "toàn thời gian" có thể ~30s (BE cache 5 phút).
+export const useProviderTransactionReport = (providerCode?: string, range: ProviderTxRange = {}, enabled: boolean = true) => {
   const axiosAuth = useAxiosAuth()
 
   return useQuery({
-    queryKey: ['topupHistory', providerId],
+    queryKey: ['providerTransactionReport', providerCode, range.start, range.end],
+    enabled: enabled && !!providerCode,
+    retry: false,
+    refetchOnWindowFocus: false,
+    staleTime: 5 * 60 * 1000,
+    queryFn: async () => {
+      const res = await axiosAuth.get(`/provider-transactions/${providerCode}/report`, { params: range, timeout: 90000 })
+
+      return res?.data
+    }
+  })
+}
+
+// Hook để lấy lịch sử giao dịch nạp tiền của provider (lọc ngày tuỳ chọn)
+export const useProviderTransactions = (providerId?: number | string, enabled: boolean = true, range: ProviderTxRange = {}) => {
+  const axiosAuth = useAxiosAuth()
+
+  return useQuery({
+    queryKey: ['topupHistory', providerId, range.start, range.end],
     queryFn: async () => {
       if (!providerId) return []
 
       try {
         // Gọi API get-topup-history/{id} với path parameter
         const res = await axiosAuth.get(`/get-topup-history/${providerId}`, {
+          params: range,
           timeout: 10000 // Timeout 10 giây
         })
 

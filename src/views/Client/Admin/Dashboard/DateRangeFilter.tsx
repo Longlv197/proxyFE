@@ -7,10 +7,13 @@ import DatePicker from 'react-datepicker'
 import 'react-datepicker/dist/react-datepicker.css'
 import { Calendar } from 'lucide-react'
 
-type PresetKey = 'today' | '7days' | '30days' | 'this_month' | 'all_time'
+export type PresetKey = 'today' | '7days' | '30days' | 'this_month' | 'all_time'
 
 interface DateRangeFilterProps {
   onFilterChange: (params: { start?: string; end?: string }) => void
+
+  /** Mốc chọn sẵn lúc mở (chỉ tô nút — cha tự đặt khoảng ngày khởi đầu khớp, xem `presetRange`). Mặc định 'all_time'. */
+  defaultPreset?: PresetKey
 }
 
 const PRESETS: { key: PresetKey; label: string }[] = [
@@ -30,8 +33,38 @@ function formatDateParam(date: Date): string {
 return `${d}-${m}-${y}`
 }
 
-export default function DateRangeFilter({ onFilterChange }: DateRangeFilterProps) {
-  const [activePreset, setActivePreset] = useState<PresetKey>('all_time')
+/** Khoảng ngày {start,end} (dd-mm-yyyy) của 1 mốc chọn sẵn; 'all_time' → {} */
+export function presetRange(key: PresetKey): { start?: string; end?: string } {
+  const now = new Date()
+
+  if (key === 'all_time') return {}
+
+  let start: Date
+
+  switch (key) {
+    case 'today':
+      start = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+      break
+    case '7days':
+      start = new Date(now)
+      start.setDate(start.getDate() - 6)
+      break
+    case '30days':
+      start = new Date(now)
+      start.setDate(start.getDate() - 29)
+      break
+    case 'this_month':
+      start = new Date(now.getFullYear(), now.getMonth(), 1)
+      break
+    default:
+      start = now
+  }
+
+  return { start: formatDateParam(start), end: formatDateParam(now) }
+}
+
+export default function DateRangeFilter({ onFilterChange, defaultPreset = 'all_time' }: DateRangeFilterProps) {
+  const [activePreset, setActivePreset] = useState<PresetKey>(defaultPreset)
   const [startDate, setStartDate] = useState<Date | null>(null)
   const [endDate, setEndDate] = useState<Date | null>(null)
 
@@ -39,38 +72,7 @@ export default function DateRangeFilter({ onFilterChange }: DateRangeFilterProps
     setActivePreset(key)
     setStartDate(null)
     setEndDate(null)
-
-    const now = new Date()
-
-    if (key === 'all_time') {
-      onFilterChange({})
-      
-return
-    }
-
-    let start: Date
-    const end = now
-
-    switch (key) {
-      case 'today':
-        start = new Date(now.getFullYear(), now.getMonth(), now.getDate())
-        break
-      case '7days':
-        start = new Date(now)
-        start.setDate(start.getDate() - 6)
-        break
-      case '30days':
-        start = new Date(now)
-        start.setDate(start.getDate() - 29)
-        break
-      case 'this_month':
-        start = new Date(now.getFullYear(), now.getMonth(), 1)
-        break
-      default:
-        start = now
-    }
-
-    onFilterChange({ start: formatDateParam(start), end: formatDateParam(end) })
+    onFilterChange(presetRange(key))
   }
 
   const applyCustomRange = (start: Date | null, end: Date | null) => {

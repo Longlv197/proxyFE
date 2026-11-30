@@ -4,7 +4,7 @@ import { useMemo, useState, useEffect } from 'react'
 
 import Image from 'next/image'
 
-import { Clock3, List, X, Loader2 } from 'lucide-react'
+import { Clock3, List, X, Loader2, ArrowDownCircle, ArrowUpCircle, Hourglass, Receipt } from 'lucide-react'
 
 import {
   useReactTable,
@@ -22,8 +22,34 @@ import Pagination from '@mui/material/Pagination'
 import Dialog from '@mui/material/Dialog'
 import { Button } from '@mui/material'
 
-import { useProviderTransactions, useProviderApiTransactions } from '@/hooks/apis/useProviders'
+import { useProviderTransactions, useProviderApiTransactions, useProviderTransactionReport } from '@/hooks/apis/useProviders'
+import type { ProviderTxRange } from '@/hooks/apis/useProviders'
 import { formatDateTimeLocal } from '@/utils/formatDate'
+import DateRangeFilter, { presetRange } from '@/views/Client/Admin/Dashboard/DateRangeFilter'
+
+const PROV_PAGE_SIZE = 20
+const fmtVnd = (n: number) => `${new Intl.NumberFormat('vi-VN').format(Math.round(n || 0))} đ`
+
+// Card báo cáo nhỏ trên đầu bảng giao dịch
+function StatCard({ icon, label, value, sub, tone }: { icon: React.ReactNode; label: string; value: string; sub?: string; tone: 'green' | 'red' | 'amber' | 'gray' }) {
+  const toneCls = {
+    green: 'bg-green-50 text-green-700',
+    red: 'bg-red-50 text-red-700',
+    amber: 'bg-amber-50 text-amber-700',
+    gray: 'bg-gray-100 text-gray-700'
+  }[tone]
+
+  return (
+    <div className='flex items-center gap-3 rounded-xl border border-gray-100 bg-white p-3 shadow-sm'>
+      <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${toneCls}`}>{icon}</div>
+      <div className='min-w-0'>
+        <div className='text-xs text-gray-500'>{label}</div>
+        <div className='truncate text-base font-bold text-gray-800'>{value}</div>
+        {sub && <div className='text-xs text-gray-400'>{sub}</div>}
+      </div>
+    </div>
+  )
+}
 
 interface TransactionModalProps {
   open: boolean
@@ -37,13 +63,28 @@ export default function TransactionModal({ open, onClose, providerId, providerNa
   // Tab: 'local' = giao dịch nạp qua hệ thống mình; 'provider' = giao dịch THẬT tại NCC (HomeProxy)
   const [tab, setTab] = useState<'local' | 'provider'>('local')
   const [provPage, setProvPage] = useState(1)
-  const provFetch = useProviderApiTransactions(providerCode, provPage, 20, open && tab === 'provider' && !!providerCode)
-  const provRows: any[] = provFetch.data?.data || []
-  const provHasNext: boolean = provFetch.data?.has_next || false
-  const provTotal: number = provFetch.data?.total || 0
+
+  // Lọc ngày dùng chung 2 tab — mặc định 30 ngày (toàn thời gian ở tab NCC phải lật hết ~46 trang NCC, chậm).
+  const [range, setRange] = useState<ProviderTxRange>(() => presetRange('30days'))
+  const hasRange = !!(range.start && range.end)
+
+  // Tab NCC: báo cáo theo khoảng ngày (card + bảng khi có lọc ngày). Toàn thời gian → bảng phân trang thẳng NCC như cũ.
+  const report = useProviderTransactionReport(providerCode, range, open && tab === 'provider' && !!providerCode)
+  const provFetch = useProviderApiTransactions(providerCode, provPage, PROV_PAGE_SIZE, open && tab === 'provider' && !!providerCode && !hasRange)
+  const reportRows: any[] = report.data?.data || []
+
+  const provRows: any[] = hasRange
+    ? reportRows.slice((provPage - 1) * PROV_PAGE_SIZE, provPage * PROV_PAGE_SIZE)
+    : provFetch.data?.data || []
+
+  const provHasNext: boolean = hasRange ? provPage * PROV_PAGE_SIZE < reportRows.length : provFetch.data?.has_next || false
+  const provTotal: number = hasRange ? reportRows.length : provFetch.data?.total || 0
+  const provLoading = hasRange ? report.isLoading : provFetch.isLoading
+  const provError = hasRange ? report.isError : provFetch.isError
+  const provSummary = report.data?.summary
 
   useEffect(() => {
-    if (open) { setTab('local'); setProvPage(1) }
+    if (open) { setTab('local'); setProvPage(1); setRange(presetRange('30days')) }
   }, [open, providerId])
 
   const [columnFilters, setColumnFilters] = useState<any[]>([])
@@ -57,7 +98,23 @@ export default function TransactionModal({ open, onClose, providerId, providerNa
 
   // Gọi API get-topup-history - chỉ gọi khi modal mở và có providerId
   const shouldFetch = useMemo(() => open && !!providerId, [open, providerId])
-  const { data: transactions = [], isLoading, isError, error } = useProviderTransactions(providerId, shouldFetch)
+  const { data: transactions = [], isLoading, isError, error } = useProviderTransactions(providerId, shouldFetch, range)
+
+  // Báo cáo tab "Giao dịch của tôi" — tính từ danh sách đã lọc ngày ở BE
+  const localSummary = useMemo(() => {
+    const s = { success: 0, successCount: 0, pending: 0, pendingCount: 0, failedCount: 0 }
+
+    for (const t of transactions as any[]) {
+      const st = String(t?.status || '').toLowerCase()
+      const amt = Number(t?.amount) || 0
+
+      if (st === 'success' || st === 'completed') { s.success += amt; s.successCount++ }
+      else if (st === 'pending') { s.pending += amt; s.pendingCount++ }
+      else if (st === 'failed' || st === 'error' || st === 'canceled') s.failedCount++
+    }
+
+    return s
+  }, [transactions])
 
   const columns = useMemo(
     () => [
@@ -154,6 +211,12 @@ return (
     getFacetedUniqueValues: getFacetedUniqueValues()
   })
 
+  // Đổi khoảng ngày → về trang 1 cả 2 tab
+  useEffect(() => {
+    setProvPage(1)
+    setPagination(p => ({ ...p, pageIndex: 0 }))
+  }, [range.start, range.end])
+
   const { pageIndex, pageSize } = table.getState().pagination
   const totalRows = table.getFilteredRowModel().rows.length
   const startRow = pageIndex * pageSize + 1
@@ -203,6 +266,41 @@ return (
           </button>
         </div>
 
+        {/* Lọc ngày dùng chung 2 tab */}
+        <div className='px-4 pt-3'>
+          <DateRangeFilter defaultPreset='30days' onFilterChange={setRange} />
+        </div>
+
+        {/* Card báo cáo */}
+        {tab === 'local' && !isLoading && !isError && (
+          <div className='grid grid-cols-2 gap-3 px-4 pt-3 lg:grid-cols-4'>
+            <StatCard icon={<ArrowDownCircle size={18} />} tone='green' label='Đã nạp thành công' value={fmtVnd(localSummary.success)} sub={`${localSummary.successCount} giao dịch`} />
+            <StatCard icon={<Hourglass size={18} />} tone='amber' label='Đang xử lý' value={fmtVnd(localSummary.pending)} sub={`${localSummary.pendingCount} giao dịch`} />
+            <StatCard icon={<X size={18} />} tone='red' label='Thất bại / huỷ' value={`${localSummary.failedCount}`} sub='giao dịch' />
+            <StatCard icon={<Receipt size={18} />} tone='gray' label='Tổng giao dịch' value={`${(transactions as any[]).length}`} sub={hasRange ? `${range.start} → ${range.end}` : 'Toàn thời gian'} />
+          </div>
+        )}
+        {tab === 'provider' && (
+          report.isLoading ? (
+            <div className='flex items-center gap-2 px-4 pt-3 text-sm text-gray-500'>
+              <Loader2 size={16} className='animate-spin' />
+              Đang tổng hợp báo cáo từ nhà cung cấp{!hasRange ? ' (toàn thời gian có thể mất ~30 giây)' : ''}...
+            </div>
+          ) : provSummary ? (
+            <div className='px-4 pt-3'>
+              <div className='grid grid-cols-2 gap-3 lg:grid-cols-4'>
+                <StatCard icon={<ArrowDownCircle size={18} />} tone='green' label='Đã nạp vào NCC' value={fmtVnd(provSummary.topup_total)} sub={`${provSummary.topup_count} lần nạp`} />
+                <StatCard icon={<ArrowUpCircle size={18} />} tone='red' label='Đã chi mua proxy' value={fmtVnd(provSummary.spend_total)} sub={`${provSummary.spend_count} giao dịch`} />
+                <StatCard icon={<Hourglass size={18} />} tone='amber' label='Đang chờ' value={fmtVnd(provSummary.pending_total)} sub={`${provSummary.pending_count} giao dịch`} />
+                <StatCard icon={<Receipt size={18} />} tone='gray' label='Nạp − chi' value={`${provSummary.topup_total - provSummary.spend_total >= 0 ? '+' : ''}${fmtVnd(provSummary.topup_total - provSummary.spend_total)}`} sub={`${provSummary.count} giao dịch trong kỳ`} />
+              </div>
+              {provSummary.truncated && (
+                <div className='mt-2 text-xs text-amber-600'>Chỉ tính 6.000 giao dịch gần nhất — chọn khoảng ngày hẹp hơn để báo cáo đủ.</div>
+              )}
+            </div>
+          ) : null
+        )}
+
         {tab === 'local' && (isLoading ? (
           <div className='p-4 sm:p-6 flex flex-col items-center justify-center min-h-[300px] sm:min-h-[400px]'>
             <Loader2 className='w-10 h-10 sm:w-12 sm:h-12 animate-spin mb-4' style={{ color: 'var(--primary-hover, #f97316)' }} />
@@ -221,7 +319,7 @@ return (
             </div>
           </div>
         ) : (
-          <div className='p-4 sm:p-6 overflow-y-auto max-h-[calc(90vh-80px)]'>
+          <div className='p-4 sm:p-6 overflow-y-auto max-h-[calc(90vh-300px)]'>
             <div className='table-container'>
               <div className='table-wrapper'>
                 <table className='data-table' style={transactions.length === 0 ? { height: '100%' } : {}}>
@@ -318,13 +416,13 @@ return (
         ))}
 
         {tab === 'provider' && (
-          <div className='p-4 sm:p-6 overflow-y-auto max-h-[calc(90vh-120px)]'>
-            {provFetch.isLoading ? (
+          <div className='p-4 sm:p-6 overflow-y-auto max-h-[calc(90vh-300px)]'>
+            {provLoading ? (
               <div className='flex flex-col items-center justify-center min-h-[300px]'>
                 <Loader2 className='w-10 h-10 animate-spin mb-4' style={{ color: 'var(--primary-hover, #f97316)' }} />
                 <p className='text-gray-600 text-sm'>Đang tải giao dịch tại nhà cung cấp...</p>
               </div>
-            ) : provFetch.isError ? (
+            ) : provError ? (
               <div className='text-center text-gray-500 py-10 text-sm'>
                 Nhà cung cấp này chưa hỗ trợ xem lịch sử giao dịch.
               </div>
@@ -376,9 +474,9 @@ return (
                 <div className='flex items-center justify-between mt-4'>
                   <span className='text-sm text-gray-500'>Trang {provPage} · Tổng {provTotal} giao dịch</span>
                   <div className='flex gap-2'>
-                    <Button size='small' variant='outlined' disabled={provPage <= 1 || provFetch.isFetching}
+                    <Button size='small' variant='outlined' disabled={provPage <= 1 || (!hasRange && provFetch.isFetching)}
                       onClick={() => setProvPage(p => Math.max(1, p - 1))}>Trước</Button>
-                    <Button size='small' variant='outlined' disabled={!provHasNext || provFetch.isFetching}
+                    <Button size='small' variant='outlined' disabled={!provHasNext || (!hasRange && provFetch.isFetching)}
                       onClick={() => setProvPage(p => p + 1)}>Sau</Button>
                   </div>
                 </div>

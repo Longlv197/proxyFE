@@ -847,6 +847,14 @@ Bước 2: fetch-partner-proxies (mỗi phút) → Scan AWAITING_PARTNER → G�
 
 ## 13. Changelog - Các vấn đề đã sửa
 
+#### 13.N+94 Lịch sử giao dịch NCC: lọc theo ngày + card báo cáo (30/11/2026)
+
+**Thêm:** modal "Lịch sử giao dịch" (trang NCC) có bộ lọc ngày dùng chung 2 tab (tái dùng `DateRangeFilter` của Dashboard, mặc định 30 ngày) + 4 card báo cáo:
+- Tab "Giao dịch của tôi": Đã nạp thành công · Đang xử lý · Thất bại/huỷ · Tổng giao dịch (lọc ngày ở BE).
+- Tab "Giao dịch tại NCC": Đã nạp vào NCC · Đã chi mua proxy · Đang chờ · Nạp − chi (BE `provider-transactions/{code}/report`). Có lọc ngày → bảng lấy GD của báo cáo, phân trang 20/trang tại FE; "Toàn thời gian" → bảng phân trang thẳng NCC như cũ, card có thể mất ~30s lần đầu.
+**Sửa:** `DateRangeFilter` thêm prop `defaultPreset` + hàm `presetRange()` (Dashboard không đổi — mặc định vẫn "Toàn thời gian").
+**Files:** `src/views/Client/Admin/Provider/TransactionModal.tsx`, `src/views/Client/Admin/Dashboard/DateRangeFilter.tsx`, `src/hooks/apis/useProviders.ts`
+
 #### 13.N+93 Proxy tĩnh ISP: ô Mục đích sử dụng + Quốc gia (27/11/2026)
 
 **Form SP (mục "Proxy tĩnh ISP / Gói NCC"):** chọn gói → tự lấy 2 ô "Mục đích sử dụng" + "Quốc gia" từ NCC (BE `purpose-fields`) điền vào "Tuỳ chọn mua hàng" (thay 2 ô cũ cùng key, giữ ô admin tự thêm; `__raw` giữ depends_on/options_by_parent/source khi Lưu). Khối trạng thái "Đang có N mục đích · M quốc gia" + nút "Lấy (lại) Mục đích & Quốc gia từ NCC" cho SP cũ.
