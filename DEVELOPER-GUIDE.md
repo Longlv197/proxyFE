@@ -853,6 +853,7 @@ Bước 2: fetch-partner-proxies (mỗi phút) → Scan AWAITING_PARTNER → G�
 - Tab "Giao dịch của tôi": Đã nạp thành công · Đang xử lý · Thất bại/huỷ · Tổng giao dịch (lọc ngày ở BE).
 - Tab "Giao dịch tại NCC": Đã nạp vào NCC · Đã chi mua proxy · Đang chờ · Nạp − chi (BE `provider-transactions/{code}/report`). Có lọc ngày → bảng lấy GD của báo cáo, phân trang 20/trang tại FE; "Toàn thời gian" → bảng phân trang thẳng NCC như cũ, card có thể mất ~30s lần đầu.
 **Sửa:** `DateRangeFilter` thêm prop `defaultPreset` + hàm `presetRange()` (Dashboard không đổi — mặc định vẫn "Toàn thời gian").
+**Fix treo trình duyệt khi đổi mốc ngày:** `data: transactions = []` tạo mảng mới mỗi render → react-table tự reset trang → `setPagination` → render lại → lặp vô hạn (chỉ lộ khi query đổi khoá lúc modal đang mở). Dùng hằng `EMPTY_ROWS` + `autoResetPageIndex: false`.
 **Files:** `src/views/Client/Admin/Provider/TransactionModal.tsx`, `src/views/Client/Admin/Dashboard/DateRangeFilter.tsx`, `src/hooks/apis/useProviders.ts`
 
 #### 13.N+93 Proxy tĩnh ISP: ô Mục đích sử dụng + Quốc gia (27/11/2026)

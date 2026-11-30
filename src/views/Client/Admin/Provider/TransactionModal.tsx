@@ -28,6 +28,10 @@ import { formatDateTimeLocal } from '@/utils/formatDate'
 import DateRangeFilter, { presetRange } from '@/views/Client/Admin/Dashboard/DateRangeFilter'
 
 const PROV_PAGE_SIZE = 20
+
+// Mảng rỗng CỐ ĐỊNH — `data = []` tạo mảng mới mỗi render → react-table tưởng dữ liệu đổi → tự reset trang
+// → setPagination → render lại → lặp vô hạn (treo trình duyệt khi đổi khoảng ngày, lúc query mới chưa có data).
+const EMPTY_ROWS: any[] = []
 const fmtVnd = (n: number) => `${new Intl.NumberFormat('vi-VN').format(Math.round(n || 0))} đ`
 
 // Card báo cáo nhỏ trên đầu bảng giao dịch
@@ -98,7 +102,7 @@ export default function TransactionModal({ open, onClose, providerId, providerNa
 
   // Gọi API get-topup-history - chỉ gọi khi modal mở và có providerId
   const shouldFetch = useMemo(() => open && !!providerId, [open, providerId])
-  const { data: transactions = [], isLoading, isError, error } = useProviderTransactions(providerId, shouldFetch, range)
+  const { data: transactions = EMPTY_ROWS, isLoading, isError, error } = useProviderTransactions(providerId, shouldFetch, range)
 
   // Báo cáo tab "Giao dịch của tôi" — tính từ danh sách đã lọc ngày ở BE
   const localSummary = useMemo(() => {
@@ -207,6 +211,7 @@ return (
     getFilteredRowModel: getFilteredRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
+    autoResetPageIndex: false, // tự về trang 1 khi đổi khoảng ngày (effect bên dưới)
     getFacetedRowModel: getFacetedRowModel(),
     getFacetedUniqueValues: getFacetedUniqueValues()
   })
