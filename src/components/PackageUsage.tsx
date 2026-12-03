@@ -9,6 +9,8 @@
  * Dùng chung cho 2 màn để không lệch cách hiện — sửa cách trình bày thì sửa đúng một chỗ.
  * Có THANH TIẾN TRÌNH vì con số trần trụi ("0.04/1.00 GB") bắt khách tự làm tính chia mới biết
  * mình sắp hết hay chưa; nhìn thanh là biết ngay.
+ *
+ * ⚠ Component này KHÁCH thấy (lịch sử đơn, cả site con) — không nhắc "nhà cung cấp" trong chữ hiển thị.
  */
 
 export interface PackageUsageData {
@@ -80,7 +82,7 @@ const PackageUsage = ({ data, variant = 'inline' }: Props) => {
         {thanh}
         {data.synced_at && (
           <div style={{ fontSize: 10.5, color: '#94a3b8', marginTop: 4 }}>
-            Số liệu lấy từ nhà cung cấp lúc {data.synced_at}, cập nhật mỗi 30 phút
+            Cập nhật lúc {data.synced_at} · 30 phút/lần
           </div>
         )}
       </div>
