@@ -132,7 +132,11 @@ const OrderDetail: React.FC<OrderDetailProps> = ({ open, onClose, order }) => {
   useEffect(() => {
     if (!apiKeysData?.length) return
 
+    // Chỉ lấy cho các proxy ĐANG HIỆN trên trang — đơn residential giao trọn 1000 proxy, mở đơn mà
+    // tự kiểm cả 1000 là 100 lượt gọi máy chủ. Lật trang nào lấy trang đó; con đã có IP thì bỏ qua.
+    const { pageIndex, pageSize } = pagination
     const items = apiKeysData
+      .slice(pageIndex * pageSize, (pageIndex + 1) * pageSize)
       .filter((item: any) => {
         if (item.rotation_mode !== ROTATION_MODE.ROTATE_AUTO) return false
         const proxyStr = extractProxyValue(item.proxy || item.proxys || {})
@@ -170,9 +174,20 @@ const OrderDetail: React.FC<OrderDetailProps> = ({ open, onClose, order }) => {
       })
     }, cancel)
 
-    return () => { cancel.cancelled = true }
+    return () => {
+      cancel.cancelled = true
+
+      // Lật trang giữa chừng: con còn "đang lấy" thì bỏ dấu, quay lại trang đó sẽ lấy lại (không treo mãi).
+      setPingResults(prev => {
+        const next = { ...prev }
+
+        items.forEach((i: any) => { if (next[i.id] === 'loading') delete next[i.id] })
+
+        return next
+      })
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [apiKeysData])
+  }, [apiKeysData, pagination.pageIndex, pagination.pageSize])
   const renewals = useMemo(() => histories.filter(h => h.type === 'renewal'), [histories])
 
   const copyWithFeedback = (text: string, field: string, msg?: string) => {

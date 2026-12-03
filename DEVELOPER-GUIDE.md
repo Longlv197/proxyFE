@@ -847,6 +847,12 @@ Bước 2: fetch-partner-proxies (mỗi phút) → Scan AWAITING_PARTNER → G�
 
 ## 13. Changelog - Các vấn đề đã sửa
 
+#### 13.N+97 Chi tiết đơn: chỉ tự lấy IP gốc cho proxy trang đang xem (03/12/2026)
+
+**Lý do:** gói residential nay giao trọn danh sách NCC (BE 15.N+101, ~1000 proxy/đơn). Checkout GIỮ NGUYÊN (anh chốt không hiện thêm gì).
+**Chi tiết đơn (`OrderDetail`):** tự lấy IP gốc chỉ cho proxy ĐANG HIỆN trên trang (10/trang) — đơn 1000 proxy trước đây sẽ tự kiểm cả 1000 khi mở. Lật trang lấy tiếp; lật giữa chừng thì bỏ dấu "đang lấy" để quay lại lấy lại.
+**Files:** `src/views/Client/HistoryOrder/OrderDetail.tsx`
+
 #### 13.N+96 Site con bán theo GB: giá bán 1GB = giá mốc thời hạn (03/12/2026)
 
 **Vấn đề:** modal mua site con hiện giá NHẬP: ô GB giữ `unit_price` chép từ mẹ, còn admin con sửa giá ở mốc thời hạn; mỗi lần đồng bộ từ mẹ giá đã sửa cũng bị đè.

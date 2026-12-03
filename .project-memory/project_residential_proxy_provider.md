@@ -9,7 +9,8 @@ metadata:
 
 ## Trạng thái thực tế prod (kiểm 26/11/2026)
 - Đang chạy: NCC #10 proxyma.io (api.proxyma1.io), SP #42 "Rotate IPv4 Global" `api_body {"package_id":"8"}` (1GB/$5), giá 150k / vốn 130k, 8 đơn (7 hết hạn, 1 hoàn). Luồng buy/package → create/proxy (1000 port) → host override s1.proxiesmmo.win chạy đúng.
-- **Anh chốt giữ nguyên: SL = SỐ PORT (1–1999), KHÔNG phải số gói.** SL N = 1 gói, N port chung 1 dung lượng, giá không nhân SL. Gói GB lớn hơn = tạo SP riêng (clone #42, đổi package_id 1/2/3/4). Đừng đề xuất sửa lại.
+- **ĐỔI 03/12/2026 (anh chốt): mỗi đơn = 1 gói, giao ĐỦ mọi proxy NCC trả trong proxy_list (thường 1000 port), KHÔNG theo SL.** SP kind=residential + price_quantity_mode=package → BE `FetchProviderItems::giaoDuDanhSach` tạo thêm dòng cho đủ. Checkout GIỮ NGUYÊN, không hiện thêm gì (anh chốt). Quy tắc cũ "SL = số port" ĐÃ BỎ. Chỉ áp residential — NCC khác (2proxy) trả proxy cả tài khoản, không được giao hết.
+- **Bán theo GB (03/12):** 1 SP/loại, ô Number `traffic` price_driver (unit_price/unit_cost) → khách nhập GB, tiền = GB × giá 1GB; cùng tariff_id, đổi `traffic` là ra số GB. SP mẫu #52 residential (NCC #10), #53 mobile (NCC #14 ProxyMA-Mobile, buy `residential-mobile/buy/package`, mã đơn `result.package_key` — tài liệu NCC ghi sai `result.data.package_key`). Host mobile cũng là proxy.proxyma.io → s1.proxiesmmo.win dùng chung được.
 - Dung lượng gói (sync:package-usage 30p + FE PackageUsage) ĐÃ deploy; không thấy chỉ vì chưa có đơn active. Gap: đơn mới chờ ≤30p mới có số.
 
 ## Trạng thái: HƯỚNG A (config-driven) ĐÃ IMPLEMENT 08/06/2026 — code xong, build/lint pass, CHƯA test E2E, CHƯA deploy, CHƯA commit. Standalone Processor giữ phòng hờ (không route tới).
