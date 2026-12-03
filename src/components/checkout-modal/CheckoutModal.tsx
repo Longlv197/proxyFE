@@ -1087,35 +1087,40 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                     const { step, min, max } = khoangONhapSo(field)
                     const raw = customFieldValues[fieldKey] ?? ''
                     const n = soHopLe(field, raw)
+                    const cur = Number(raw) || 0
+                    const lam = (v: number) => Math.round(v / step) * step
+                    const dat = (v: number) => setFieldValue(fieldKey, String(+lam(Math.min(max ?? Infinity, Math.max(min, v))).toFixed(4)))
 
                     return (
                       <div>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                          {step === 1 ? (
-                            <QuantityControl
-                              min={Math.max(1, Math.ceil(min))}
-                              max={max ?? 100000}
-                              value={n ?? Math.max(1, Math.ceil(min))}
-                              onChange={v => setFieldValue(fieldKey, String(v))}
-                            />
-                          ) : (
+                        <div className='gb-row'>
+                          <div className={`gb-stepper ${n === null ? 'is-error' : ''}`}>
+                            <button type='button' className='gb-btn' onClick={() => dat(cur - step)} disabled={cur <= min} aria-label='Giảm'>−</button>
                             <input
                               type='number'
-                              className='discount-input'
+                              className='gb-input'
                               min={min}
                               max={max ?? undefined}
                               step={step}
                               value={raw}
                               onChange={e => setFieldValue(fieldKey, e.target.value)}
-                              style={{ width: 140, fontSize: 15, fontWeight: 600 }}
+                              onBlur={() => { if (raw === '' || cur < min) dat(min) }}
                             />
+                            {field.unit && <span className='gb-unit'>{field.unit}</span>}
+                            <button type='button' className='gb-btn' onClick={() => dat(cur + step)} disabled={max !== null && cur >= max} aria-label='Tăng'>+</button>
+                          </div>
+                          {n !== null && (
+                            <div className='gb-calc'>
+                              <span className='gb-calc-unit'>× {hien(Number(field.unit_price))}</span>
+                              <span className='gb-calc-eq'>=</span>
+                              <span className='gb-calc-total'>{hien(Math.round(n * Number(field.unit_price)))}</span>
+                            </div>
                           )}
-                          {field.unit && <span style={{ fontSize: 15, fontWeight: 700, color: '#334155' }}>{field.unit}</span>}
                         </div>
-                        <div style={{ fontSize: 13, marginTop: 8, color: n === null ? 'var(--mui-palette-error-main, #dc2626)' : '#475569' }}>
+                        <div className={`gb-hint ${n === null ? 'is-error' : ''}`}>
                           {n === null
                             ? loiONhapSo(field)
-                            : <>{n} {field.unit || ''} × {hien(Number(field.unit_price))} = <strong>{hien(Math.round(n * Number(field.unit_price)))}</strong></>}
+                            : `Từ ${min} đến ${max ?? '∞'} ${field.unit || ''} · dung lượng dùng chung cho mọi proxy trong đơn`}
                         </div>
                       </div>
                     )
