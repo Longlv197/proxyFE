@@ -847,6 +847,13 @@ Bước 2: fetch-partner-proxies (mỗi phút) → Scan AWAITING_PARTNER → G�
 
 ## 13. Changelog - Các vấn đề đã sửa
 
+#### 13.N+96 Site con bán theo GB: giá bán 1GB = giá mốc thời hạn (03/12/2026)
+
+**Vấn đề:** modal mua site con hiện giá NHẬP: ô GB giữ `unit_price` chép từ mẹ, còn admin con sửa giá ở mốc thời hạn; mỗi lần đồng bộ từ mẹ giá đã sửa cũng bị đè.
+**Sửa:** `ChildServiceFormModal` — site con chỉ MỘT chỗ đặt giá: Lưu thì `unit_price` = giá bán mốc thời hạn; đồng bộ từ mẹ (`giuGiaBanGb`, 3 nhánh) đưa giá mẹ vào `__raw.unit_cost` (giá nhập), không đè giá bán. Bỏ ô "Giá bán / 1 GB" riêng, thay bằng dòng chỉ xem: giá nhập / giá bán 1GB (đỏ khi bán dưới giá nhập).
+**SP site con đã nhập trước bản này:** mở SP → Lưu lại là modal mua hiện đúng giá bán.
+**Files:** `src/views/Client/Admin/ServiceType/ChildServiceFormModal.tsx`
+
 #### 13.N+95 Bán theo GB: ô nhập số −/+, tiền = số GB × giá 1GB (03/12/2026)
 
 **Checkout:** ô `type=number` bật `price_driver` + có `unit_price` → hộp gọn `− [ 7 GB ] +` (class `gb-*` trong `checkout-modal/styles.css`, viền màu chủ đạo khi focus, đỏ khi sai) + bên cạnh `× giá = tổng`, dòng "7 GB × 150.000đ = 1.050.000đ" cập nhật ngay; số sai → báo khoảng cho phép, tổng = 0 (không rơi về giá SP), chặn bấm mua. Luật số hợp lệ khớp BE `soHopLe`. Tóm tắt đơn hiện "7 GB".

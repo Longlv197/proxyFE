@@ -179,6 +179,23 @@ const ChildDiscountTierRow = memo(function ChildDiscountTierRow({
   )
 })
 
+/**
+ * Đồng bộ ô từ site mẹ mà KHÔNG mất giá bán 1 đơn vị của site con (ô bán theo GB).
+ * Site mẹ trả unit_price = giá đại lý trả = giá NHẬP của con → đưa vào __raw.unit_cost; giá bán
+ * giữ con số con đã đặt (state hiện tại / bản đã lưu). Chưa từng đặt → tạm = giá nhập.
+ */
+const giuGiaBanGb = (moi: any[], cu: any[]) =>
+  moi.map(o => {
+    const raw = o.__raw || {}
+
+    if (o.type !== 'number' || !raw.price_driver) return o
+    const giaNhap = Number(raw.unit_cost ?? raw.unit_price) || undefined
+    const old = (cu || []).find(c => c.key === o.key)
+    const giaBanCu = old ? (old.unit_price ?? old.__raw?.unit_price) : undefined
+
+    return { ...o, __raw: { ...raw, unit_cost: giaNhap }, unit_price: giaBanCu ?? giaNhap }
+  })
+
 export default function ChildServiceFormModal({ open, onClose, serviceId, initialData }: Props) {
   const isEditMode = !!serviceId
 
@@ -316,7 +333,7 @@ export default function ChildServiceFormModal({ open, onClose, serviceId, initia
               const localKeys = (meta.custom_fields || []).map((f: any) => f.key || f.param || '').sort().join(',')
 
               if (parentKeys !== localKeys) {
-                setPurchaseOptions(
+                setPurchaseOptions(prev => giuGiaBanGb(
                   data.custom_fields.map((f: any) => ({
                     key: f.key || '',
                     param_name: f.param_name || f.key || '',
@@ -327,8 +344,7 @@ export default function ChildServiceFormModal({ open, onClose, serviceId, initia
                     display_type: f.display_type || '',
                     options: (f.options || [{ provider_value: '', label: '' }]).map((o: any) => ({ ...o, provider_value: o.provider_value ?? o.value ?? o.key ?? '' })),
                     __raw: f // giữ nguyên khoá form không hiểu (depends_on, options_by_parent, source…)
-                  }))
-                )
+                  })), prev))
               }
             }
           }
@@ -790,8 +806,15 @@ export default function ChildServiceFormModal({ open, onClose, serviceId, initia
             if (o.display_type) out.display_type = o.display_type
             else delete out.display_type
 
-            // Ô nhập số quyết định giá: giá bán 1 đơn vị do admin site con đặt (giá nhập giữ nguyên từ __raw)
-            if (o.type === 'number' && (o as any).unit_price !== undefined) out.unit_price = Number((o as any).unit_price)
+            // Ô nhập số quyết định giá (bán theo GB): site con CHỈ MỘT chỗ đặt giá — giá bán 1 đơn vị = giá bán
+            // của mốc thời hạn (SP theo GB chỉ 1 mốc). Trước đây ô giữ nguyên unit_price chép từ mẹ (= giá NHẬP)
+            // → modal mua hiện giá nhập dù admin đã sửa giá bán SP. Giá nhập giữ ở __raw.unit_cost.
+            if (o.type === 'number' && (o as any).__raw?.price_driver) {
+              const giaMoc = parseInt(priceFields.find(p => parseInt(p.value) > 0)?.value || '0')
+
+              if (giaMoc > 0) out.unit_price = giaMoc
+              else if ((o as any).unit_price !== undefined) out.unit_price = Number((o as any).unit_price)
+            }
 
             if (o.type === 'select') {
               const built = o.options.filter(opt => (opt as any).provider_value).map(opt => {
@@ -1415,7 +1438,7 @@ export default function ChildServiceFormModal({ open, onClose, serviceId, initia
                                   }
 
                                   if (data?.custom_fields) {
-                                    setPurchaseOptions(
+                                    setPurchaseOptions(prev => giuGiaBanGb(
                                       data.custom_fields.map((f: any) => ({
                                         key: f.key || '',
                                         param_name: f.param_name || f.key || '',
@@ -1426,8 +1449,7 @@ export default function ChildServiceFormModal({ open, onClose, serviceId, initia
                                         display_type: f.display_type || '',
                                         options: (f.options || [{ provider_value: '', label: '' }]).map((o: any) => ({ ...o, provider_value: o.provider_value ?? o.value ?? o.key ?? '' })),
                                         __raw: f // giữ khoá lạ (depends_on/options_by_parent/components) — trước đây nhánh này bỏ sót → mất ô phụ thuộc
-                                      }))
-                                    )
+                                      })), prev))
                                   }
 
                                   if (data?.allow_custom_auth !== undefined)
@@ -1958,7 +1980,7 @@ export default function ChildServiceFormModal({ open, onClose, serviceId, initia
                       const applySyncData = (product: any) => {
                         // Sync custom_fields (tuỳ chọn khi mua) từ site mẹ
                         if (product?.custom_fields && Array.isArray(product.custom_fields)) {
-                          setPurchaseOptions(
+                          setPurchaseOptions(prev => giuGiaBanGb(
                             product.custom_fields.map((f: any) => ({
                               key: f.key || '',
                               param_name: f.param_name || f.key || '',
@@ -1975,8 +1997,7 @@ export default function ChildServiceFormModal({ open, onClose, serviceId, initia
                               // bắt buộc mà trống, thẻ thì rơi về cột country và hiện SAI nước.
                               // Hai nhánh sync kia đã có `__raw`, chỉ nhánh này sót.
                               __raw: f
-                            }))
-                          )
+                            })), prev))
                         }
                         if (product?.allow_custom_auth !== undefined) {
                           setAllowCustomAuth(!!product.allow_custom_auth)
@@ -3025,23 +3046,19 @@ export default function ChildServiceFormModal({ open, onClose, serviceId, initia
                           </Grid2>
                         </Grid2>
 
-                        {/* Ô nhập số quyết định giá (bán theo GB): giá nhập 1 đơn vị = site mẹ tính cho mình (chỉ xem);
-                            admin site con tự đặt giá bán 1 đơn vị. Khách nhập N → trả N × giá bán. */}
+                        {/* Ô bán theo GB: giá nhập 1 đơn vị (site mẹ tính cho mình) + giá bán = giá mốc thời hạn (chỉ xem) */}
                         {opt.type === 'number' && (opt as any).__raw?.price_driver && (() => {
                           const raw = (opt as any).__raw || {}
                           const unit = raw.unit || 'đơn vị'
-                          const giaBan = (opt as any).unit_price ?? raw.unit_price
-                          const giaNhap = Number(raw.unit_cost) || 0
+                          const giaNhap = Number(raw.unit_cost ?? raw.unit_price) || 0
+                          const giaBan = parseInt(priceFields.find(p => parseInt(p.value) > 0)?.value || '0') || 0
 
                           return (
-                            <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-                              <TextField size='small' label={`Giá nhập / 1 ${unit}`} value={giaNhap ? giaNhap.toLocaleString('vi-VN') : '—'} disabled sx={{ width: 170 }} />
-                              <TextField size='small' type='number' label={`Giá bán / 1 ${unit}`} value={giaBan ?? ''} sx={{ width: 170 }}
-                                error={!giaBan || (giaNhap > 0 && Number(giaBan) < giaNhap)}
-                                helperText={!giaBan ? 'Bắt buộc' : giaNhap > 0 && Number(giaBan) < giaNhap ? 'Thấp hơn giá nhập — bán lỗ' : `Khoảng cho nhập: ${raw.min ?? 1}–${raw.max ?? '∞'} ${raw.unit || ''}`}
-                                onChange={e => setPurchaseOptions(prev => prev.map((p, i) => i === optIdx
-                                  ? ({ ...p, unit_price: e.target.value === '' ? undefined : Number(e.target.value) } as any)
-                                  : p))} />
+                            <div style={{ fontSize: 12.5, color: '#475569', background: '#fff', border: '1px solid #e2e8f0', borderRadius: 8, padding: '8px 10px' }}>
+                              Khách nhập số {unit} ({raw.min ?? 1}–{raw.max ?? '∞'}), trả tiền = số {unit} × giá bán.
+                              {' '}Giá nhập / 1 {unit}: <strong>{giaNhap ? giaNhap.toLocaleString('vi-VN') : '—'}</strong>
+                              {' '}· Giá bán / 1 {unit}: <strong style={{ color: giaBan && giaNhap && giaBan < giaNhap ? '#dc2626' : undefined }}>{giaBan ? giaBan.toLocaleString('vi-VN') : '—'}</strong>
+                              {' '}(= giá bán mốc thời hạn ở phần Giá)
                             </div>
                           )
                         })()}
