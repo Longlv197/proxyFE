@@ -790,9 +790,20 @@ export default function ChildServiceFormModal({ open, onClose, serviceId, initia
             if (o.display_type) out.display_type = o.display_type
             else delete out.display_type
 
+            // Ô nhập số quyết định giá: giá bán 1 đơn vị do admin site con đặt (giá nhập giữ nguyên từ __raw)
+            if (o.type === 'number' && (o as any).unit_price !== undefined) out.unit_price = Number((o as any).unit_price)
+
             if (o.type === 'select') {
               const built = o.options.filter(opt => (opt as any).provider_value).map(opt => {
-                const entry: any = { provider_value: (opt as any).provider_value, label: opt.label }
+                // Giữ khoá lạ của từng lựa chọn (price/cost của ô quyết định giá, label_i18n…). Trước đây
+                // chỉ chép provider_value/label/key/flag → Lưu SP là MẤT giá từng lựa chọn → site con
+                // rơi về giá chung SP (gói 30GB bán giá gói 1GB). Cùng luật với form site mẹ (OPT_KNOWN).
+                const OPT_KNOWN = ['provider_value', 'value', 'label', 'key', 'flag']
+                const optExtra: any = {}
+
+                Object.keys(opt || {}).forEach(k => { if (!OPT_KNOWN.includes(k)) optExtra[k] = (opt as any)[k] })
+
+                const entry: any = { ...optExtra, provider_value: (opt as any).provider_value, label: opt.label }
 
                 entry.key = (opt as any).key || opt.flag || opt.label.toLowerCase().replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '')
                 if (opt.flag) entry.flag = opt.flag
@@ -3013,6 +3024,27 @@ export default function ChildServiceFormModal({ open, onClose, serviceId, initia
                             <TextField size='small' fullWidth label='Bắt buộc' value={opt.required ? 'Có' : 'Không'} disabled />
                           </Grid2>
                         </Grid2>
+
+                        {/* Ô nhập số quyết định giá (bán theo GB): giá nhập 1 đơn vị = site mẹ tính cho mình (chỉ xem);
+                            admin site con tự đặt giá bán 1 đơn vị. Khách nhập N → trả N × giá bán. */}
+                        {opt.type === 'number' && (opt as any).__raw?.price_driver && (() => {
+                          const raw = (opt as any).__raw || {}
+                          const unit = raw.unit || 'đơn vị'
+                          const giaBan = (opt as any).unit_price ?? raw.unit_price
+                          const giaNhap = Number(raw.unit_cost) || 0
+
+                          return (
+                            <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+                              <TextField size='small' label={`Giá nhập / 1 ${unit}`} value={giaNhap ? giaNhap.toLocaleString('vi-VN') : '—'} disabled sx={{ width: 170 }} />
+                              <TextField size='small' type='number' label={`Giá bán / 1 ${unit}`} value={giaBan ?? ''} sx={{ width: 170 }}
+                                error={!giaBan || (giaNhap > 0 && Number(giaBan) < giaNhap)}
+                                helperText={!giaBan ? 'Bắt buộc' : giaNhap > 0 && Number(giaBan) < giaNhap ? 'Thấp hơn giá nhập — bán lỗ' : `Khoảng cho nhập: ${raw.min ?? 1}–${raw.max ?? '∞'} ${raw.unit || ''}`}
+                                onChange={e => setPurchaseOptions(prev => prev.map((p, i) => i === optIdx
+                                  ? ({ ...p, unit_price: e.target.value === '' ? undefined : Number(e.target.value) } as any)
+                                  : p))} />
+                            </div>
+                          )
+                        })()}
 
                         {/* Options — read-only, đồng bộ từ site mẹ */}
                         {(opt.type || 'select') === 'select' && opt.options.length > 0 && (

@@ -847,6 +847,14 @@ Bước 2: fetch-partner-proxies (mỗi phút) → Scan AWAITING_PARTNER → G�
 
 ## 13. Changelog - Các vấn đề đã sửa
 
+#### 13.N+95 Bán theo GB: ô nhập số + thanh kéo, tiền = số GB × giá 1GB (03/12/2026)
+
+**Checkout:** ô `type=number` bật `price_driver` + có `unit_price` → ô số + thanh kéo + đơn vị, dòng "7 GB × 150.000đ = 1.050.000đ" cập nhật ngay; số sai → báo khoảng cho phép, tổng = 0 (không rơi về giá SP), chặn bấm mua. Luật số hợp lệ khớp BE `soHopLe`. Tóm tắt đơn hiện "7 GB".
+**Form SP (site mẹ):** "Quyết định giá bán" mở cho cả ô Number → khai Đơn vị / Tối thiểu / Tối đa / Bước / Giá bán + Giá vốn mỗi đơn vị (thiếu giá → báo bắt buộc; thiếu vốn → cảnh báo lãi sai). Chỉ ghi các khoá này khi đúng loại.
+**Form SP (site con):** ô số quyết định giá hiện Giá nhập / 1 GB (site mẹ tính, chỉ xem) + ô Giá bán / 1 GB (cảnh báo khi thấp hơn giá nhập).
+**Fix (lỗi cũ) form SP site con mất giá từng lựa chọn:** nhánh Lưu dựng lại options của ô Select chỉ chép provider_value/label/key/flag → SP có ô chọn quyết định giá bị mất `price` từng lựa chọn sau khi Lưu → site con bán theo giá chung SP. Nay giữ mọi khoá lạ của lựa chọn (cùng luật OPT_KNOWN form site mẹ). SP đã lỡ Lưu: bấm "Đồng bộ giá & cấu hình" rồi Lưu lại.
+**Files:** `src/components/checkout-modal/CheckoutModal.tsx`, `src/views/Client/Admin/ServiceType/ServiceFormModal.tsx`, `src/views/Client/Admin/ServiceType/ChildServiceFormModal.tsx`
+
 #### 13.N+94 Lịch sử giao dịch NCC: lọc theo ngày + card báo cáo (30/11/2026)
 
 **Thêm:** modal "Lịch sử giao dịch" (trang NCC) có bộ lọc ngày dùng chung 2 tab (tái dùng `DateRangeFilter` của Dashboard, mặc định 30 ngày) + 4 card báo cáo:

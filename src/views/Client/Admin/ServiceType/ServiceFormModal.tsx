@@ -416,6 +416,17 @@ interface PurchaseOption {
    * Bật lên thì mỗi lựa chọn khai `price`/`cost` riêng. Mỗi sản phẩm chỉ MỘT trường được bật.
    */
   price_driver?: boolean
+
+  /**
+   * Ô NHẬP SỐ quyết định giá (bán theo GB): tiền = số khách nhập × `unit_price`.
+   * Chỉ dùng khi type='number' + price_driver. Số gửi NCC qua param_name (vd traffic).
+   */
+  unit?: string
+  min?: number
+  max?: number
+  step?: number
+  unit_price?: number
+  unit_cost?: number
   options: Array<{
     provider_value: string; label: string
     key?: string; flag?: string; value?: string
@@ -702,7 +713,7 @@ const PurchaseOptionsSection = memo(function PurchaseOptionsSection({
                 {/* "Chọn mẫu nào thì bao nhiêu tiền" — bật lên thì mỗi lựa chọn hiện thêm ô giá bán/giá vốn.
                     CHỈ cho SELECT: text/number khách tự gõ, không có bảng giá để tra.
                     Bật ô này thì trường TỰ ĐỘNG thành bắt buộc — khách bỏ qua thì không biết tính tiền sao. */}
-                {(opt.type || 'select') === 'select' && (
+                {((opt.type || 'select') === 'select' || opt.type === 'number') && (
                   <Grid2 size={{ xs: 3 }}>
                     <CustomTextField fullWidth size='small' select label='Quyết định giá bán'
                       value={opt.price_driver ? 'true' : 'false'}
@@ -711,7 +722,7 @@ const PurchaseOptionsSection = memo(function PurchaseOptionsSection({
                         chanQuyetDinhGia
                           ? chanQuyetDinhGia
                           : opt.price_driver
-                            ? 'Mỗi lựa chọn một giá riêng'
+                            ? opt.type === 'number' ? 'Tiền = số khách nhập × giá 1 đơn vị' : 'Mỗi lựa chọn một giá riêng'
                             : 'Dùng giá chung của sản phẩm'
                       }
                       onChange={(e: any) => {
@@ -730,7 +741,7 @@ const PurchaseOptionsSection = memo(function PurchaseOptionsSection({
                       <MenuItem value='false'>Không</MenuItem>
                       {/* Chặn BẬT khi sản phẩm chưa hợp: vẫn cho TẮT nếu lỡ bật rồi, không nhốt admin */}
                       <MenuItem value='true' disabled={!!chanQuyetDinhGia && !opt.price_driver}>
-                        Có — mỗi lựa chọn một giá
+                        {opt.type === 'number' ? 'Có — tính theo số khách nhập (vd GB)' : 'Có — mỗi lựa chọn một giá'}
                       </MenuItem>
                     </CustomTextField>
                   </Grid2>
@@ -756,6 +767,32 @@ const PurchaseOptionsSection = memo(function PurchaseOptionsSection({
                         ? 'Khách mua 5 proxy vẫn trả đúng 1× giá của lựa chọn — dùng cho gói dung lượng (5GB, 30GB…).'
                         : 'Khách mua 5 proxy trả 5× giá của lựa chọn — dùng khi lựa chọn quyết định giá MỖI proxy (chọn quốc gia, chọn nhà mạng).'}
                     </Alert>
+                  </Grid2>
+                )}
+                {/* Ô nhập số quyết định giá (bán theo GB): khai đơn vị, khoảng cho nhập, giá + vốn 1 đơn vị.
+                    Thiếu giá 1 đơn vị thì BE coi như KHÔNG bật (dùng giá chung SP) — không bán 0đ. */}
+                {opt.type === 'number' && opt.price_driver && (
+                  <Grid2 size={{ xs: 12 }}>
+                    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'flex-start' }}>
+                      <CustomTextField size='small' label='Đơn vị' placeholder='GB' value={opt.unit ?? ''} sx={{ width: 90 }}
+                        onChange={(e: any) => update(optIdx, { unit: e.target.value })} />
+                      <CustomTextField size='small' type='number' label='Tối thiểu' value={opt.min ?? ''} sx={{ width: 100 }}
+                        onChange={(e: any) => update(optIdx, { min: e.target.value === '' ? undefined : Number(e.target.value) })} />
+                      <CustomTextField size='small' type='number' label='Tối đa' value={opt.max ?? ''} sx={{ width: 100 }}
+                        helperText='Trống = không giới hạn'
+                        onChange={(e: any) => update(optIdx, { max: e.target.value === '' ? undefined : Number(e.target.value) })} />
+                      <CustomTextField size='small' type='number' label='Bước' value={opt.step ?? ''} sx={{ width: 90 }}
+                        helperText='Trống = 1'
+                        onChange={(e: any) => update(optIdx, { step: e.target.value === '' ? undefined : Number(e.target.value) })} />
+                      <CustomTextField size='small' type='number' label={`Giá bán / 1 ${opt.unit || 'đơn vị'}`} value={opt.unit_price ?? ''} sx={{ width: 160 }}
+                        error={!opt.unit_price}
+                        helperText={!opt.unit_price ? 'Bắt buộc' : undefined}
+                        onChange={(e: any) => update(optIdx, { unit_price: e.target.value === '' ? undefined : Number(e.target.value) })} />
+                      <CustomTextField size='small' type='number' label={`Giá vốn / 1 ${opt.unit || 'đơn vị'}`} value={opt.unit_cost ?? ''} sx={{ width: 160 }}
+                        error={!!opt.unit_price && !opt.unit_cost}
+                        helperText={opt.unit_price && !opt.unit_cost ? 'Thiếu vốn → báo cáo lãi sai' : undefined}
+                        onChange={(e: any) => update(optIdx, { unit_cost: e.target.value === '' ? undefined : Number(e.target.value) })} />
+                    </div>
                   </Grid2>
                 )}
                 {providerSupportsResidential && (
@@ -1561,6 +1598,12 @@ return { values: {}, errors: formattedErrors }
           // Thiếu dòng này thì mở form ra công tắc về "Không", bấm Lưu là MẤT cấu hình giá.
           // (`options` dùng `...o` nên price/cost của từng lựa chọn tự được giữ.)
           price_driver: !!f.price_driver,
+          unit: f.unit,
+          min: f.min,
+          max: f.max,
+          step: f.step,
+          unit_price: f.unit_price,
+          unit_cost: f.unit_cost,
           components: Array.isArray(f.components) ? f.components : undefined,
 
           // ⚠ GIỮ NGUYÊN BẢN GỐC — form chỉ hiểu một phần các khoá.
@@ -1695,6 +1738,16 @@ return { values: {}, errors: formattedErrors }
       // Chỉ ghi khi bật; tắt thì xoá hẳn để cấu hình sạch, BE hiểu là dùng giá chung của SP.
       if (o.price_driver) out.price_driver = true
       else delete out.price_driver
+
+      // Ô nhập số quyết định giá (bán theo GB) — form quản lý các khoá này: chỉ ghi khi đúng loại.
+      const NUM_KEYS = ['unit', 'min', 'max', 'step', 'unit_price', 'unit_cost'] as const
+
+      NUM_KEYS.forEach(k => {
+        const v = o[k]
+
+        if (o.type === 'number' && o.price_driver && v !== undefined && v !== null && v !== '') out[k] = k === 'unit' ? String(v) : Number(v)
+        else delete out[k]
+      })
 
       if (o.type === 'select') {
         const built = o.options.filter((opt: any) => opt.provider_value).map((opt: any) => {

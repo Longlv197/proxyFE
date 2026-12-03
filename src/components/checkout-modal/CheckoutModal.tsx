@@ -91,7 +91,48 @@ interface CheckoutModalProps {
     options_by_parent?: Record<string, Array<{ key?: string; value?: string; label: string }>>
     // Combo (Phase 2): components map sang param NCC
     components?: Array<{ key: string; param_name: string }>
+
+    // Ô nhập số quyết định giá (bán theo GB — BE OptionPricingService): tiền = số nhập × unit_price
+    price_driver?: boolean
+    unit?: string
+    min?: number
+    max?: number
+    step?: number
+    unit_price?: number
   }>
+}
+
+type CheckoutField = NonNullable<CheckoutModalProps['customFields']>[number]
+
+/** Ô nhập số quyết định giá (bán theo GB): type=number + có giá 1 đơn vị — khớp BE `laONhapSo`. */
+const laONhapSo = (f?: CheckoutField | null): boolean =>
+  !!f && f.type === 'number' && !!f.price_driver && Number(f.unit_price) > 0
+
+/** Khoảng/bước của ô số — mặc định khớp BE `soHopLe` (bước 1, min = bước). */
+const khoangONhapSo = (f: CheckoutField) => {
+  const step = Number(f.step) > 0 ? Number(f.step) : 1
+  const min = f.min !== undefined && f.min !== null && !isNaN(Number(f.min)) ? Number(f.min) : step
+  const max = Number(f.max) > 0 ? Number(f.max) : null
+
+  return { step, min, max }
+}
+
+/** Số hợp lệ hay null — cùng luật với BE để FE không hiện giá mà BE lại chặn. */
+const soHopLe = (f: CheckoutField, v: any): number | null => {
+  if (v === '' || v === null || v === undefined || isNaN(Number(v))) return null
+  const n = Number(v)
+  const { step, min, max } = khoangONhapSo(f)
+
+  if (n <= 0 || n < min || (max !== null && n > max)) return null
+  const k = n / step
+
+  return Math.abs(k - Math.round(k)) > 1e-6 ? null : n
+}
+
+const loiONhapSo = (f: CheckoutField) => {
+  const { step, min, max } = khoangONhapSo(f)
+
+  return `${f.label} phải ${max !== null ? `từ ${min} đến ${max}` : `từ ${min} trở lên`}${step !== 1 ? `, bước ${step}` : ''} ${f.unit || ''}`.trim() + '.'
 }
 
 // Dropdown tuỳ biến cho combo nhiều gói (hiển thị cờ + tên trong list, cuộn được, đóng khi click ngoài)
@@ -328,6 +369,13 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
     const truong = customFields?.find((f: any) => f.price_driver)
     if (!truong) return null
 
+    // Ô nhập số (bán theo GB): tiền = số nhập × giá 1 đơn vị. Số sai → 0 (KHÔNG rơi về giá SP — BE cũng chặn).
+    if (laONhapSo(truong)) {
+      const n = soHopLe(truong, customFieldValues[truong.key || truong.param || ''])
+
+      return n === null ? 0 : Math.round(n * Number(truong.unit_price))
+    }
+
     const khoa = truong.key || truong.param || ''
     const daChon = customFieldValues[khoa] || truong.default
     if (!daChon) return null
@@ -467,6 +515,15 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
     if (missingField) {
       toast.error(`Vui lòng chọn ${missingField.label}.`)
       isSubmitting.current = false
+      return
+    }
+
+    const oSoSai = customFields?.find(f => laONhapSo(f) && soHopLe(f, customFieldValues[f.key || f.param || '']) === null)
+
+    if (oSoSai) {
+      toast.error(loiONhapSo(oSoSai))
+      isSubmitting.current = false
+
       return
     }
 
@@ -1025,6 +1082,45 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                       })}
                     </div>
                   )
+                ) : laONhapSo(field) ? (
+                  (() => {
+                    const { step, min, max } = khoangONhapSo(field)
+                    const raw = customFieldValues[fieldKey] ?? ''
+                    const n = soHopLe(field, raw)
+                    const sliderMax = max ?? Math.max(min * 100, 100)
+
+                    return (
+                      <div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                          <input
+                            type='number'
+                            className='discount-input'
+                            min={min}
+                            max={max ?? undefined}
+                            step={step}
+                            value={raw}
+                            onChange={e => setFieldValue(fieldKey, e.target.value)}
+                            style={{ width: 110 }}
+                          />
+                          {field.unit && <span style={{ fontWeight: 600 }}>{field.unit}</span>}
+                          <input
+                            type='range'
+                            min={min}
+                            max={sliderMax}
+                            step={step}
+                            value={n ?? min}
+                            onChange={e => setFieldValue(fieldKey, e.target.value)}
+                            style={{ flex: 1, accentColor: 'var(--primary-color, var(--primary-hover))' }}
+                          />
+                        </div>
+                        <div style={{ fontSize: 12, marginTop: 6, color: n === null ? 'var(--mui-palette-error-main, #dc2626)' : '#64748b' }}>
+                          {n === null
+                            ? loiONhapSo(field)
+                            : `${n} ${field.unit || ''} × ${hien(Number(field.unit_price))} = ${hien(Math.round(n * Number(field.unit_price)))}`}
+                        </div>
+                      </div>
+                    )
+                  })()
                 ) : (
                   <input
                     type={field.type === 'number' ? 'number' : 'text'}
@@ -1431,7 +1527,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
               // Detect country field để dùng i18n dictionary
               const isCountryF = (f as any).display_type === 'country_flag' ||
                 f.source === 'api_countries' || key === 'country'
-              const label = opt ? resolveLabel(opt, isCountryF) : value
+              const label = opt ? resolveLabel(opt, isCountryF) : f.type === 'number' && f.unit ? `${value} ${f.unit}` : value
 
               return (
                 <div className='summary-row' key={key}>
