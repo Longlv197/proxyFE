@@ -1087,36 +1087,35 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                     const { step, min, max } = khoangONhapSo(field)
                     const raw = customFieldValues[fieldKey] ?? ''
                     const n = soHopLe(field, raw)
-                    const sliderMax = max ?? Math.max(min * 100, 100)
 
                     return (
                       <div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                          <input
-                            type='number'
-                            className='discount-input'
-                            min={min}
-                            max={max ?? undefined}
-                            step={step}
-                            value={raw}
-                            onChange={e => setFieldValue(fieldKey, e.target.value)}
-                            style={{ width: 110 }}
-                          />
-                          {field.unit && <span style={{ fontWeight: 600 }}>{field.unit}</span>}
-                          <input
-                            type='range'
-                            min={min}
-                            max={sliderMax}
-                            step={step}
-                            value={n ?? min}
-                            onChange={e => setFieldValue(fieldKey, e.target.value)}
-                            style={{ flex: 1, accentColor: 'var(--primary-color, var(--primary-hover))' }}
-                          />
+                          {step === 1 ? (
+                            <QuantityControl
+                              min={Math.max(1, Math.ceil(min))}
+                              max={max ?? 100000}
+                              value={n ?? Math.max(1, Math.ceil(min))}
+                              onChange={v => setFieldValue(fieldKey, String(v))}
+                            />
+                          ) : (
+                            <input
+                              type='number'
+                              className='discount-input'
+                              min={min}
+                              max={max ?? undefined}
+                              step={step}
+                              value={raw}
+                              onChange={e => setFieldValue(fieldKey, e.target.value)}
+                              style={{ width: 140, fontSize: 15, fontWeight: 600 }}
+                            />
+                          )}
+                          {field.unit && <span style={{ fontSize: 15, fontWeight: 700, color: '#334155' }}>{field.unit}</span>}
                         </div>
-                        <div style={{ fontSize: 12, marginTop: 6, color: n === null ? 'var(--mui-palette-error-main, #dc2626)' : '#64748b' }}>
+                        <div style={{ fontSize: 13, marginTop: 8, color: n === null ? 'var(--mui-palette-error-main, #dc2626)' : '#475569' }}>
                           {n === null
                             ? loiONhapSo(field)
-                            : `${n} ${field.unit || ''} × ${hien(Number(field.unit_price))} = ${hien(Math.round(n * Number(field.unit_price)))}`}
+                            : <>{n} {field.unit || ''} × {hien(Number(field.unit_price))} = <strong>{hien(Math.round(n * Number(field.unit_price)))}</strong></>}
                         </div>
                       </div>
                     )
