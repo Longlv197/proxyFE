@@ -847,6 +847,11 @@ Bước 2: fetch-partner-proxies (mỗi phút) → Scan AWAITING_PARTNER → G�
 
 ## 13. Changelog - Các vấn đề đã sửa
 
+#### 13.N+98 Công tắc đồng bộ giá tự động (07/12/2026)
+
+**Thêm:** Cài đặt → tab Sản phẩm → mục đồng bộ giá (`PriceSyncSection`, API `admin/price-sync-settings`). Site mẹ thấy "Quy đổi giá vốn theo tỷ giá USD" (kèm số SP đã khai + tỷ giá gần nhất), site con thấy "Đồng bộ giá nhập từ site mẹ". Mặc định TẮT, gạt là lưu ngay.
+**Files:** `src/views/Client/Admin/SiteSettings/tabs/PriceSyncSection.tsx`, `SiteSettingsForm.tsx`
+
 #### 13.N+97 Chi tiết đơn: chỉ tự lấy IP gốc cho proxy trang đang xem (03/12/2026)
 
 **Lý do:** gói residential nay giao trọn danh sách NCC (BE 15.N+101, ~1000 proxy/đơn). Checkout GIỮ NGUYÊN (anh chốt không hiện thêm gì).

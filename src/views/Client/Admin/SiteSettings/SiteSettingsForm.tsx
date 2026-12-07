@@ -39,6 +39,7 @@ import TabSeo from './tabs/TabSeo'
 import TabSupport from './tabs/TabSupport'
 import TabPayment from './tabs/TabPayment'
 import TabSupplier from './tabs/TabSupplier'
+import PriceSyncSection from './tabs/PriceSyncSection'
 import TabLandingPage from './tabs/TabLandingPage'
 import TabGeneral from './tabs/TabGeneral'
 
@@ -560,6 +561,12 @@ export default function SiteSettingsForm() {
               updateBrandingField={updateBrandingField}
               product_fields={branding?.product_fields}
             />
+          )}
+
+          {safeTab === 4 && (
+            <div style={{ marginTop: 24 }}>
+              <PriceSyncSection />
+            </div>
           )}
 
           {safeTab === 5 && (
