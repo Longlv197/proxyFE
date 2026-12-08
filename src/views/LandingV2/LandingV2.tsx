@@ -78,18 +78,33 @@ const PRODUCT_ICONS: Record<string, ReactNode> = {
   )
 }
 
-const BrandMark = ({ logo }: { logo: string }) =>
-  logo ? (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img src={logo} alt='' style={{ width: 32, height: 32, objectFit: 'contain', borderRadius: 9 }} />
-  ) : (
-    <span className='lp-brand-mark' aria-hidden>
-      <svg viewBox='0 0 24 24' fill='none' stroke='#fff' strokeWidth='2.4' strokeLinecap='round' strokeLinejoin='round'>
-        <circle cx='12' cy='12' r='3' />
-        <path d='M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1' />
-      </svg>
-    </span>
+// Logo giống landing cũ (MainHeader): máy tính (≥1200px) hiện logo đầy đủ, nhỏ hơn hiện logo icon.
+// Không có icon → logo đầy đủ thu nhỏ. Không có logo nào → ký hiệu mặc định + tên site.
+// Logo đặt trên nền sáng (.lp-logo) vì logo đầy đủ có chữ tối, nav/footer landing này nền tối.
+const BrandLogo = ({ logo, logoIcon, name }: { logo: string; logoIcon: string; name: string }) => {
+  if (!logo && !logoIcon) {
+    return (
+      <>
+        <span className='lp-brand-mark' aria-hidden>
+          <svg viewBox='0 0 24 24' fill='none' stroke='#fff' strokeWidth='2.4' strokeLinecap='round' strokeLinejoin='round'>
+            <circle cx='12' cy='12' r='3' />
+            <path d='M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1' />
+          </svg>
+        </span>
+        {name}
+      </>
+    )
+  }
+
+  return (
+    <>
+      {/* eslint-disable @next/next/no-img-element */}
+      {logoIcon && <img className={`lp-logo-icon${logo ? '' : ' lp-always'}`} src={logoIcon} alt={name} />}
+      {logo && <img className={`lp-logo-full${logoIcon ? '' : ' lp-always'}`} src={logo} alt={name} />}
+      {/* eslint-enable @next/next/no-img-element */}
+    </>
   )
+}
 
 /* ---------- Tabs (ARIA, phím mũi tên) ---------- */
 function useTabKeys<T extends string>(keys: T[], setActive: (k: T) => void, prefix: string) {
@@ -125,7 +140,7 @@ const NAV = [
 ]
 
 export default function LandingV2({ lang }: { lang: string }) {
-  const { name, logo, isChild } = useBranding()
+  const { name, logo, logoIcon, isChild } = useBranding()
   const { openAuthModal } = useModalContext()
   const { status } = useSession()
   const authed = status === 'authenticated'
@@ -251,8 +266,7 @@ html body .main { background: none !important; display: block !important; height
       <header className='lp-nav'>
         <div className='lp-wrap lp-nav-in'>
           <Link href={p('/landing-v2')} className='lp-brand' aria-label={`${brandName} trang chủ`}>
-            <BrandMark logo={logo} />
-            {brandName}
+            <BrandLogo logo={logo} logoIcon={logoIcon} name={brandName} />
           </Link>
           <ul className='lp-menu'>
             {navItems.map(n => (
@@ -878,8 +892,7 @@ html body .main { background: none !important; display: block !important; height
           <div className='lp-foot'>
             <div>
               <Link href={p('/landing-v2')} className='lp-brand'>
-                <BrandMark logo={logo} />
-                {brandName}
+                <BrandLogo logo={logo} logoIcon={logoIcon} name={brandName} />
               </Link>
               <p>Proxy tĩnh và proxy xoay IPv4, IPv6, Residential cho marketer và người làm MMO tại Việt Nam.</p>
             </div>
