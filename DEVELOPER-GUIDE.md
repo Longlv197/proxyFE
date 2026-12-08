@@ -5013,3 +5013,17 @@ xác nhận giao diện 3 nút + nút disabled thật sự không bấm được
 
 **Sửa:** `.lp-mnav` dùng `padding: 8px 0 20px` ghi đè lề ngang 20px của `.lp-wrap` → chữ menu + nút Đăng nhập/Bắt đầu dính sát mép màn hình. Đổi sang `padding-block`; link menu bỏ padding 4px để chữ thẳng hàng với logo và nội dung hero.
 **Files:** `src/views/LandingV2/landing-v2.css`
+
+#### 13.N+31 Landing v2: navbar chỉ hiện icon logo (08/12/2026)
+
+**Sửa:** Navbar nền tối bỏ logo đầy đủ (chữ tối, phải bọc ô trắng → lạc lõng), chỉ hiện icon ở mọi kích thước (40px từ 981px trở lên). Site không có icon vẫn hiện logo đầy đủ (`.lp-always`). Footer giữ logo đầy đủ.
+**Files:** `src/views/LandingV2/landing-v2.css`
+
+#### 13.N+32 Landing v2: song ngữ vi / en (08/12/2026)
+
+**Thêm:** Toàn bộ chữ của landing tách ra `src/views/LandingV2/i18n.ts` (dict `vi` + `en`, kiểu `LandingDict` bắt bản en đủ khoá như vi). Chọn theo `lang` của URL ngay từ server (`page.tsx` → `LandingV2 lang`) nên `/en/landing-v2` render tiếng Anh từ đầu, không nháy tiếng Việt như `react-i18next` (đổi ngôn ngữ sau mount). cn/ko/ja dùng bản tiếng Anh.
+- `generateMetadata` theo ngôn ngữ (title, description, OG locale, `alternates.languages`).
+- Nút đổi ngôn ngữ trên navbar (🌐 EN / VI, ẩn ≤980px) + dòng "Switch to English / Chuyển sang tiếng Việt" trong menu mobile.
+- `data.ts` chỉ còn dữ liệu không phải chữ (key, icon, logo, cờ, toạ độ); quốc gia đổi sang `code`, tên/mô tả trong dict. Nhãn thông số ở `pricing.ts` (thời hạn, vị trí) nhận dict.
+- Giá vẫn qua `useTienTe().hien` → khách xem /en mặc định USD nếu admin đã đặt tỷ giá, chưa đặt thì vẫn VNĐ.
+**Files:** `src/views/LandingV2/{i18n.ts,LandingV2.tsx,data.ts,pricing.ts,WorldMap.tsx}`, `src/app/[lang]/(landing-v2)/landing-v2/page.tsx`

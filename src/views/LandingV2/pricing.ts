@@ -10,6 +10,7 @@
 import { shouldHideByTag } from '@/configs/tagConfig'
 
 import type { ProductKey } from './data'
+import type { LandingDict } from './i18n'
 
 type Plan = Record<string, any>
 
@@ -168,22 +169,22 @@ export const authLabel = (g: GroupSummary) => {
   return list.length ? list.join(' · ') : '—'
 }
 
-export const daysLabel = (g: GroupSummary) => {
-  if (g.flexibleDays) return 'Tự chọn số ngày'
+export const daysLabel = (g: GroupSummary, L: LandingDict['pricing']) => {
+  if (g.flexibleDays) return L.flexibleDays
   if (!g.days.length) return '—'
 
-  return `${g.days.join(' · ')} ngày`
+  return L.days(g.days.join(' · '))
 }
 
-export const countriesLabel = (g: GroupSummary) => {
+export const countriesLabel = (g: GroupSummary, L: LandingDict['pricing']) => {
   const n = g.countries.length
 
-  if (!n) return 'Theo gói'
+  if (!n) return L.byPackage
   const hasVn = g.countries.includes('vn')
 
-  if (n === 1) return hasVn ? 'Việt Nam' : '1 quốc gia'
+  if (n === 1) return hasVn ? L.vietnam : L.oneCountry
 
-  return hasVn ? `VN + ${n - 1} quốc gia` : `${n} quốc gia`
+  return hasVn ? L.vnPlus(n - 1) : L.countries(n)
 }
 
 export const kindsLabel = (g: GroupSummary) => {

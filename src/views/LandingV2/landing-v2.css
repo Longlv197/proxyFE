@@ -368,17 +368,16 @@ html:has(.lp2) { scroll-behavior: smooth; }
   .lp2 .lp-marquee:hover .lp-marquee-track { animation-play-state: paused !important; }
 }
 
-/* Logo (giống landing cũ): < 1200px hiện icon, ≥ 1200px hiện logo đầy đủ.
+/* Logo: navbar chỉ hiện icon; footer hiện logo đầy đủ.
    Logo đầy đủ có chữ tối → đặt trên nền trắng bo góc để đọc được trên nav/footer nền tối. */
 .lp2 .lp-brand { gap: 10px; }
 .lp2 .lp-logo-icon { display: block; width: 36px; height: 36px; object-fit: contain; border-radius: 9px; }
 .lp2 .lp-logo-full { display: none; height: 44px; width: auto; max-width: 170px; object-fit: contain; background: #fff; border-radius: 10px; padding: 4px 10px; }
 .lp2 .lp-logo-full.lp-always { display: block; }
 @media (max-width: 1199px) { .lp2 .lp-nav .lp-logo-full.lp-always { height: 36px; max-width: 120px; padding: 3px 8px; } }
-@media (min-width: 1200px) {
-  .lp2 .lp-nav .lp-logo-icon:not(.lp-always) { display: none; }
-  .lp2 .lp-nav .lp-logo-full { display: block; }
-}
+/* Navbar nền tối: chỉ hiện icon ở mọi kích thước (logo đầy đủ chữ tối, đặt trên nền tối phải bọc ô trắng → lạc lõng).
+   Site chỉ có logo đầy đủ (không icon) thì vẫn hiện logo đầy đủ qua .lp-always. */
+@media (min-width: 981px) { .lp2 .lp-nav .lp-logo-icon { width: 40px; height: 40px; } }
 /* Footer đủ chỗ: luôn hiện logo đầy đủ */
 .lp2 .lp-foot .lp-logo-full { display: block; }
 .lp2 .lp-foot .lp-logo-icon:not(.lp-always) { display: none; }

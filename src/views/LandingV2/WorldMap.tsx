@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 
-import { LOCATIONS } from './data'
+import { LOCATIONS, type CountryCode } from './data'
 import { MAP_H, MAP_LAT0, MAP_W, WORLD_DOTS } from './worldDots'
 
 // Bản đồ chấm + điểm vị trí. Rê chuột / focus vào điểm hoặc chip bên dưới để xem chi tiết.
@@ -12,7 +12,7 @@ const pos = (lat: number, lon: number) => ({
   top: `${((((MAP_LAT0 - lat) / 360) * MAP_W) / MAP_H) * 100}%`
 })
 
-export default function WorldMap() {
+export default function WorldMap({ names }: { names: Record<CountryCode, { name: string; sub: string }> }) {
   const [active, setActive] = useState<string | null>(null)
 
   return (
@@ -22,24 +22,25 @@ export default function WorldMap() {
           <path d={WORLD_DOTS} />
         </svg>
         {LOCATIONS.map((l, i) => {
-          const on = active === l.name
+          const c = names[l.code]
+          const on = active === l.code
 
           return (
             <button
-              key={l.name}
+              key={l.code}
               type='button'
               className={`lp-pin${i === 0 ? ' lp-pin-main' : ''}${on ? ' lp-on' : ''}`}
               style={pos(l.lat, l.lon)}
-              aria-label={`${l.name}: ${l.sub}`}
-              onMouseEnter={() => setActive(l.name)}
+              aria-label={`${c.name}: ${c.sub}`}
+              onMouseEnter={() => setActive(l.code)}
               onMouseLeave={() => setActive(null)}
-              onFocus={() => setActive(l.name)}
+              onFocus={() => setActive(l.code)}
               onBlur={() => setActive(null)}
             >
               <span className='lp-pin-dot' />
               <span className='lp-pin-tip' role='tooltip'>
-                <b>{l.name}</b>
-                <small>{l.sub}</small>
+                <b>{c.name}</b>
+                <small>{c.sub}</small>
               </span>
             </button>
           )
@@ -48,13 +49,13 @@ export default function WorldMap() {
       <ul className='lp-map-chips'>
         {LOCATIONS.map(l => (
           <li
-            key={l.name}
-            className={active === l.name ? 'lp-on' : undefined}
-            onMouseEnter={() => setActive(l.name)}
+            key={l.code}
+            className={active === l.code ? 'lp-on' : undefined}
+            onMouseEnter={() => setActive(l.code)}
             onMouseLeave={() => setActive(null)}
           >
             <svg className='lp-flag' viewBox='0 0 30 20' aria-hidden dangerouslySetInnerHTML={{ __html: l.flag }} />
-            {l.name}
+            {names[l.code].name}
           </li>
         ))}
       </ul>
