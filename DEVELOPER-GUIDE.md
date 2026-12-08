@@ -5008,3 +5008,8 @@ xác nhận giao diện 3 nút + nút disabled thật sự không bấm được
 - Giá "từ": per_unit = `price_per_unit`/ngày; fixed = mốc `price_by_duration` rẻ nhất chia số ngày (giống ProxyCard); GB = `unit_price`/GB. KHÔNG tính giá sỉ `quantity_tiers` (landing hiện giá mua lẻ). Bỏ gói `is_purchasable=false` và tag ẩn (`Đóng`).
 - Nhóm không có gói nào → ẩn tab + cột so sánh; API lỗi/rỗng → vẫn hiện 4 nhóm, giá ghi "Xem giá trong trang mua". Dòng bảng so sánh "Nguồn IP", "Băng thông", "Giá từ" tính từ dữ liệu; "Băng thông không giới hạn" chỉ hiện khi mọi gói trong nhóm `unlimited`.
 **Files:** `src/views/LandingV2/{pricing.ts,data.ts,LandingV2.tsx}`, `DEVELOPER-GUIDE.md`
+
+#### 13.N+30 Landing v2: menu mobile mất lề trái/phải (08/12/2026)
+
+**Sửa:** `.lp-mnav` dùng `padding: 8px 0 20px` ghi đè lề ngang 20px của `.lp-wrap` → chữ menu + nút Đăng nhập/Bắt đầu dính sát mép màn hình. Đổi sang `padding-block`; link menu bỏ padding 4px để chữ thẳng hàng với logo và nội dung hero.
+**Files:** `src/views/LandingV2/landing-v2.css`

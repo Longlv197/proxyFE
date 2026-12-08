@@ -76,9 +76,9 @@ html:has(.lp2) { scroll-behavior: smooth; }
   .lp2 .lp-nav-toggle .lp-x { display: none; }
   .lp2 .lp-nav-toggle[aria-expanded="true"] .lp-x { display: block; }
   .lp2 .lp-nav-toggle[aria-expanded="true"] .lp-bars { display: none; }
-  .lp2 .lp-mnav { border-top: 1px solid var(--dark-line); padding: 8px 0 20px; max-height: calc(100dvh - 68px); overflow-y: auto; }
+  .lp2 .lp-mnav { border-top: 1px solid var(--dark-line); padding-block: 8px 20px; max-height: calc(100dvh - 68px); overflow-y: auto; }
   .lp2 .lp-mnav ul { list-style: none; margin: 0; padding: 0; }
-  .lp2 .lp-mnav li a { display: flex; align-items: center; min-height: 48px; padding: 0 4px; border-bottom: 1px solid var(--dark-line); color: rgba(255,255,255,.85); font-weight: 500; }
+  .lp2 .lp-mnav li a { display: flex; align-items: center; min-height: 48px; padding: 0; border-bottom: 1px solid var(--dark-line); color: rgba(255,255,255,.85); font-weight: 500; }
   .lp2 .lp-mnav .lp-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
 @media (max-width: 980px) {
   .lp2 .lp-menu, .lp2 .lp-lang, .lp2 .lp-nav-login { display: none; }
