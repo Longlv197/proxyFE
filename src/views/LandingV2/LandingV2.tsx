@@ -8,7 +8,6 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent, ReactNode } from 'react'
 
 import Link from 'next/link'
-import { Inter_Tight, JetBrains_Mono } from 'next/font/google'
 
 import { useSession } from 'next-auth/react'
 
@@ -20,19 +19,11 @@ import { BUY_PATH, COMPARE, FAQ, LOCATIONS, PRODUCTS, TOOLS, USE_CASES, type Pro
 
 import './landing-v2.css'
 
-const fontSans = Inter_Tight({
-  subsets: ['latin', 'vietnamese'],
-  weight: ['400', '500', '600', '700', '800'],
-  variable: '--lp-font-sans',
-  display: 'swap'
-})
-
-const fontMono = JetBrains_Mono({
-  subsets: ['latin', 'vietnamese'],
-  weight: ['500', '600'],
-  variable: '--lp-font-mono',
-  display: 'swap'
-})
+// Font tải lúc chạy qua <link> (React 19 tự đưa lên <head>), KHÔNG dùng next/font/google:
+// next/font tải font lúc build/dev — mạng chặn fonts.gstatic.com là Turbopack báo lỗi
+// "NextFontGoogleFontFileReplacer ... failed" và page không lên. Mất mạng thì chỉ rơi về font hệ thống.
+const FONT_CSS =
+  'https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap'
 
 /* ---------- Icons ---------- */
 const svgProps = {
@@ -243,7 +234,10 @@ export default function LandingV2({ lang }: { lang: string }) {
   )
 
   return (
-    <div className={`lp2 ${fontSans.variable} ${fontMono.variable}`}>
+    <div className='lp2'>
+      <link rel='preconnect' href='https://fonts.googleapis.com' />
+      <link rel='preconnect' href='https://fonts.gstatic.com' crossOrigin='' />
+      <link rel='stylesheet' href={FONT_CSS} precedence='default' />
       {/* Landing cần cuộn tự nhiên — globals.css giới hạn html/body = viewport (giống layout landing cũ) */}
       <style
         dangerouslySetInnerHTML={{

@@ -27,8 +27,8 @@ html:has(.lp2) { scroll-behavior: smooth; }
     --dark-line: rgba(255,255,255,.1);
     --dark-muted: rgba(255,255,255,.6);
 
-    --f: var(--lp-font-sans), 'Inter Tight', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-    --mono: var(--lp-font-mono), 'JetBrains Mono', ui-monospace, Consolas, monospace;
+    --f: 'Inter Tight', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
     --max: 1200px;
     --r: 16px;
     --ease: cubic-bezier(.2,.7,.2,1);
@@ -300,10 +300,11 @@ html:has(.lp2) { scroll-behavior: smooth; }
   .lp2 .lp-resell h2 { font-size: clamp(1.8rem, 3.4vw, 2.5rem); font-weight: 800; }
   .lp2 .lp-resell p { color: var(--dark-muted); margin: 14px 0 28px; }
   .lp2 .lp-resell-list { display: grid; gap: 12px; }
-  .lp2 .lp-resell-list div { display: flex; gap: 14px; align-items: flex-start; background: rgba(255,255,255,.05); border: 1px solid var(--dark-line); border-radius: 14px; padding: 16px 18px; }
-  .lp2 .lp-resell-list b { display: block; font-size: 1rem; }
-  .lp2 .lp-resell-list span { color: var(--dark-muted); font-size: .88rem; }
-  .lp2 .lp-resell-list svg { width: 22px; height: 22px; color: color-mix(in srgb, var(--primary-color) 55%, #fff); flex-shrink: 0; margin-top: 2px; }
+  .lp2 .lp-resell-list > div { display: flex; gap: 14px; align-items: center; background: rgba(255,255,255,.05); border: 1px solid var(--dark-line); border-radius: 14px; padding: 16px 18px; }
+  .lp2 .lp-resell-list > div > div { min-width: 0; }
+  .lp2 .lp-resell-list b { display: block; font-size: 1rem; line-height: 1.35; }
+  .lp2 .lp-resell-list span { display: block; margin-top: 2px; color: var(--dark-muted); font-size: .88rem; line-height: 1.45; }
+  .lp2 .lp-resell-list svg { width: 44px; height: 44px; padding: 11px; border-radius: 12px; background: color-mix(in srgb, var(--primary-color) 16%, transparent); color: color-mix(in srgb, var(--primary-color) 55%, #fff); flex-shrink: 0; }
 @media (max-width: 900px) {
   .lp2 .lp-resell { grid-template-columns: 1fr; padding: 36px 24px; }
 }

@@ -4971,7 +4971,7 @@ xác nhận giao diện 3 nút + nút disabled thật sự không bấm được
 
 **Thêm:** Port bản thiết kế `landing-page-v3.html` (ở thư mục workspace, ngoài repo FE) sang Next.js thành page riêng `/vi/landing-v2`. Landing cũ (`(landing-page)`: Header/Footer/Hero...) **không đụng**.
 - Route group riêng `(landing-v2)` → không dùng layout/Header/Footer landing cũ; vẫn ăn root layout (providers, FloatingContact).
-- CSS scoped: mọi selector dưới `.lp2`, class prefix `lp-` → không va bootstrap / `main.css` cũ. Màu brand = `var(--primary-color)` / `--primary-hover` (+ `color-mix` cho nền nhạt), không hardcode. Font Inter Tight + JetBrains Mono qua `next/font`.
+- CSS scoped: mọi selector dưới `.lp2`, class prefix `lp-` → không va bootstrap / `main.css` cũ. Màu brand = `var(--primary-color)` / `--primary-hover` (+ `color-mix` cho nền nhạt), không hardcode. Font Inter Tight + JetBrains Mono tải lúc chạy qua `<link>` (không dùng `next/font/google` vì Turbopack lỗi `NextFontGoogleFontFileReplacer` khi mạng chặn Google Fonts).
 - Tên/logo từ `useBranding()`; mục Đại lý chỉ hiện site mẹ (`!isChild`); copy không nhắc "nhà cung cấp".
 - Nút Đăng nhập/Bắt đầu mở `AuthModal` (đã đăng nhập → "Vào trang quản lý" `/home`); nút mua → `/proxy-tinh`, `/proxy-xoay`.
 - Tabs sản phẩm (4 loại) + bảng so sánh, tabs tính năng, slider chạy ngang "Dùng được ngay với…" (CSS marquee, dừng khi rê chuột, máy bật giảm chuyển động vẫn chạy nhưng chậm hơn 48s/vòng), menu mobile (☰, Esc đóng), nút lên đầu trang (đặt bên trái FloatingContact).
