@@ -4978,3 +4978,33 @@ xác nhận giao diện 3 nút + nút disabled thật sự không bấm được
 - `robots: noindex` cho tới khi chốt thay trang chủ.
 **Lưu ý:** giá, số liệu hero (50.000+, 99,8%...), danh sách quốc gia là SỐ MẪU trong `data.ts` — phải nối API giá thật trước khi thay trang chủ. Residential đang trỏ `/proxy-xoay` (cần xác nhận trang mua đúng).
 **Files:** `src/app/[lang]/(landing-v2)/landing-v2/page.tsx`, `src/views/LandingV2/{LandingV2.tsx,data.ts,landing-v2.css}`
+
+#### 13.N+26 Landing v2: logo ảnh + làm lại màu/nền (08/12/2026)
+
+**Sửa:**
+- Logo nav/footer dùng ảnh `logoIcon` + `logo` từ `useBranding()` như landing cũ (< 1200px chỉ icon, ≥ 1200px logo đầy đủ trên nền trắng bo góc; footer luôn logo đầy đủ), bỏ chữ tên bên cạnh.
+- Màu: nút chính, chữ nhấn hero, tab đang chọn, số bước, icon cam kết/đại lý dùng `var(--primary-gradient)` (khớp logo cam) thay cho màu đỏ phẳng. Bỏ hết nền hồng nhạt (`color-mix` primary + trắng): nhãn section thành chữ in hoa + vạch gradient, ô icon nền xám ấm `--tile`, dấu tick tròn đặc màu brand.
+- Nền tối thống nhất 1 tông `#0c0c0f` cho nav, hero, khung giá, khung đại lý, footer; hero chỉ còn 1 vệt sáng brand nhẹ (hết màu nâu đục navy + đỏ).
+- Bảng so sánh: cột khuyên dùng nền trắng ngà + viền brand + nhãn "Khuyên dùng" (thay nền hồng/đầu cột đỏ đặc).
+- Nhịp section: nền ấm `#f6f5f3` / trắng (Tính năng, Cam kết) / 1 dải tối (Cách mua); bỏ đường kẻ ngăn section; Vị trí có lưới chấm mờ. Tiêu đề section nhỏ lại ~15%.
+**Files:** `src/views/LandingV2/{LandingV2.tsx,landing-v2.css}`, `DEVELOPER-GUIDE.md`
+
+#### 13.N+27 Landing v2: bản đồ thế giới cho mục Vị trí (08/12/2026)
+
+**Thêm:** Thay lưới 10 thẻ cờ bằng bản đồ thế giới dạng chấm (`WorldMap.tsx`): điểm vị trí màu brand có vòng sáng, rê chuột/focus hiện tooltip tên nước + nhà mạng/loại; Việt Nam luôn hiện nhãn. Hàng chip cờ bên dưới, rê vào chip thì sáng điểm tương ứng.
+- Dữ liệu chấm `worldDots.ts` sinh 1 lần từ Natural Earth 110m land (public domain), phép chiếu equirectangular, 1 thẻ `<path>` (~20KB) — không tải ảnh ngoài. Vị trí điểm lấy từ `lat`/`lon` thêm vào `LOCATIONS` (`data.ts`).
+**Files:** `src/views/LandingV2/{WorldMap.tsx,worldDots.ts,data.ts,LandingV2.tsx,landing-v2.css}`
+
+#### 13.N+28 Landing v2: logo thật cho slider phần mềm + thanh toán (08/12/2026)
+
+**Sửa:** Slider "Dùng được ngay với…" hiện logo thật của GoLogin, GemLogin, Hidemyacc, AdsPower, MoreLogin, Dolphin Anty, Multilogin, Chrome (thay ô chữ cái). Phần thanh toán dùng logo VietQR (chuyển khoản) và USDT (thay icon nét mảnh); Mã voucher giữ icon.
+- Logo lấy từ favicon trang chính thức từng hãng, lưu local `public/images/landing/{tools,pay}/` (không gọi ra ngoài lúc chạy). Đường dẫn logo là phần tử thứ 3 của `TOOLS` (`data.ts`).
+**Files:** `src/views/LandingV2/{data.ts,LandingV2.tsx,landing-v2.css}`, `public/images/landing/**`
+
+#### 13.N+29 Landing v2: giá + thông số sản phẩm lấy từ API thật (08/12/2026)
+
+**Sửa:** Bỏ giá mẫu trong `data.ts`. Giá, thời hạn, giao thức, xác thực, vị trí, nguồn IP của 4 nhóm tính từ `/get-proxy-static` + `/get-proxy-rotating` (dùng lại `useProxyStaticPlans` / `useProxyRotatingPlans` — cùng cache với trang mua, khách đăng nhập thấy giá riêng). Hiển thị qua `useTienTe().hien` (đổi VNĐ/USD/CNY như trang mua).
+- Chia nhóm (`pricing.ts` `groupOf`): tĩnh + datacenter → Proxy tĩnh; tĩnh + residential → Residential theo IP (nút mua → `/proxy-tinh`); xoay có ô nhập GB (`price_driver`, unit GB) → Residential theo GB; xoay còn lại → Proxy xoay.
+- Giá "từ": per_unit = `price_per_unit`/ngày; fixed = mốc `price_by_duration` rẻ nhất chia số ngày (giống ProxyCard); GB = `unit_price`/GB. KHÔNG tính giá sỉ `quantity_tiers` (landing hiện giá mua lẻ). Bỏ gói `is_purchasable=false` và tag ẩn (`Đóng`).
+- Nhóm không có gói nào → ẩn tab + cột so sánh; API lỗi/rỗng → vẫn hiện 4 nhóm, giá ghi "Xem giá trong trang mua". Dòng bảng so sánh "Nguồn IP", "Băng thông", "Giá từ" tính từ dữ liệu; "Băng thông không giới hạn" chỉ hiện khi mọi gói trong nhóm `unlimited`.
+**Files:** `src/views/LandingV2/{pricing.ts,data.ts,LandingV2.tsx}`, `DEVELOPER-GUIDE.md`

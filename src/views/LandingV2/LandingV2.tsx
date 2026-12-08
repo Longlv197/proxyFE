@@ -4,7 +4,7 @@
 // Đứng riêng: KHÔNG dùng Header/Footer của landing cũ. CSS scoped dưới .lp2 (landing-v2.css).
 // Tên/logo lấy từ useBranding(), màu brand lấy từ CSS var --primary-color.
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { KeyboardEvent, ReactNode } from 'react'
 
 import Link from 'next/link'
@@ -14,8 +14,20 @@ import { useSession } from 'next-auth/react'
 import { useBranding } from '@/app/contexts/BrandingContext'
 import { useModalContext } from '@/app/contexts/ModalContext'
 import AuthModal from '@/components/modals/AuthModal'
+import { useTienTe } from '@/app/contexts/TienTeContext'
+import { useProxyRotatingPlans, useProxyStaticPlans } from '@/hooks/apis/useProxyPlans'
 
-import { BUY_PATH, COMPARE, FAQ, LOCATIONS, PRODUCTS, TOOLS, USE_CASES, type ProductKey } from './data'
+import { BUY_PATH, COMPARE, FAQ, PRICE_UNIT, PRODUCTS, TOOLS, USE_CASES, type ProductKey } from './data'
+import {
+  authLabel,
+  countriesLabel,
+  daysLabel,
+  kindsLabel,
+  protocolsLabel,
+  summarize,
+  type GroupSummary
+} from './pricing'
+import WorldMap from './WorldMap'
 
 import './landing-v2.css'
 
@@ -45,7 +57,14 @@ const IconArrow = () => (
 const IconCheck = () => (
   <svg viewBox='0 0 24 24' aria-hidden>
     <circle cx='12' cy='12' r='10' fill='currentColor' opacity='.14' />
-    <path d='M8 12.5l2.5 2.5L16 9.5' fill='none' stroke='currentColor' strokeWidth='2.2' strokeLinecap='round' strokeLinejoin='round' />
+    <path
+      d='M8 12.5l2.5 2.5L16 9.5'
+      fill='none'
+      stroke='currentColor'
+      strokeWidth='2.2'
+      strokeLinecap='round'
+      strokeLinejoin='round'
+    />
   </svg>
 )
 
@@ -86,7 +105,14 @@ const BrandLogo = ({ logo, logoIcon, name }: { logo: string; logoIcon: string; n
     return (
       <>
         <span className='lp-brand-mark' aria-hidden>
-          <svg viewBox='0 0 24 24' fill='none' stroke='#fff' strokeWidth='2.4' strokeLinecap='round' strokeLinejoin='round'>
+          <svg
+            viewBox='0 0 24 24'
+            fill='none'
+            stroke='#fff'
+            strokeWidth='2.4'
+            strokeLinecap='round'
+            strokeLinejoin='round'
+          >
             <circle cx='12' cy='12' r='3' />
             <path d='M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1' />
           </svg>
@@ -157,17 +183,52 @@ export default function LandingV2({ lang }: { lang: string }) {
   const brandName = name || 'Proxy'
   const navItems = NAV.filter(n => !(n.parentOnly && isChild))
 
+  // Giá thật: cùng API + cache với trang mua (/proxy-tinh, /proxy-xoay)
+  const { hien } = useTienTe()
+  const staticQ = useProxyStaticPlans()
+  const rotateQ = useProxyRotatingPlans()
+  const priceReady = staticQ.isSuccess && rotateQ.isSuccess
+  const priceFailed = staticQ.isError || rotateQ.isError
+
+  const summary = useMemo(
+    () => (priceReady ? summarize([...(staticQ.data ?? []), ...(rotateQ.data ?? [])]) : {}),
+    [priceReady, staticQ.data, rotateQ.data]
+  )
+
+  // Nhóm không có gói nào đang bán (vd site con không bán GB) → ẩn tab + cột so sánh.
+  // API trả rỗng hết (chưa cấu hình sản phẩm) → vẫn hiện đủ 4 nhóm, giá ghi "Xem giá trong trang mua".
+  const available = PRODUCTS.filter(x => summary[x.key])
+  const noPrices = priceFailed || (priceReady && available.length === 0)
+  const products = priceReady && available.length ? available : PRODUCTS
+  const cur = products.some(x => x.key === prod) ? prod : (products[0]?.key ?? 'static')
+  const dash = noPrices ? '—' : '…'
+
+  /** "từ 2.000 đ / IP / ngày" — đang tải thì "Đang tải giá…", lỗi thì gợi ý xem trang mua. */
+  const fromText = (key: ProductKey) => {
+    const g = summary[key]
+
+    if (g) return `từ ${hien(g.min)} ${PRICE_UNIT[key]}`
+
+    return noPrices ? 'Xem giá trong trang mua' : 'Đang tải giá…'
+  }
+
+  const specsOf = (key: ProductKey, g?: GroupSummary): [string, string][] =>
+    g
+      ? [
+          ['Giao thức', protocolsLabel(g)],
+          ['Xác thực', authLabel(g)],
+          [key === 'res-gb' ? 'Hạn dùng' : 'Thời hạn', daysLabel(g)],
+          ['Vị trí', countriesLabel(g)]
+        ]
+      : []
+
   const onProdKey = useTabKeys(
-    PRODUCTS.map(x => x.key),
+    products.map(x => x.key),
     setProd,
     'lp-prt'
   )
 
-  const onFeatKey = useTabKeys(
-    FEATURES.map(x => x.key) as FeatureKey[],
-    setFeat,
-    'lp-ft'
-  )
+  const onFeatKey = useTabKeys(FEATURES.map(x => x.key) as FeatureKey[], setFeat, 'lp-ft')
 
   const start = useCallback(() => openAuthModal('register'), [openAuthModal])
 
@@ -289,10 +350,26 @@ html body .main { background: none !important; display: block !important; height
               aria-label={navOpen ? 'Đóng menu' : 'Mở menu'}
               onClick={() => setNavOpen(v => !v)}
             >
-              <svg className='lp-bars' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' aria-hidden>
+              <svg
+                className='lp-bars'
+                viewBox='0 0 24 24'
+                fill='none'
+                stroke='currentColor'
+                strokeWidth='2'
+                strokeLinecap='round'
+                aria-hidden
+              >
                 <path d='M4 7h16M4 12h16M4 17h16' />
               </svg>
-              <svg className='lp-x' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' aria-hidden>
+              <svg
+                className='lp-x'
+                viewBox='0 0 24 24'
+                fill='none'
+                stroke='currentColor'
+                strokeWidth='2'
+                strokeLinecap='round'
+                aria-hidden
+              >
                 <path d='M6 6l12 12M18 6L6 18' />
               </svg>
             </button>
@@ -350,8 +427,8 @@ html body .main { background: none !important; display: block !important; height
                   Proxy tĩnh &amp; proxy xoay <em>cho người làm MMO</em>
                 </h1>
                 <p className='lp-hero-sub'>
-                  IPv4, IPv6 và Residential tại Việt Nam và nhiều quốc gia khác. Nạp tiền tự động, nhận proxy ngay, gia hạn giữ
-                  nguyên IP.
+                  IPv4, IPv6 và Residential tại Việt Nam và nhiều quốc gia khác. Nạp tiền tự động, nhận proxy ngay, gia
+                  hạn giữ nguyên IP.
                 </p>
                 <div className='lp-hero-cta'>
                   <Link href={p(BUY_PATH.static)} className='lp-btn lp-btn-blue lp-btn-lg'>
@@ -368,7 +445,23 @@ html body .main { background: none !important; display: block !important; height
                     <circle cx='18' cy='20' r='1' />
                   </svg>
                   <span>
-                    Proxy tĩnh từ <b>3.000đ</b> / IP / ngày · Residential từ <b>13.000đ</b> / GB
+                    {summary.static || summary['res-gb'] ? (
+                      <>
+                        {summary.static && (
+                          <>
+                            Proxy tĩnh từ <b>{hien(summary.static.min)}</b> {PRICE_UNIT.static}
+                          </>
+                        )}
+                        {summary.static && summary['res-gb'] && ' · '}
+                        {summary['res-gb'] && (
+                          <>
+                            Residential từ <b>{hien(summary['res-gb'].min)}</b> {PRICE_UNIT['res-gb']}
+                          </>
+                        )}
+                      </>
+                    ) : (
+                      'Nạp tiền tự động, proxy giao ngay sau khi thanh toán'
+                    )}
                   </span>
                 </div>
               </div>
@@ -398,7 +491,9 @@ html body .main { background: none !important; display: block !important; height
                     <tbody>
                       <tr>
                         <td className='lp-ip'>103.82.24.117:8080</td>
-                        <td><span className='lp-pill lp-s'>Tĩnh</span></td>
+                        <td>
+                          <span className='lp-pill lp-s'>Tĩnh</span>
+                        </td>
                         <td>Hà Nội</td>
                         <td>31/12</td>
                       </tr>
@@ -406,19 +501,25 @@ html body .main { background: none !important; display: block !important; height
                         <td className='lp-ip' style={{ opacity: rot.fade ? 0 : 1, transition: 'opacity .22s' }}>
                           {rot.ip}
                         </td>
-                        <td><span className='lp-pill lp-r'>Xoay 10p</span></td>
+                        <td>
+                          <span className='lp-pill lp-r'>Xoay 10p</span>
+                        </td>
                         <td>TP.HCM</td>
                         <td>05/01</td>
                       </tr>
                       <tr>
                         <td className='lp-ip'>2405:4802:1a::7f:1080</td>
-                        <td><span className='lp-pill lp-s'>IPv6</span></td>
+                        <td>
+                          <span className='lp-pill lp-s'>IPv6</span>
+                        </td>
                         <td>Việt Nam</td>
                         <td>20/12</td>
                       </tr>
                       <tr>
                         <td className='lp-ip'>45.119.84.201:8080</td>
-                        <td><span className='lp-pill lp-s'>Tĩnh</span></td>
+                        <td>
+                          <span className='lp-pill lp-s'>Tĩnh</span>
+                        </td>
                         <td>Singapore</td>
                         <td>28/12</td>
                       </tr>
@@ -444,10 +545,22 @@ html body .main { background: none !important; display: block !important; height
 
             {/* TODO: số liệu mẫu — thay bằng số thật */}
             <div className='lp-stats'>
-              <div className='lp-stat'><b>50.000+</b><span>Proxy đã cấp phát</span></div>
-              <div className='lp-stat'><b>99,8%</b><span>Uptime trung bình</span></div>
-              <div className='lp-stat'><b>30+</b><span>Quốc gia có IP</span></div>
-              <div className='lp-stat'><b>24/7</b><span>Hỗ trợ qua ticket</span></div>
+              <div className='lp-stat'>
+                <b>50.000+</b>
+                <span>Proxy đã cấp phát</span>
+              </div>
+              <div className='lp-stat'>
+                <b>99,8%</b>
+                <span>Uptime trung bình</span>
+              </div>
+              <div className='lp-stat'>
+                <b>30+</b>
+                <span>Quốc gia có IP</span>
+              </div>
+              <div className='lp-stat'>
+                <b>24/7</b>
+                <span>Hỗ trợ qua ticket</span>
+              </div>
             </div>
           </div>
         </section>
@@ -459,13 +572,13 @@ html body .main { background: none !important; display: block !important; height
               <span className='lp-kicker'>Sản phẩm</span>
               <h2>Bốn loại proxy, chọn theo cách bạn dùng</h2>
               <p>
-                Proxy tĩnh giữ một IP cố định. Proxy xoay và Residential đổi IP liên tục. Không chắc nên chọn loại nào? Xem bảng
-                so sánh bên dưới.
+                Proxy tĩnh giữ một IP cố định. Proxy xoay và Residential đổi IP liên tục. Không chắc nên chọn loại nào?
+                Xem bảng so sánh bên dưới.
               </p>
             </div>
 
             <div className='lp-prt' role='tablist' aria-label='Loại proxy'>
-              {PRODUCTS.map((x, i) => (
+              {products.map((x, i) => (
                 <button
                   key={x.key}
                   type='button'
@@ -473,8 +586,8 @@ html body .main { background: none !important; display: block !important; height
                   role='tab'
                   id={`lp-prt-${x.key}`}
                   aria-controls={`lp-prp-${x.key}`}
-                  aria-selected={prod === x.key}
-                  tabIndex={prod === x.key ? 0 : -1}
+                  aria-selected={cur === x.key}
+                  tabIndex={cur === x.key ? 0 : -1}
                   onClick={() => setProd(x.key)}
                   onKeyDown={e => onProdKey(e, i)}
                 >
@@ -483,60 +596,66 @@ html body .main { background: none !important; display: block !important; height
                     <b>
                       {x.name} {x.badge && <em className={`lp-${x.badge.kind}`}>{x.badge.text}</em>}
                     </b>
-                    <small>{x.from}</small>
+                    <small>{fromText(x.key)}</small>
                   </span>
                 </button>
               ))}
             </div>
 
-            {PRODUCTS.map(x => (
-              <div
-                key={x.key}
-                className='lp-prp'
-                role='tabpanel'
-                id={`lp-prp-${x.key}`}
-                aria-labelledby={`lp-prt-${x.key}`}
-                hidden={prod !== x.key}
-              >
-                <div className='lp-prp-main'>
-                  <div className='lp-types'>
-                    {x.types.map(t => (
-                      <span key={t}>{t}</span>
-                    ))}
+            {products.map(x => {
+              const g = summary[x.key]
+              const checks = g?.unlimited && x.key !== 'res-gb' ? [...x.checks, 'Băng thông không giới hạn'] : x.checks
+              const types = g ? [...kindsLabel(g), ...g.ipVersions.map(v => (v === 'ipv6' ? 'IPv6' : 'IPv4'))] : []
+
+              return (
+                <div
+                  key={x.key}
+                  className='lp-prp'
+                  role='tabpanel'
+                  id={`lp-prp-${x.key}`}
+                  aria-labelledby={`lp-prt-${x.key}`}
+                  hidden={cur !== x.key}
+                >
+                  <div className='lp-prp-main'>
+                    <div className='lp-types'>
+                      {types.map(t => (
+                        <span key={t}>{t}</span>
+                      ))}
+                    </div>
+                    <h3>{x.name}</h3>
+                    <p>{x.desc}</p>
+                    <ul className='lp-checks'>
+                      {checks.map(c => (
+                        <li key={c}>
+                          <IconCheck />
+                          {c}
+                        </li>
+                      ))}
+                    </ul>
+                    <div className='lp-uses'>
+                      <b>Phù hợp:</b> {x.uses}
+                    </div>
                   </div>
-                  <h3>{x.name}</h3>
-                  <p>{x.desc}</p>
-                  <ul className='lp-checks'>
-                    {x.checks.map(c => (
-                      <li key={c}>
-                        <IconCheck />
-                        {c}
-                      </li>
-                    ))}
-                  </ul>
-                  <div className='lp-uses'>
-                    <b>Phù hợp:</b> {x.uses}
-                  </div>
+                  <aside className='lp-prp-side'>
+                    <small>Chỉ từ</small>
+                    <div className='lp-prp-price'>
+                      {g ? hien(g.min) : dash} <span>{PRICE_UNIT[x.key]}</span>
+                    </div>
+                    <dl className='lp-specs'>
+                      {specsOf(x.key, g).map(([k, v]) => (
+                        <div key={k}>
+                          <dt>{k}</dt>
+                          <dd>{v}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                    <Link href={p(BUY_PATH[x.key])} className='lp-btn lp-btn-blue'>
+                      {x.cta} <IconArrow />
+                    </Link>
+                  </aside>
                 </div>
-                <aside className='lp-prp-side'>
-                  <small>Chỉ từ</small>
-                  <div className='lp-prp-price'>
-                    {x.price} <span>{x.unit}</span>
-                  </div>
-                  <dl className='lp-specs'>
-                    {x.specs.map(([k, v]) => (
-                      <div key={k}>
-                        <dt>{k}</dt>
-                        <dd>{v}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                  <Link href={p(BUY_PATH[x.key])} className='lp-btn lp-btn-blue'>
-                    {x.cta} <IconArrow />
-                  </Link>
-                </aside>
-              </div>
-            ))}
+              )
+            })}
 
             <div className='lp-cmp-head'>
               <h3>So sánh nhanh</h3>
@@ -549,8 +668,9 @@ html body .main { background: none !important; display: block !important; height
                     <th scope='col'>
                       <span className='lp-sr'>Tiêu chí</span>
                     </th>
-                    {PRODUCTS.map((x, i) => (
-                      <th key={x.key} scope='col' className={i === 0 ? 'lp-hl' : undefined}>
+                    {products.map(x => (
+                      <th key={x.key} scope='col' className={x.key === 'static' ? 'lp-hl' : undefined}>
+                        {x.key === 'static' && <span className='lp-rec'>Khuyên dùng</span>}
                         {x.name}
                       </th>
                     ))}
@@ -558,13 +678,31 @@ html body .main { background: none !important; display: block !important; height
                 </thead>
                 <tbody>
                   {COMPARE.map(row => (
-                    <tr key={row.label} className={row.price ? 'lp-price-row' : undefined}>
+                    <tr key={row.label} className={row.auto === 'price' ? 'lp-price-row' : undefined}>
                       <th scope='row'>{row.label}</th>
-                      {row.cells.map((c, i) => (
-                        <td key={i} className={i === 0 ? 'lp-hl' : undefined}>
-                          {typeof c === 'string' ? c : <span className={c.y ? 'lp-y' : 'lp-n'}>{c.t}</span>}
-                        </td>
-                      ))}
+                      {products.map(x => {
+                        const g = summary[x.key]
+                        const idx = PRODUCTS.findIndex(pp => pp.key === x.key)
+                        let c = row.cells?.[idx] ?? '—'
+
+                        if (row.auto === 'price') c = g ? `${hien(g.min)} ${PRICE_UNIT[x.key]}` : dash
+                        if (row.auto === 'source') c = g ? kindsLabel(g).join(' · ') : dash
+                        if (row.auto === 'bandwidth')
+                          c =
+                            x.key === 'res-gb'
+                              ? 'Theo GB đã mua'
+                              : g
+                                ? g.unlimited
+                                  ? { t: 'Không giới hạn', y: true }
+                                  : 'Tuỳ gói'
+                                : dash
+
+                        return (
+                          <td key={x.key} className={x.key === 'static' ? 'lp-hl' : undefined}>
+                            {typeof c === 'string' ? c : <span className={c.y ? 'lp-y' : 'lp-n'}>{c.t}</span>}
+                          </td>
+                        )
+                      })}
                     </tr>
                   ))}
                 </tbody>
@@ -605,32 +743,59 @@ html body .main { background: none !important; display: block !important; height
               </div>
 
               <div>
-                <div className='lp-panel' role='tabpanel' id='lp-fp-dash' aria-labelledby='lp-ft-dash' hidden={feat !== 'dash'}>
+                <div
+                  className='lp-panel'
+                  role='tabpanel'
+                  id='lp-fp-dash'
+                  aria-labelledby='lp-ft-dash'
+                  hidden={feat !== 'dash'}
+                >
                   <h3>Toàn bộ proxy trong một bảng</h3>
-                  <p>Lọc theo loại, vị trí, trạng thái. Copy hàng loạt theo định dạng ip:port:user:pass, xem lịch sử đơn và giao dịch.</p>
+                  <p>
+                    Lọc theo loại, vị trí, trạng thái. Copy hàng loạt theo định dạng ip:port:user:pass, xem lịch sử đơn
+                    và giao dịch.
+                  </p>
                   <div className='lp-mini'>
                     <div>
-                      <svg {...svgProps}><rect x='3' y='3' width='18' height='18' rx='2' /><path d='M3 9h18M9 21V9' /></svg>
+                      <svg {...svgProps}>
+                        <rect x='3' y='3' width='18' height='18' rx='2' />
+                        <path d='M3 9h18M9 21V9' />
+                      </svg>
                       Lọc &amp; tìm kiếm
                     </div>
                     <div>
-                      <svg {...svgProps}><rect x='9' y='9' width='12' height='12' rx='2' /><path d='M5 15V5a2 2 0 0 1 2-2h10' /></svg>
+                      <svg {...svgProps}>
+                        <rect x='9' y='9' width='12' height='12' rx='2' />
+                        <path d='M5 15V5a2 2 0 0 1 2-2h10' />
+                      </svg>
                       Copy hàng loạt
                     </div>
                     <div>
-                      <svg {...svgProps}><path d='M12 8v4l3 2' /><circle cx='12' cy='12' r='9' /></svg>
+                      <svg {...svgProps}>
+                        <path d='M12 8v4l3 2' />
+                        <circle cx='12' cy='12' r='9' />
+                      </svg>
                       Lịch sử đơn
                     </div>
                     <div>
-                      <svg {...svgProps}><path d='M4 4h16v12H5l-1 4z' /></svg>
+                      <svg {...svgProps}>
+                        <path d='M4 4h16v12H5l-1 4z' />
+                      </svg>
                       Ticket hỗ trợ
                     </div>
                   </div>
                 </div>
-                <div className='lp-panel' role='tabpanel' id='lp-fp-api' aria-labelledby='lp-ft-api' hidden={feat !== 'api'}>
+                <div
+                  className='lp-panel'
+                  role='tabpanel'
+                  id='lp-fp-api'
+                  aria-labelledby='lp-ft-api'
+                  hidden={feat !== 'api'}
+                >
                   <h3>Mua và xoay proxy bằng API</h3>
                   <p>
-                    Tạo API key trong dashboard rồi gọi từ tool của bạn. Phù hợp với tool tự viết và hệ thống chạy số lượng lớn.{' '}
+                    Tạo API key trong dashboard rồi gọi từ tool của bạn. Phù hợp với tool tự viết và hệ thống chạy số
+                    lượng lớn.{' '}
                     <Link href={p('/docs-api')} style={{ color: 'var(--blue)', fontWeight: 600 }}>
                       Xem tài liệu API
                     </Link>
@@ -639,42 +804,72 @@ html body .main { background: none !important; display: block !important; height
                   <div className='lp-code'>
                     <span className='lp-c'># Ví dụ: xoay IP cho một proxy</span>
                     {'\n'}
-                    <span className='lp-k'>curl</span> -X POST https://your-domain/api/proxy/<span className='lp-n'>24817</span>/rotate \{'\n'}
+                    <span className='lp-k'>curl</span> -X POST https://your-domain/api/proxy/
+                    <span className='lp-n'>24817</span>/rotate \{'\n'}
                     {'  '}-H <span className='lp-s'>&quot;Authorization: Bearer YOUR_API_KEY&quot;</span>
                     {'\n\n'}
                     <span className='lp-c'># Kết quả</span>
                     {'\n'}
                     {'{ '}
-                    <span className='lp-s'>&quot;ip&quot;</span>: <span className='lp-s'>&quot;171.244.62.35&quot;</span>,{' '}
+                    <span className='lp-s'>&quot;ip&quot;</span>:{' '}
+                    <span className='lp-s'>&quot;171.244.62.35&quot;</span>,{' '}
                     <span className='lp-s'>&quot;port&quot;</span>: <span className='lp-n'>3128</span>,{' '}
                     <span className='lp-s'>&quot;status&quot;</span>: <span className='lp-s'>&quot;active&quot;</span>
                     {' }'}
                   </div>
                 </div>
-                <div className='lp-panel' role='tabpanel' id='lp-fp-rotate' aria-labelledby='lp-ft-rotate' hidden={feat !== 'rotate'}>
+                <div
+                  className='lp-panel'
+                  role='tabpanel'
+                  id='lp-fp-rotate'
+                  aria-labelledby='lp-ft-rotate'
+                  hidden={feat !== 'rotate'}
+                >
                   <h3>Đặt chu kỳ một lần, IP tự đổi</h3>
                   <p>
-                    Chọn chu kỳ xoay cho từng đơn. Hệ thống quét liên tục và đổi IP đúng hạn, port và tài khoản giữ nguyên nên tool
-                    không cần cấu hình lại.
+                    Chọn chu kỳ xoay cho từng đơn. Hệ thống quét liên tục và đổi IP đúng hạn, port và tài khoản giữ
+                    nguyên nên tool không cần cấu hình lại.
                   </p>
                   <div className='lp-mini'>
-                    <div><b className='lp-mono'>5 phút</b>Chạy nhiều luồng</div>
-                    <div><b className='lp-mono'>10 phút</b>Scraping</div>
-                    <div><b className='lp-mono'>30 phút</b>Tạo tài khoản</div>
-                    <div><b className='lp-mono'>Thủ công</b>Bấm xoay khi cần</div>
+                    <div>
+                      <b className='lp-mono'>5 phút</b>Chạy nhiều luồng
+                    </div>
+                    <div>
+                      <b className='lp-mono'>10 phút</b>Scraping
+                    </div>
+                    <div>
+                      <b className='lp-mono'>30 phút</b>Tạo tài khoản
+                    </div>
+                    <div>
+                      <b className='lp-mono'>Thủ công</b>Bấm xoay khi cần
+                    </div>
                   </div>
                 </div>
-                <div className='lp-panel' role='tabpanel' id='lp-fp-renew' aria-labelledby='lp-ft-renew' hidden={feat !== 'renew'}>
+                <div
+                  className='lp-panel'
+                  role='tabpanel'
+                  id='lp-fp-renew'
+                  aria-labelledby='lp-ft-renew'
+                  hidden={feat !== 'renew'}
+                >
                   <h3>Gia hạn hàng loạt, hoàn tiền tự động</h3>
                   <p>
-                    Gia hạn nhiều proxy cùng lúc theo gói ngày. Nếu cấp proxy thất bại, hệ thống tự hoàn tiền về số dư và ghi lại lịch
-                    sử để bạn đối chiếu.
+                    Gia hạn nhiều proxy cùng lúc theo gói ngày. Nếu cấp proxy thất bại, hệ thống tự hoàn tiền về số dư
+                    và ghi lại lịch sử để bạn đối chiếu.
                   </p>
                   <div className='lp-mini'>
-                    <div><b className='lp-mono'>1 ngày</b>Dùng thử</div>
-                    <div><b className='lp-mono'>7 ngày</b>Ngắn hạn</div>
-                    <div><b className='lp-mono'>30 ngày</b>Tiết kiệm nhất</div>
-                    <div><b className='lp-mono'>Hoàn tiền</b>Về số dư</div>
+                    <div>
+                      <b className='lp-mono'>1 ngày</b>Dùng thử
+                    </div>
+                    <div>
+                      <b className='lp-mono'>7 ngày</b>Ngắn hạn
+                    </div>
+                    <div>
+                      <b className='lp-mono'>30 ngày</b>Tiết kiệm nhất
+                    </div>
+                    <div>
+                      <b className='lp-mono'>Hoàn tiền</b>Về số dư
+                    </div>
                   </div>
                 </div>
               </div>
@@ -702,9 +897,11 @@ html body .main { background: none !important; display: block !important; height
             <div className='lp-marquee'>
               <div className='lp-marquee-track'>
                 {[0, 1].map(copy =>
-                  TOOLS.map(([t, sub]) => (
+                  TOOLS.map(([t, sub, logo]) => (
                     <div key={`${copy}-${t}`} className='lp-intg' aria-hidden={copy === 1 || undefined}>
-                      <i aria-hidden>{t[0]}</i>
+                      <i aria-hidden>
+                        <img src={logo} alt='' loading='lazy' width={36} height={36} />
+                      </i>
                       <div>
                         <b>{t}</b>
                         <small>{sub}</small>
@@ -723,24 +920,14 @@ html body .main { background: none !important; display: block !important; height
         </section>
 
         {/* LOCATIONS */}
-        <section className='lp-sec' id='locations' style={{ paddingTop: 40 }}>
+        <section className='lp-sec lp-loc-sec' id='locations' style={{ paddingTop: 40 }}>
           <div className='lp-wrap'>
             <div className='lp-head lp-c'>
               <span className='lp-kicker'>Vị trí</span>
               <h2>Vị trí proxy phổ biến</h2>
               <p>Ưu tiên IP Việt Nam với nhiều nhà mạng, kèm các quốc gia hay dùng cho chạy quảng cáo quốc tế.</p>
             </div>
-            <div className='lp-loc-grid'>
-              {LOCATIONS.map(l => (
-                <div key={l.name} className='lp-loc'>
-                  <svg className='lp-flag' viewBox='0 0 30 20' aria-hidden dangerouslySetInnerHTML={{ __html: l.flag }} />
-                  <div>
-                    <b>{l.name}</b>
-                    <small>{l.sub}</small>
-                  </div>
-                </div>
-              ))}
-            </div>
+            <WorldMap />
           </div>
         </section>
 
@@ -756,17 +943,28 @@ html body .main { background: none !important; display: block !important; height
               <li className='lp-step'>
                 <h3>Đăng ký tài khoản</h3>
                 <p>Chỉ cần email. Nhập mã voucher nếu có để được giảm giá đơn đầu.</p>
-                <div className='lp-meta'><span>Miễn phí</span><span>30 giây</span></div>
+                <div className='lp-meta'>
+                  <span>Miễn phí</span>
+                  <span>30 giây</span>
+                </div>
               </li>
               <li className='lp-step'>
                 <h3>Nạp tiền tự động</h3>
-                <p>Chuyển khoản theo nội dung có sẵn, hệ thống tự cộng tiền vào số dư. Có thể nạp bằng USDT qua Binance.</p>
-                <div className='lp-meta'><span>Ngân hàng</span><span>USDT</span></div>
+                <p>
+                  Chuyển khoản theo nội dung có sẵn, hệ thống tự cộng tiền vào số dư. Có thể nạp bằng USDT qua Binance.
+                </p>
+                <div className='lp-meta'>
+                  <span>Ngân hàng</span>
+                  <span>USDT</span>
+                </div>
               </li>
               <li className='lp-step'>
                 <h3>Chọn proxy và dùng ngay</h3>
                 <p>Chọn loại, quốc gia, số lượng. Proxy hiện trong Dashboard, sao chép hoặc lấy qua API.</p>
-                <div className='lp-meta'><span>Giao ngay</span><span>Có API</span></div>
+                <div className='lp-meta'>
+                  <span>Giao ngay</span>
+                  <span>Có API</span>
+                </div>
               </li>
             </ol>
             <div className='lp-steps-cta'>
@@ -784,7 +982,7 @@ html body .main { background: none !important; display: block !important; height
         </section>
 
         {/* PROMISES */}
-        <section className='lp-sec'>
+        <section className='lp-sec lp-promise-sec'>
           <div className='lp-wrap'>
             <div className='lp-head lp-c'>
               <span className='lp-kicker'>Cam kết</span>
@@ -793,21 +991,30 @@ html body .main { background: none !important; display: block !important; height
             <div className='lp-promise-grid'>
               <div className='lp-promise'>
                 <div className='lp-ico'>
-                  <svg {...svgProps}><path d='M3 12a9 9 0 1 0 3-6.7L3 8' /><path d='M3 3v5h5' /></svg>
+                  <svg {...svgProps}>
+                    <path d='M3 12a9 9 0 1 0 3-6.7L3 8' />
+                    <path d='M3 3v5h5' />
+                  </svg>
                 </div>
                 <h3>Hoàn tiền tự động</h3>
                 <p>Đơn mua hoặc gia hạn thất bại được hoàn về số dư, không cần mở ticket.</p>
               </div>
               <div className='lp-promise'>
                 <div className='lp-ico'>
-                  <svg {...svgProps}><path d='M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z' /><path d='M9 12l2 2 4-4' /></svg>
+                  <svg {...svgProps}>
+                    <path d='M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z' />
+                    <path d='M9 12l2 2 4-4' />
+                  </svg>
                 </div>
                 <h3>Gia hạn giữ nguyên IP</h3>
                 <p>Gia hạn trước khi hết hạn thì IP, port và tài khoản đăng nhập không đổi.</p>
               </div>
               <div className='lp-promise'>
                 <div className='lp-ico'>
-                  <svg {...svgProps}><path d='M4 4h16v12H5l-1 4z' /><path d='M8 9h8M8 12h5' /></svg>
+                  <svg {...svgProps}>
+                    <path d='M4 4h16v12H5l-1 4z' />
+                    <path d='M8 9h8M8 12h5' />
+                  </svg>
                 </div>
                 <h3>Hỗ trợ có lịch sử</h3>
                 <p>Mọi yêu cầu đi qua ticket nên bạn theo dõi được tiến độ và không bị quên.</p>
@@ -823,23 +1030,42 @@ html body .main { background: none !important; display: block !important; height
               <div>
                 <span className='lp-kicker'>Đại lý</span>
                 <h2>Mở web bán proxy mang thương hiệu của bạn</h2>
-                <p>Có ngay một website con với tên miền, logo và màu riêng. Proxy lấy từ hệ thống của chúng tôi, bạn tự đặt giá bán.</p>
+                <p>
+                  Có ngay một website con với tên miền, logo và màu riêng. Proxy lấy từ hệ thống của chúng tôi, bạn tự
+                  đặt giá bán.
+                </p>
                 <Link href={p('/cooperate')} className='lp-btn lp-btn-blue lp-btn-lg'>
                   Đăng ký làm đại lý <IconArrow />
                 </Link>
               </div>
               <div className='lp-resell-list'>
                 <div>
-                  <svg {...svgProps}><circle cx='12' cy='12' r='9' /><path d='M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18' /></svg>
-                  <div><b>Tên miền &amp; giao diện riêng</b><span>Logo, màu sắc, thông tin liên hệ của bạn</span></div>
+                  <svg {...svgProps}>
+                    <circle cx='12' cy='12' r='9' />
+                    <path d='M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18' />
+                  </svg>
+                  <div>
+                    <b>Tên miền &amp; giao diện riêng</b>
+                    <span>Logo, màu sắc, thông tin liên hệ của bạn</span>
+                  </div>
                 </div>
                 <div>
-                  <svg {...svgProps}><path d='M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6' /></svg>
-                  <div><b>Giá nhập riêng</b><span>Tự đặt giá bán, lời trên mỗi đơn</span></div>
+                  <svg {...svgProps}>
+                    <path d='M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6' />
+                  </svg>
+                  <div>
+                    <b>Giá nhập riêng</b>
+                    <span>Tự đặt giá bán, lời trên mỗi đơn</span>
+                  </div>
                 </div>
                 <div>
-                  <svg {...svgProps}><path d='M13 2L3 14h9l-1 8 10-12h-9l1-8z' /></svg>
-                  <div><b>Tự động hoàn toàn</b><span>Khách mua trên web bạn, proxy cấp phát ngay</span></div>
+                  <svg {...svgProps}>
+                    <path d='M13 2L3 14h9l-1 8 10-12h-9l1-8z' />
+                  </svg>
+                  <div>
+                    <b>Tự động hoàn toàn</b>
+                    <span>Khách mua trên web bạn, proxy cấp phát ngay</span>
+                  </div>
                 </div>
               </div>
             </div>
@@ -872,16 +1098,27 @@ html body .main { background: none !important; display: block !important; height
           </div>
           <div className='lp-pay'>
             <div className='lp-pay-item'>
-              <svg {...svgProps}><path d='M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18' /></svg>
-              <div><b>Chuyển khoản ngân hàng</b><small>Cộng tiền tự động</small></div>
+              <img className='lp-pay-logo' src='/images/landing/pay/vietqr.png' alt='VietQR' />
+              <div>
+                <b>Chuyển khoản ngân hàng</b>
+                <small>Cộng tiền tự động</small>
+              </div>
             </div>
             <div className='lp-pay-item'>
-              <svg {...svgProps}><circle cx='12' cy='12' r='9' /><path d='M9 8h4.5a2 2 0 0 1 0 4H9h5a2 2 0 0 1 0 4H9zM11 6v2M11 16v2' /></svg>
-              <div><b>USDT qua Binance</b><small className='lp-bonus'>Thanh toán quốc tế</small></div>
+              <img className='lp-pay-logo' src='/images/landing/pay/usdt.png' alt='USDT' />
+              <div>
+                <b>USDT qua Binance</b>
+                <small className='lp-bonus'>Thanh toán quốc tế</small>
+              </div>
             </div>
             <div className='lp-pay-item'>
-              <svg {...svgProps}><path d='M20 12v8H4v-8M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z' /></svg>
-              <div><b>Mã voucher</b><small>Ưu đãi theo chiến dịch</small></div>
+              <svg {...svgProps}>
+                <path d='M20 12v8H4v-8M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z' />
+              </svg>
+              <div>
+                <b>Mã voucher</b>
+                <small>Ưu đãi theo chiến dịch</small>
+              </div>
             </div>
           </div>
         </section>
@@ -899,26 +1136,50 @@ html body .main { background: none !important; display: block !important; height
             <div>
               <h4>Sản phẩm</h4>
               <ul>
-                <li><Link href={p('/proxy-tinh')}>Proxy tĩnh</Link></li>
-                <li><Link href={p('/proxy-xoay')}>Proxy xoay</Link></li>
-                <li><a href='#products' onClick={() => setProd('res-ip')}>Residential</a></li>
-                <li><Link href={p('/check-proxy')}>Check proxy</Link></li>
+                <li>
+                  <Link href={p('/proxy-tinh')}>Proxy tĩnh</Link>
+                </li>
+                <li>
+                  <Link href={p('/proxy-xoay')}>Proxy xoay</Link>
+                </li>
+                <li>
+                  <a href='#products' onClick={() => setProd('res-ip')}>
+                    Residential
+                  </a>
+                </li>
+                <li>
+                  <Link href={p('/check-proxy')}>Check proxy</Link>
+                </li>
               </ul>
             </div>
             <div>
               <h4>Tài nguyên</h4>
               <ul>
-                <li><Link href={p('/docs-api')}>Tài liệu API</Link></li>
-                <li><a href='#locations'>Vị trí</a></li>
-                <li><a href='#faq'>Hỏi đáp</a></li>
+                <li>
+                  <Link href={p('/docs-api')}>Tài liệu API</Link>
+                </li>
+                <li>
+                  <a href='#locations'>Vị trí</a>
+                </li>
+                <li>
+                  <a href='#faq'>Hỏi đáp</a>
+                </li>
               </ul>
             </div>
             <div>
               <h4>Hỗ trợ</h4>
               <ul>
-                <li><Link href={p('/support-tickets')}>Ticket hỗ trợ</Link></li>
-                <li><Link href={p('/contact')}>Liên hệ</Link></li>
-                {!isChild && <li><Link href={p('/cooperate')}>Đại lý</Link></li>}
+                <li>
+                  <Link href={p('/support-tickets')}>Ticket hỗ trợ</Link>
+                </li>
+                <li>
+                  <Link href={p('/contact')}>Liên hệ</Link>
+                </li>
+                {!isChild && (
+                  <li>
+                    <Link href={p('/cooperate')}>Đại lý</Link>
+                  </li>
+                )}
               </ul>
             </div>
           </div>
