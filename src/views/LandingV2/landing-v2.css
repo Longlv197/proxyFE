@@ -349,9 +349,18 @@ html:has(.lp2) { scroll-behavior: smooth; }
   .lp2, .lp2 *, .lp2 *::before, .lp2::before, .lp2 *::after, .lp2::after { animation: none !important; transition: none !important; }
 }
 
-/* Nút lên đầu trang: nằm bên trái nút liên hệ nổi toàn site (FloatingContact, right 20px) */
-.lp2 .lp-fab { right: 80px; bottom: 16px; }
-@media (max-width: 560px) { .lp2 .lp-fab { right: 70px; bottom: 10px; } }
+/* Nút lên đầu trang (48px): bên trái nút liên hệ nổi toàn site (FloatingContact), canh TÂM thẳng hàng, cách 10px.
+   Vị trí FloatingContact bị nhiều file chồng nhau (FloatingContact.css bottom 16 + (landing-page)/main.css nạp toàn site
+   thêm margin-block-end 100px / inset 20 hoặc 15), thứ tự nạp CSS quyết định → ở trang này ghim cứng số (giữ đúng chỗ đang hiện)
+   rồi tính nút lên đầu theo đó:
+   desktop: trigger 54px, right 20, đáy 16+100 → fab right 20+54+10 = 84, bottom 116+(54-48)/2 = 119
+   ≤768px:  trigger 48px, right 12, đáy 10+100 → fab right 12+48+10 = 70, bottom 110 */
+body:has(.lp2) .floating-contact { right: 20px; bottom: 16px; inset-inline-end: 20px; inset-block-end: 16px; margin-block-end: 100px; }
+.lp2 .lp-fab { right: 84px; bottom: 119px; }
+@media (max-width: 768px) {
+  body:has(.lp2) .floating-contact { right: 12px; bottom: 10px; inset-inline-end: 12px; inset-block-end: 10px; }
+  .lp2 .lp-fab { right: 70px; bottom: 110px; }
+}
 
 /* Slider "Dùng được ngay với…" — chạy ngang vô hạn, dừng khi rê chuột */
 .lp2 .lp-marquee { overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }

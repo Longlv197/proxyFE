@@ -5027,3 +5027,8 @@ xác nhận giao diện 3 nút + nút disabled thật sự không bấm được
 - `data.ts` chỉ còn dữ liệu không phải chữ (key, icon, logo, cờ, toạ độ); quốc gia đổi sang `code`, tên/mô tả trong dict. Nhãn thông số ở `pricing.ts` (thời hạn, vị trí) nhận dict.
 - Giá vẫn qua `useTienTe().hien` → khách xem /en mặc định USD nếu admin đã đặt tỷ giá, chưa đặt thì vẫn VNĐ.
 **Files:** `src/views/LandingV2/{i18n.ts,LandingV2.tsx,data.ts,pricing.ts,WorldMap.tsx}`, `src/app/[lang]/(landing-v2)/landing-v2/page.tsx`
+
+#### 13.N+33 Landing v2: nút lên đầu trang thẳng hàng với nút liên hệ nổi (08/12/2026)
+
+**Sửa:** Nút lên đầu trang bị lệch xuống dưới/sang trái so với nút liên hệ nổi. Nguyên nhân: `src/app/[lang]/layout.tsx` nạp `(landing-page)/main.css` cho toàn site, trong đó `.floating-contact { margin-block-end: 100px }` đẩy cụm liên hệ lên 100px so với `FloatingContact.css`, còn nút lên đầu canh theo `bottom: 16px`. Ở trang landing-v2 ghim cứng vị trí `.floating-contact` (giữ đúng chỗ đang hiện) và tính nút lên đầu theo đó: canh tâm, cách 10px (desktop + ≤768px).
+**Files:** `src/views/LandingV2/landing-v2.css`
