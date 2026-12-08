@@ -4966,3 +4966,15 @@ xác nhận giao diện 3 nút + nút disabled thật sự không bấm được
 
 **Files:** `src/hooks/apis/usePaymentMethods.ts` (mới), `src/views/Client/Recharge/RechargePage.tsx`
 
+
+#### 13.N+25 Landing page bản mới `/[lang]/landing-v2` (chạy song song, chưa thay trang chủ) (08/12/2026)
+
+**Thêm:** Port bản thiết kế `landing-page-v3.html` (ở thư mục workspace, ngoài repo FE) sang Next.js thành page riêng `/vi/landing-v2`. Landing cũ (`(landing-page)`: Header/Footer/Hero...) **không đụng**.
+- Route group riêng `(landing-v2)` → không dùng layout/Header/Footer landing cũ; vẫn ăn root layout (providers, FloatingContact).
+- CSS scoped: mọi selector dưới `.lp2`, class prefix `lp-` → không va bootstrap / `main.css` cũ. Màu brand = `var(--primary-color)` / `--primary-hover` (+ `color-mix` cho nền nhạt), không hardcode. Font Inter Tight + JetBrains Mono qua `next/font`.
+- Tên/logo từ `useBranding()`; mục Đại lý chỉ hiện site mẹ (`!isChild`); copy không nhắc "nhà cung cấp".
+- Nút Đăng nhập/Bắt đầu mở `AuthModal` (đã đăng nhập → "Vào trang quản lý" `/home`); nút mua → `/proxy-tinh`, `/proxy-xoay`.
+- Tabs sản phẩm (4 loại) + bảng so sánh, tabs tính năng, slider chạy ngang "Dùng được ngay với…" (CSS marquee, dừng khi rê chuột, máy bật giảm chuyển động vẫn chạy nhưng chậm hơn 48s/vòng), menu mobile (☰, Esc đóng), nút lên đầu trang (đặt bên trái FloatingContact).
+- `robots: noindex` cho tới khi chốt thay trang chủ.
+**Lưu ý:** giá, số liệu hero (50.000+, 99,8%...), danh sách quốc gia là SỐ MẪU trong `data.ts` — phải nối API giá thật trước khi thay trang chủ. Residential đang trỏ `/proxy-xoay` (cần xác nhận trang mua đúng).
+**Files:** `src/app/[lang]/(landing-v2)/landing-v2/page.tsx`, `src/views/LandingV2/{LandingV2.tsx,data.ts,landing-v2.css}`
