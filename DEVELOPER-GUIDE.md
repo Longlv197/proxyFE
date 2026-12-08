@@ -5032,3 +5032,25 @@ xác nhận giao diện 3 nút + nút disabled thật sự không bấm được
 
 **Sửa:** Nút lên đầu trang bị lệch xuống dưới/sang trái so với nút liên hệ nổi. Nguyên nhân: `src/app/[lang]/layout.tsx` nạp `(landing-page)/main.css` cho toàn site, trong đó `.floating-contact { margin-block-end: 100px }` đẩy cụm liên hệ lên 100px so với `FloatingContact.css`, còn nút lên đầu canh theo `bottom: 16px`. Ở trang landing-v2 ghim cứng vị trí `.floating-contact` (giữ đúng chỗ đang hiện) và tính nút lên đầu theo đó: canh tâm, cách 10px (desktop + ≤768px).
 **Files:** `src/views/LandingV2/landing-v2.css`
+
+#### 13.N+34 Landing v2: navbar nền trắng + sửa navbar không dính khi cuộn (08/12/2026)
+
+**Sửa:**
+- Navbar đổi sang nền trắng (trước là đen + chỉ icon): mỗi site có màu thương hiệu/logo khác nhau, nền đen không chắc hợp. Nền trắng hiện được logo đầy đủ (chữ tối) không cần ô bọc; site không có logo đầy đủ thì hiện icon. Chữ menu, nút "Đăng nhập", nút EN/VI, nút menu mobile và menu mobile đổi sang tông sáng. Footer vẫn nền tối + logo trên ô trắng.
+- Navbar `position: sticky` thực ra không dính khi cuộn: `.lp2 { overflow-x: hidden }` và `body { overflow: hidden auto }` (CSS toàn site) biến phần tử thành vùng cuộn riêng. Đổi `.lp2` sang `overflow-x: clip`, và ở trang này `body:has(.lp2) { overflow-x: clip; overflow-y: visible }` (!important vì rule toàn site). Đã kiểm tra không phát sinh cuộn ngang (1440px, 390px).
+**Files:** `src/views/LandingV2/landing-v2.css`
+
+#### 13.N+35 Landing v2: hero cao đủ một màn hình (08/12/2026)
+
+**Sửa:** Màn đầu (1440×900, 1920×1080) lộ dải nền sáng của mục Sản phẩm bên dưới dải stats. Desktop (≥981px) hero `min-height: min(100svh - 68px, 1200px)`, nội dung căn giữa, dải stats nằm sát đáy. Màn thấp (1366×768) và mobile nội dung vốn cao hơn màn hình nên không đổi.
+**Files:** `src/views/LandingV2/landing-v2.css`
+
+#### 13.N+36 Landing v2: gợi ý cuộn, hiện dần khi cuộn, thanh mua nhanh mobile, kiểm tra proxy mini (08/12/2026)
+
+**Thêm:**
+- Gợi ý cuộn ở đáy hero (desktop, mũi tên nhấp nhô, bấm tới #products).
+- Hiện dần khi cuộn: JS gắn `.lp-reveal` cho các khối con của `.lp-wrap` nằm dưới màn hình lúc tải (khối đã thấy để yên), IntersectionObserver thêm `.lp-in`; trễ lệch nhau 70ms. Tắt khi bật giảm chuyển động.
+- Thanh mua nhanh dính đáy (≤980px): "Proxy tĩnh từ … / Mua ngay" (giá thật), hiện khi đã qua hero, ẩn khi tới footer.
+- Mục "Kiểm tra proxy ngay tại đây" (`CheckProxyMini.tsx`, giữa Vị trí và Cách mua): 1 proxy + HTTP/SOCKS5, hiện trạng thái, IP thoát, độ trễ, định dạng; link "Kiểm tra hàng loạt" → /check-proxy. Dùng `useProxyCheck` (POST /proxy/check-batch, BE nằm trong auth:api) → khách chưa đăng nhập bấm thì mở hộp đăng nhập, proxy đã dán vẫn giữ. Lỗi từ BE là tiếng Việt → bản en hiện câu chung.
+- Chữ vi/en: `hero.scroll`, `mbar`, `check` trong i18n.ts.
+**Files:** `src/views/LandingV2/{LandingV2.tsx,CheckProxyMini.tsx,i18n.ts,landing-v2.css}`

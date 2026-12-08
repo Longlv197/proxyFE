@@ -47,6 +47,7 @@ const vi = {
     fromStatic: 'Proxy tĩnh từ',
     fromRes: 'Residential từ',
     fromFallback: 'Nạp tiền tự động, proxy giao ngay sau khi thanh toán',
+    scroll: 'Cuộn xuống để xem sản phẩm',
     mock: {
       aria: 'Minh hoạ bảng quản lý proxy',
       title: 'Proxy của tôi',
@@ -333,6 +334,27 @@ const vi = {
     rights: (year: number, name: string) => `© ${year} ${name}. Bảo lưu mọi quyền.`,
     support247: 'Hỗ trợ 24/7 qua ticket'
   },
+  mbar: { from: 'Proxy tĩnh từ', fallback: 'Proxy giao ngay sau khi thanh toán', buy: 'Mua ngay' },
+  check: {
+    kicker: 'Công cụ miễn phí',
+    h2: 'Kiểm tra proxy ngay tại đây',
+    p: 'Dán một proxy bất kỳ, mua ở đây hay nơi khác, để xem còn hoạt động không, IP thoát thật và độ trễ.',
+    points: ['Hỗ trợ HTTP và SOCKS5', 'Tự nhận định dạng chuỗi proxy', 'Hiện IP thoát thật, không phải IP bạn nhập'],
+    label: 'Proxy cần kiểm tra',
+    placeholder: 'ip:port hoặc ip:port:user:pass',
+    protocol: 'Giao thức',
+    btn: 'Kiểm tra',
+    checking: 'Đang kiểm tra…',
+    loginHint: 'Cần đăng nhập (miễn phí) để kiểm tra.',
+    loginBtn: 'Đăng nhập để kiểm tra',
+    ok: 'Đang hoạt động',
+    fail: 'Không hoạt động',
+    exitIp: 'IP thoát',
+    latency: 'Độ trễ',
+    format: 'Định dạng',
+    failGeneric: 'Không kết nối được qua proxy',
+    bulk: 'Kiểm tra hàng loạt'
+  },
   toTop: 'Lên đầu trang'
 }
 
@@ -372,6 +394,7 @@ const en: LandingDict = {
     fromStatic: 'Static proxy from',
     fromRes: 'Residential from',
     fromFallback: 'Automatic top-up, proxies delivered right after payment',
+    scroll: 'Scroll to explore',
     mock: {
       aria: 'Illustration of the proxy dashboard',
       title: 'My proxies',
@@ -669,6 +692,31 @@ const en: LandingDict = {
     },
     rights: (year: number, name: string) => `© ${year} ${name}. All rights reserved.`,
     support247: '24/7 support via tickets'
+  },
+  mbar: { from: 'Static proxy from', fallback: 'Proxies delivered right after payment', buy: 'Buy now' },
+  check: {
+    kicker: 'Free tool',
+    h2: 'Check a proxy right here',
+    p: 'Paste any proxy, bought here or anywhere else, to see whether it works, its real exit IP and latency.',
+    points: [
+      'HTTP and SOCKS5 supported',
+      'Proxy string format detected automatically',
+      'Shows the real exit IP, not the one you typed'
+    ],
+    label: 'Proxy to check',
+    placeholder: 'ip:port or ip:port:user:pass',
+    protocol: 'Protocol',
+    btn: 'Check',
+    checking: 'Checking…',
+    loginHint: 'Log in (free) to run a check.',
+    loginBtn: 'Log in to check',
+    ok: 'Working',
+    fail: 'Not working',
+    exitIp: 'Exit IP',
+    latency: 'Latency',
+    format: 'Format',
+    failGeneric: 'Could not connect through the proxy',
+    bulk: 'Bulk check'
   },
   toTop: 'Back to top'
 }

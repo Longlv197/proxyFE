@@ -28,6 +28,7 @@ import {
   summarize,
   type GroupSummary
 } from './pricing'
+import CheckProxyMini from './CheckProxyMini'
 import WorldMap from './WorldMap'
 
 import './landing-v2.css'
@@ -177,6 +178,7 @@ export default function LandingV2({ lang }: { lang: string }) {
   const [feat, setFeat] = useState<FeatureKey>('dash')
   const [navOpen, setNavOpen] = useState(false)
   const [showTop, setShowTop] = useState(false)
+  const [showBar, setShowBar] = useState(false)
   const [rot, setRot] = useState({ ip: '171.244.62.9:3128', n: 146, fade: false })
 
   const navToggleRef = useRef<HTMLButtonElement>(null)
@@ -238,9 +240,17 @@ export default function LandingV2({ lang }: { lang: string }) {
 
   const start = useCallback(() => openAuthModal('register'), [openAuthModal])
 
-  // Scroll-to-top
+  // Nút lên đầu trang + thanh mua nhanh mobile (hiện khi đã qua hero, ẩn khi tới footer để không che footer)
   useEffect(() => {
-    const onScroll = () => setShowTop(window.scrollY > 600)
+    const onScroll = () => {
+      setShowTop(window.scrollY > 600)
+      const hero = document.querySelector<HTMLElement>('.lp2 .lp-hero')
+      const foot = document.querySelector<HTMLElement>('.lp2 .lp-foot')
+      const pastHero = hero ? window.scrollY > hero.offsetTop + hero.offsetHeight - 80 : false
+      const atFoot = foot ? foot.getBoundingClientRect().top < window.innerHeight : false
+
+      setShowBar(pastHero && !atFoot)
+    }
 
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
@@ -284,6 +294,45 @@ export default function LandingV2({ lang }: { lang: string }) {
     return () => {
       clearInterval(id)
       clearTimeout(t)
+    }
+  }, [])
+
+  // Hiện dần khi cuộn tới: chỉ gắn cho khối đang nằm DƯỚI màn hình lúc tải (khối đã thấy thì để yên, không nháy).
+  // Máy bật giảm chuyển động hoặc không có IntersectionObserver → bỏ qua, nội dung hiện bình thường.
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return
+
+    const els = Array.from(
+      document.querySelectorAll<HTMLElement>(
+        '.lp2 main > section:not(.lp-hero) .lp-wrap > *, .lp2 main > section.lp-wrap > *'
+      )
+    ).filter(el => el.getBoundingClientRect().top > window.innerHeight)
+
+    const io = new IntersectionObserver(
+      entries => {
+        entries.forEach(en => {
+          if (!en.isIntersecting) return
+          en.target.classList.add('lp-in')
+          io.unobserve(en.target)
+        })
+      },
+      { rootMargin: '0px 0px -8% 0px' }
+    )
+
+    els.forEach(el => {
+      const idx = Array.prototype.indexOf.call(el.parentElement?.children ?? [], el)
+
+      el.style.transitionDelay = `${Math.min(idx, 4) * 70}ms`
+      el.classList.add('lp-reveal')
+      io.observe(el)
+    })
+
+    return () => {
+      io.disconnect()
+      els.forEach(el => {
+        el.classList.remove('lp-reveal', 'lp-in')
+        el.style.transitionDelay = ''
+      })
     }
   }, [])
 
@@ -561,6 +610,14 @@ html body .main { background: none !important; display: block !important; height
                 </div>
               </div>
             </div>
+
+            {/* Gợi ý cuộn: hero cao đủ 1 màn (desktop) nên cần dấu hiệu còn nội dung bên dưới */}
+            <a href='#products' className='lp-cue'>
+              <span>{t.hero.scroll}</span>
+              <svg {...svgProps} strokeWidth={2.2} aria-hidden>
+                <path d='M6 9l6 6 6-6' />
+              </svg>
+            </a>
 
             {/* TODO: số liệu mẫu — thay bằng số thật */}
             <div className='lp-stats'>
@@ -917,6 +974,34 @@ html body .main { background: none !important; display: block !important; height
           </div>
         </section>
 
+        {/* CHECK PROXY (công cụ miễn phí) */}
+        <section className='lp-sec lp-chk-sec' id='check' aria-labelledby='lp-chk-title'>
+          <div className='lp-wrap'>
+            <div className='lp-chk-grid'>
+              <div className='lp-head'>
+                <span className='lp-kicker'>{t.check.kicker}</span>
+                <h2 id='lp-chk-title'>{t.check.h2}</h2>
+                <p>{t.check.p}</p>
+                <ul className='lp-checks lp-chk-points'>
+                  {t.check.points.map(c => (
+                    <li key={c}>
+                      <IconCheck />
+                      {c}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <CheckProxyMini
+                t={t.check}
+                lang={L}
+                authed={authed}
+                onNeedLogin={() => openAuthModal('login')}
+                bulkHref={p('/check-proxy')}
+              />
+            </div>
+          </div>
+        </section>
+
         {/* HOW TO BUY */}
         <section className='lp-sec lp-steps-sec' id='how'>
           <div className='lp-wrap'>
@@ -1171,6 +1256,25 @@ html body .main { background: none !important; display: block !important; height
             <path d='M12 19V5M6 11l6-6 6 6' />
           </svg>
         </button>
+      </div>
+
+      {/* Thanh mua nhanh (≤980px): hiện khi đã cuộn qua hero */}
+      <div className={`lp-mbar${showBar ? ' lp-show' : ''}`} aria-hidden={!showBar || undefined}>
+        <div className='lp-mbar-txt'>
+          {summary.static ? (
+            <>
+              <small>{t.mbar.from}</small>
+              <b>
+                {hien(summary.static.min)} <span>{units.static}</span>
+              </b>
+            </>
+          ) : (
+            <small>{t.mbar.fallback}</small>
+          )}
+        </div>
+        <Link href={p(BUY_PATH.static)} className='lp-btn lp-btn-blue' tabIndex={showBar ? 0 : -1}>
+          {t.mbar.buy} <IconArrow />
+        </Link>
       </div>
 
       <AuthModal />
