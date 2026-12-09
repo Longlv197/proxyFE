@@ -75,6 +75,7 @@ export async function getServerBranding(): Promise<BrandingSettings> {
     head_scripts: null,
     body_scripts: null,
     pay2s_webhook_token: null,
+    bank_webhook_token: null,
     telegram_bot_token_system: null,
     telegram_chat_id_system: null,
     telegram_bot_token_deposit: null,

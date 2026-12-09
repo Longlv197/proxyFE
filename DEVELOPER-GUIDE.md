@@ -847,6 +847,12 @@ Bước 2: fetch-partner-proxies (mỗi phút) → Scan AWAITING_PARTNER → G�
 
 ## 13. Changelog - Các vấn đề đã sửa
 
+#### 13.N+99 Cài đặt webhook ngân hàng dạng mẫu (09/12/2026)
+
+**Thêm:** Cài đặt → Thanh toán, dưới Pay2s: `BankWebhookSection` — ô token (nút "Tạo token" 48 ký tự hex), URL webhook đầy đủ + mẫu Body để chép dán vào app chuyển tiếp. Lưu cùng nút "Lưu cấu hình" (`bank_webhook_token`).
+**Chọn nguồn:** "Cách nạp tiền" thêm radio "Nhận giao dịch chuyển khoản từ: Pay2s / Auto bank" — chỉ 1 nguồn cộng tiền (tránh cộng trùng), cảnh báo khi nguồn được chọn chưa có token. Lưu cùng nút "Lưu cách nạp tiền".
+**Files:** `tabs/BankWebhookSection.tsx`, `tabs/DepositMethodsSection.tsx`, `tabs/TabPayment.tsx`, `SiteSettingsForm.tsx` (trang `admin/site-settings`), `hooks/apis/useBrandingSettings.ts`, `app/contexts/BrandingContext.tsx`, `utils/getServerBranding.ts` (khai `bank_webhook_token` cạnh `pay2s_webhook_token`)
+
 #### 13.N+98 Công tắc đồng bộ giá tự động (07/12/2026)
 
 **Thêm:** Cài đặt → tab Sản phẩm → mục đồng bộ giá (`PriceSyncSection`, API `admin/price-sync-settings`). Site mẹ thấy "Quy đổi giá vốn theo tỷ giá USD" (kèm số SP đã khai + tỷ giá gần nhất), site con thấy "Đồng bộ giá nhập từ site mẹ". Mặc định TẮT, gạt là lưu ngay.

@@ -11,6 +11,7 @@ import type { BrandingSettings } from '@/hooks/apis/useBrandingSettings'
 
 import CryptoDisplaySection from './CryptoDisplaySection'
 import DepositMethodsSection from './DepositMethodsSection'
+import BankWebhookSection from './BankWebhookSection'
 import { sectionDescSx, sectionTitleSx } from './shared'
 
 const BANK_LIST = [
@@ -212,6 +213,7 @@ const TabPayment = ({
                   const updated = (branding.deposit_preset_amounts || []).filter(
                     (_: number, i: number) => i !== idx
                   )
+
                   updateBrandingField('deposit_preset_amounts', updated)
                 }}
                 sx={{ padding: '2px' }}
@@ -230,14 +232,17 @@ const TabPayment = ({
                 e.preventDefault()
                 const input = e.target as HTMLInputElement
                 const val = parseInt(input.value.replace(/[^0-9]/g, ''))
+
                 if (val > 0) {
                   const current = branding.deposit_preset_amounts || []
+
                   if (!current.includes(val)) {
                     updateBrandingField(
                       'deposit_preset_amounts',
                       [...current, val].sort((a: number, b: number) => a - b)
                     )
                   }
+
                   input.value = ''
                 }
               }
@@ -264,6 +269,12 @@ const TabPayment = ({
         placeholder='token từ pay2s.vn'
         fullWidth
         helperText='Lấy token từ trang quản trị pay2s.vn > Cài đặt webhook'
+      />
+
+      {/* ── Webhook ngân hàng dạng mẫu (app chuyển tiếp biến động số dư) ── */}
+      <BankWebhookSection
+        token={branding.bank_webhook_token || ''}
+        setToken={v => updateBrandingField('bank_webhook_token', v)}
       />
 
       {/* ── Section 3: Telegram thông báo ── */}

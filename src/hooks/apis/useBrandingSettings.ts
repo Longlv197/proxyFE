@@ -57,6 +57,9 @@ export interface BrandingSettings {
   // Pay2s
   pay2s_webhook_token: string | null
 
+  // Webhook ngân hàng dạng mẫu (Reference/Amount/Description/TransactionDate)
+  bank_webhook_token: string | null
+
   // Telegram
   telegram_bot_token_system: string | null
   telegram_chat_id_system: string | null

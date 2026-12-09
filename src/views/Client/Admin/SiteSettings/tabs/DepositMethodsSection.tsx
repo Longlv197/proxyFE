@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react'
 
-import { Alert, Button, FormControlLabel, Switch, TextField } from '@mui/material'
+import { Alert, Button, FormControlLabel, Radio, RadioGroup, Switch, TextField } from '@mui/material'
 import { Check, Loader2, Save } from 'lucide-react'
 import { toast } from 'react-toastify'
 
@@ -18,12 +18,15 @@ type CauHinh = {
   bank_configured: boolean
   binance_configured: boolean
   binance_pay_id_missing?: boolean
+  bank_webhook_source: 'pay2s' | 'bankhook'
+  bank_webhook_configured: boolean
+  pay2s_configured: boolean
 }
 
 /**
  * Cách nạp tiền khách được thấy ở trang Nạp tiền. Tắt = khách không thấy + máy chủ chặn tạo lệnh mới.
  * Tự quản state, tự lưu qua `admin/deposit-method-settings` (không dùng nút "Lưu cấu hình" chung).
- * Gửi lên ĐỦ 4 field mỗi lần lưu; máy chủ chỉ ghi field có gửi, nên thêm field mới không làm mất field cũ.
+ * Gửi lên ĐỦ các field mỗi lần lưu; máy chủ chỉ ghi field có gửi, nên thêm field mới không làm mất field cũ.
  */
 const DepositMethodsSection = () => {
   const axiosAuth = useAxiosAuth()
@@ -55,7 +58,8 @@ const DepositMethodsSection = () => {
         bank_qr_enabled: cauHinh.bank_qr_enabled,
         manual_enabled: cauHinh.manual_enabled,
         manual_note: cauHinh.manual_note,
-        binance_enabled: cauHinh.binance_enabled
+        binance_enabled: cauHinh.binance_enabled,
+        bank_webhook_source: cauHinh.bank_webhook_source
       })
       setVuaLuu(true)
     } catch (e: any) {
@@ -84,6 +88,37 @@ const DepositMethodsSection = () => {
       {cauHinh.bank_qr_enabled && !cauHinh.bank_configured && (
         <Alert severity='warning' sx={{ fontSize: 13 }}>
           Chưa có ngân hàng nhận tiền ở mục bên dưới — khách thấy cách này nhưng không tạo được mã QR.
+        </Alert>
+      )}
+
+      {/* Chỉ 1 nguồn được cộng tiền: Pay2s và Auto bank cùng báo 1 giao dịch → bật cả 2 là cộng trùng */}
+      <div style={{ paddingLeft: 4 }}>
+        <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 2 }}>Nhận giao dịch chuyển khoản từ</div>
+        <RadioGroup
+          row
+          value={cauHinh.bank_webhook_source}
+          onChange={e => doi('bank_webhook_source', e.target.value)}
+        >
+          <FormControlLabel value='pay2s' control={<Radio size='small' />} label={<span style={{ fontSize: 13 }}>Pay2s</span>} />
+          <FormControlLabel
+            value='bankhook'
+            control={<Radio size='small' />}
+            label={<span style={{ fontSize: 13 }}>Auto bank (webhook ngân hàng)</span>}
+          />
+        </RadioGroup>
+        <div style={{ fontSize: 12, color: '#64748b' }}>
+          Chỉ nguồn được chọn mới cộng tiền — nguồn còn lại vẫn nhận nhưng bỏ qua, tránh cộng trùng 1 giao dịch.
+        </div>
+      </div>
+      {cauHinh.bank_webhook_source === 'bankhook' && !cauHinh.bank_webhook_configured && (
+        <Alert severity='warning' sx={{ fontSize: 13 }}>
+          Chưa có token Auto bank — tạo token ở mục &quot;Webhook ngân hàng&quot; bên dưới rồi bấm &quot;Lưu cấu hình&quot;,
+          nếu không sẽ không nhận được giao dịch nào.
+        </Alert>
+      )}
+      {cauHinh.bank_webhook_source === 'pay2s' && !cauHinh.pay2s_configured && (
+        <Alert severity='warning' sx={{ fontSize: 13 }}>
+          Chưa có token Pay2s — điền ở mục &quot;Pay2s&quot; bên dưới.
         </Alert>
       )}
 
