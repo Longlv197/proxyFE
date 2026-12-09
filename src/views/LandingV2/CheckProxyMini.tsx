@@ -87,7 +87,7 @@ export default function CheckProxyMini({ t, lang, authed, onNeedLogin, bulkHref 
         </div>
       </div>
 
-      <button type='submit' className='lp-btn lp-btn-blue lp-chk-btn' disabled={loading || !proxy.trim()}>
+      <button type='submit' className='lp-btn lp-btn-primary lp-chk-btn' disabled={loading || !proxy.trim()}>
         {loading ? t.checking : authed ? t.btn : t.loginBtn}
       </button>
       {!authed && <p className='lp-chk-hint'>{t.loginHint}</p>}

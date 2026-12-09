@@ -11,7 +11,15 @@ export const toLandingLang = (lang?: string): LandingLang => (lang === 'vi' ? 'v
 
 type Cell = string | { t: string; y?: boolean; n?: boolean }
 
-type ProductCopy = { name: string; badge?: string; desc: string; checks: string[]; uses: string; cta: string }
+type ProductCopy = {
+  name: string
+  summary: string
+  badge?: string
+  desc: string
+  checks: string[]
+  uses: string
+  cta: string
+}
 
 const vi = {
   meta: {
@@ -36,46 +44,24 @@ const vi = {
     home: (name: string) => `${name} trang chủ`,
     switchLang: 'Switch to English'
   },
+  skipToContent: 'Chuyển đến nội dung chính',
   hero: {
-    tagNew: 'MỚI',
-    tag: 'Xoay IP tự động theo lịch cho mọi đơn hàng',
-    h1: 'Proxy tĩnh & proxy xoay',
-    h1Em: 'cho người làm MMO',
-    sub: 'IPv4, IPv6 và Residential tại Việt Nam và nhiều quốc gia khác. Nạp tiền tự động, nhận proxy ngay, gia hạn giữ nguyên IP.',
-    buy: 'Mua proxy ngay',
-    see: 'Xem sản phẩm',
-    fromStatic: 'Proxy tĩnh từ',
-    fromRes: 'Residential từ',
-    fromFallback: 'Nạp tiền tự động, proxy giao ngay sau khi thanh toán',
-    scroll: 'Cuộn xuống để xem sản phẩm',
-    mock: {
-      aria: 'Minh hoạ bảng quản lý proxy',
-      title: 'Proxy của tôi',
-      sub: 'Dashboard · 4 proxy đang chạy',
-      live: 'Hoạt động',
-      cols: ['IP:Port', 'Loại', 'Vị trí', 'Hết hạn'],
-      static: 'Tĩnh',
-      rotate: 'Xoay 10p',
-      places: ['Hà Nội', 'TP.HCM', 'Việt Nam', 'Singapore'],
-      balance: 'Số dư',
-      rotations: 'Lần xoay hôm nay',
-      status: 'Trạng thái'
-    },
-    stats: [
-      ['50.000+', 'Proxy đã cấp phát'],
-      ['99,8%', 'Uptime trung bình'],
-      ['30+', 'Quốc gia có IP'],
-      ['24/7', 'Hỗ trợ qua ticket']
-    ] as [string, string][]
+    h1: 'Proxy tĩnh, proxy xoay',
+    h1Em: 'và Residential',
+    sub: 'Chọn IPv4, IPv6 hoặc Residential tại Việt Nam và nhiều quốc gia. Nhận proxy sau khi thanh toán và quản lý đơn hàng trên dashboard.',
+    see: 'Xem gói proxy',
+    check: 'Kiểm tra proxy',
+    staticLabel: 'Proxy tĩnh'
   },
   products: {
     kicker: 'Sản phẩm',
-    h2: 'Bốn loại proxy, chọn theo cách bạn dùng',
-    p: 'Proxy tĩnh giữ một IP cố định. Proxy xoay và Residential đổi IP liên tục. Không chắc nên chọn loại nào? Xem bảng so sánh bên dưới.',
+    h2: 'So sánh và chọn gói proxy',
+    p: 'Chọn proxy theo cách bạn dùng IP và cách tính tiền. Xem bảng so sánh để đối chiếu các gói.',
     tablist: 'Loại proxy',
     items: {
       static: {
         name: 'Proxy tĩnh',
+        summary: 'Giữ nguyên IP',
         badge: 'Chủ lực',
         desc: 'Một IP datacenter cố định, riêng cho bạn trong suốt thời hạn thuê. Hợp để nuôi tài khoản và chạy ads lâu dài vì IP không đổi giữa các phiên đăng nhập.',
         checks: ['IP cố định suốt thời hạn', 'Gia hạn giữ nguyên IP', 'Hoàn tiền khi proxy lỗi'],
@@ -84,6 +70,7 @@ const vi = {
       },
       rotate: {
         name: 'Proxy xoay',
+        summary: 'Đổi IP theo lịch hoặc thủ công',
         desc: 'Giữ nguyên port, IP tự đổi theo chu kỳ hoặc khi bạn bấm xoay. Tool không cần cấu hình lại sau mỗi lần đổi IP.',
         checks: ['Xoay tự động theo chu kỳ', 'Bấm xoay thủ công', 'Xoay qua API'],
         uses: 'tạo tài khoản, chạy nhiều luồng, thu thập dữ liệu vừa',
@@ -91,6 +78,7 @@ const vi = {
       },
       'res-ip': {
         name: 'Residential theo IP',
+        summary: 'IP dân cư cố định',
         desc: 'IP dân cư / ISP thật từ nhà mạng, cố định trong thời hạn thuê. Nền tảng tin như người dùng thật, hợp khi mỗi tài khoản cần một IP dân cư riêng.',
         checks: ['IP dân cư thật từ nhà mạng', 'IP cố định suốt thời hạn', 'Gia hạn giữ nguyên IP'],
         uses: 'nuôi tài khoản giá trị cao, tài khoản quảng cáo, đăng ký tài khoản mới',
@@ -98,6 +86,7 @@ const vi = {
       },
       'res-gb': {
         name: 'Residential theo GB',
+        summary: 'IP dân cư tự xoay, tính theo dung lượng',
         badge: 'Mới',
         desc: 'Trả tiền theo dung lượng mua, IP dân cư tự xoay, chọn được quốc gia. Hợp khi cần rất nhiều IP mà không muốn trả theo từng IP.',
         checks: ['Tính tiền theo GB', 'IP dân cư tự xoay', 'Chọn quốc gia khi mua', 'Không giới hạn số IP'],
@@ -121,14 +110,25 @@ const vi = {
     cmpTitle: 'So sánh nhanh',
     cmpSub: 'Cột được tô là loại phù hợp với phần lớn khách hàng.',
     cmpCriteria: 'Tiêu chí',
+    cmpFirstPlan: 'Gói thứ nhất',
+    cmpSecondPlan: 'Gói thứ hai',
     recommended: 'Khuyên dùng',
     bwGb: 'Theo GB đã mua',
     bwUnlimited: 'Không giới hạn',
     bwVaries: 'Tuỳ gói',
+
     // cells theo thứ tự PRODUCTS: static, rotate, res-ip, res-gb. `auto` = lấy từ dữ liệu thật.
     compare: [
-      { label: 'Tính tiền theo', cells: ['IP × số ngày', 'Proxy × số ngày', 'IP × số ngày', 'Dung lượng (GB)'] },
-      { label: 'Đổi IP', cells: ['Không, IP cố định', 'Theo chu kỳ hoặc thủ công', 'Không, IP cố định', 'Tự xoay'] },
+      {
+        label: 'Tính tiền theo',
+        compact: true,
+        cells: ['IP × số ngày', 'Proxy × số ngày', 'IP × số ngày', 'Dung lượng (GB)']
+      },
+      {
+        label: 'Đổi IP',
+        compact: true,
+        cells: ['Không, IP cố định', 'Theo chu kỳ hoặc thủ công', 'Không, IP cố định', 'Tự xoay']
+      },
       { label: 'Nguồn IP', auto: 'source' },
       { label: 'Băng thông', auto: 'bandwidth' },
       {
@@ -146,7 +146,7 @@ const vi = {
         cells: ['Nuôi tài khoản, ads', 'Tạo tài khoản, đa luồng', 'Tài khoản giá trị cao', 'Scraping, cần cực nhiều IP']
       },
       { label: 'Giá từ', auto: 'price' }
-    ] as { label: string; cells?: Cell[]; auto?: 'source' | 'bandwidth' | 'price' }[]
+    ] as { label: string; compact?: boolean; cells?: Cell[]; auto?: 'source' | 'bandwidth' | 'price' }[]
   },
   pricing: {
     flexibleDays: 'Tự chọn số ngày',
@@ -334,7 +334,7 @@ const vi = {
     rights: (year: number, name: string) => `© ${year} ${name}. Bảo lưu mọi quyền.`,
     support247: 'Hỗ trợ 24/7 qua ticket'
   },
-  mbar: { from: 'Proxy tĩnh từ', fallback: 'Proxy giao ngay sau khi thanh toán', buy: 'Mua ngay' },
+  mbar: { fallback: 'Proxy giao ngay sau khi thanh toán', buy: 'Mua ngay' },
   check: {
     kicker: 'Công cụ miễn phí',
     h2: 'Kiểm tra proxy ngay tại đây',
@@ -383,46 +383,24 @@ const en: LandingDict = {
     home: (name: string) => `${name} home`,
     switchLang: 'Chuyển sang tiếng Việt'
   },
+  skipToContent: 'Skip to main content',
   hero: {
-    tagNew: 'NEW',
-    tag: 'Scheduled automatic IP rotation for every order',
-    h1: 'Static & rotating proxies',
-    h1Em: 'built for multi-account work',
-    sub: 'IPv4, IPv6 and Residential in Vietnam and many other countries. Automatic top-up, instant delivery, keep the same IP when you renew.',
-    buy: 'Buy proxies now',
-    see: 'View products',
-    fromStatic: 'Static proxy from',
-    fromRes: 'Residential from',
-    fromFallback: 'Automatic top-up, proxies delivered right after payment',
-    scroll: 'Scroll to explore',
-    mock: {
-      aria: 'Illustration of the proxy dashboard',
-      title: 'My proxies',
-      sub: 'Dashboard · 4 proxies running',
-      live: 'Active',
-      cols: ['IP:Port', 'Type', 'Location', 'Expires'],
-      static: 'Static',
-      rotate: 'Rotate 10m',
-      places: ['Hanoi', 'Ho Chi Minh City', 'Vietnam', 'Singapore'],
-      balance: 'Balance',
-      rotations: 'Rotations today',
-      status: 'Status'
-    },
-    stats: [
-      ['50,000+', 'Proxies delivered'],
-      ['99.8%', 'Average uptime'],
-      ['30+', 'Countries with IPs'],
-      ['24/7', 'Ticket support']
-    ]
+    h1: 'Static, rotating',
+    h1Em: 'and residential proxies',
+    sub: 'Choose IPv4, IPv6, or residential proxies in Vietnam and beyond. Get your proxies after payment and manage your orders from one dashboard.',
+    see: 'Explore proxy plans',
+    check: 'Check a proxy',
+    staticLabel: 'Static proxy'
   },
   products: {
     kicker: 'Products',
-    h2: 'Four proxy types, pick the one that fits',
-    p: 'Static proxies keep one fixed IP. Rotating and Residential proxies change IPs continuously. Not sure which to pick? See the comparison below.',
+    h2: 'Compare and choose a proxy plan',
+    p: 'Choose a proxy based on how you use IPs and how you want to pay. Compare plans below.',
     tablist: 'Proxy types',
     items: {
       static: {
         name: 'Static proxy',
+        summary: 'Keep the same IP',
         badge: 'Popular',
         desc: 'A fixed datacenter IP, dedicated to you for the whole rental period. Great for warming accounts and long-running ads because the IP never changes between sessions.',
         checks: ['Fixed IP for the whole term', 'Keep the same IP on renewal', 'Refund if a proxy fails'],
@@ -431,6 +409,7 @@ const en: LandingDict = {
       },
       rotate: {
         name: 'Rotating proxy',
+        summary: 'Rotate on a schedule or manually',
         desc: 'Same port, the IP changes on a schedule or whenever you hit rotate. Your tools never need reconfiguring after an IP change.',
         checks: ['Automatic scheduled rotation', 'Manual rotation', 'Rotate via API'],
         uses: 'account creation, multi-threaded jobs, moderate scraping',
@@ -438,6 +417,7 @@ const en: LandingDict = {
       },
       'res-ip': {
         name: 'Residential per IP',
+        summary: 'Fixed residential IP',
         desc: 'Real residential / ISP IPs from carriers, fixed for the rental period. Platforms trust them like real users, ideal when every account needs its own residential IP.',
         checks: ['Real carrier residential IPs', 'Fixed IP for the whole term', 'Keep the same IP on renewal'],
         uses: 'high-value accounts, ad accounts, new account sign-ups',
@@ -445,6 +425,7 @@ const en: LandingDict = {
       },
       'res-gb': {
         name: 'Residential per GB',
+        summary: 'Rotating residential IPs, billed by traffic',
         badge: 'New',
         desc: 'Pay for the traffic you buy, residential IPs rotate automatically and you can pick the country. Ideal when you need a huge number of IPs without paying per IP.',
         checks: [
@@ -473,13 +454,19 @@ const en: LandingDict = {
     cmpTitle: 'Quick comparison',
     cmpSub: 'The highlighted column suits most customers.',
     cmpCriteria: 'Criteria',
+    cmpFirstPlan: 'First plan',
+    cmpSecondPlan: 'Second plan',
     recommended: 'Recommended',
     bwGb: 'Per purchased GB',
     bwUnlimited: 'Unlimited',
     bwVaries: 'Depends on plan',
     compare: [
-      { label: 'Billed by', cells: ['IP × days', 'Proxy × days', 'IP × days', 'Traffic (GB)'] },
-      { label: 'IP changes', cells: ['No, fixed IP', 'On schedule or manually', 'No, fixed IP', 'Auto-rotating'] },
+      { label: 'Billed by', compact: true, cells: ['IP × days', 'Proxy × days', 'IP × days', 'Traffic (GB)'] },
+      {
+        label: 'IP changes',
+        compact: true,
+        cells: ['No, fixed IP', 'On schedule or manually', 'No, fixed IP', 'Auto-rotating']
+      },
       { label: 'IP source', auto: 'source' },
       { label: 'Bandwidth', auto: 'bandwidth' },
       {
@@ -693,7 +680,7 @@ const en: LandingDict = {
     rights: (year: number, name: string) => `© ${year} ${name}. All rights reserved.`,
     support247: '24/7 support via tickets'
   },
-  mbar: { from: 'Static proxy from', fallback: 'Proxies delivered right after payment', buy: 'Buy now' },
+  mbar: { fallback: 'Proxies delivered right after payment', buy: 'Buy now' },
   check: {
     kicker: 'Free tool',
     h2: 'Check a proxy right here',

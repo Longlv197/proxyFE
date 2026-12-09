@@ -29,6 +29,8 @@ import {
   type GroupSummary
 } from './pricing'
 import CheckProxyMini from './CheckProxyMini'
+import LandingHero from './LandingHero'
+import MobileComparison from './MobileComparison'
 import WorldMap from './WorldMap'
 
 import './landing-v2.css'
@@ -174,12 +176,11 @@ export default function LandingV2({ lang }: { lang: string }) {
   const { status } = useSession()
   const authed = status === 'authenticated'
 
-  const [prod, setProd] = useState<ProductKey>('static')
+  const [prod, setProd] = useState<ProductKey | null>(null)
   const [feat, setFeat] = useState<FeatureKey>('dash')
   const [navOpen, setNavOpen] = useState(false)
   const [showTop, setShowTop] = useState(false)
   const [showBar, setShowBar] = useState(false)
-  const [rot, setRot] = useState({ ip: '171.244.62.9:3128', n: 146, fade: false })
 
   const navToggleRef = useRef<HTMLButtonElement>(null)
 
@@ -195,30 +196,46 @@ export default function LandingV2({ lang }: { lang: string }) {
   const { hien } = useTienTe()
   const staticQ = useProxyStaticPlans()
   const rotateQ = useProxyRotatingPlans()
-  const priceReady = staticQ.isSuccess && rotateQ.isSuccess
-  const priceFailed = staticQ.isError || rotateQ.isError
 
   const summary = useMemo(
-    () => (priceReady ? summarize([...(staticQ.data ?? []), ...(rotateQ.data ?? [])]) : {}),
-    [priceReady, staticQ.data, rotateQ.data]
+    () => summarize([...(staticQ.data ?? []), ...(rotateQ.data ?? [])]),
+    [staticQ.data, rotateQ.data]
   )
 
-  // Nhóm không có gói nào đang bán (vd site con không bán GB) → ẩn tab + cột so sánh.
-  // API trả rỗng hết (chưa cấu hình sản phẩm) → vẫn hiện đủ 4 nhóm, giá ghi "Xem giá trong trang mua".
-  const available = PRODUCTS.filter(x => summary[x.key])
-  const noPrices = priceFailed || (priceReady && available.length === 0)
-  const products = priceReady && available.length ? available : PRODUCTS
-  const cur = products.some(x => x.key === prod) ? prod : (products[0]?.key ?? 'static')
-  const dash = noPrices ? '—' : '…'
+  const queryFor = (key: ProductKey) => (key === 'static' || key === 'res-ip' ? staticQ : rotateQ)
 
-  /** "từ 2.000 đ / IP / ngày" — đang tải thì "Đang tải giá…", lỗi thì gợi ý xem trang mua. */
+  const available = PRODUCTS.filter(({ key }) => summary[key] || !queryFor(key).isSuccess)
+  const products = available.length ? available : PRODUCTS
+  const selectedProduct = prod && products.some(({ key }) => key === prod) ? prod : null
+  const cur = selectedProduct ?? products[0].key
+
+  const priceStatus = (key: ProductKey) => (queryFor(key).isPending ? t.products.loading : t.products.noPrice)
+
   const fromText = (key: ProductKey) => {
-    const g = summary[key]
+    const group = summary[key]
 
-    if (g) return t.products.from(hien(g.min), units[key])
-
-    return noPrices ? t.products.noPrice : t.products.loading
+    return group ? t.products.from(hien(group.min), units[key]) : priceStatus(key)
   }
+
+  const compactRows = t.products.compare.filter(row => row.compact)
+  const compactCriteria = [...compactRows.map(row => row.label), t.products.spec.location, t.products.fromLabel]
+
+  const compactPlans = products.map(({ key }) => {
+    const index = PRODUCTS.findIndex(product => product.key === key)
+    const group = summary[key]
+
+    const values = compactRows.map(row => {
+      const cell = row.cells?.[index]
+
+      return typeof cell === 'string' ? cell : (cell?.t ?? '—')
+    })
+
+    return {
+      key,
+      name: t.products.items[key].name,
+      values: [...values, group ? countriesLabel(group, t.pricing) : '—', fromText(key)]
+    }
+  })
 
   const specsOf = (key: ProductKey, g?: GroupSummary): [string, string][] =>
     g
@@ -274,68 +291,6 @@ export default function LandingV2({ lang }: { lang: string }) {
     return () => document.removeEventListener('keydown', onKey)
   }, [navOpen])
 
-  // Dòng IP xoay minh hoạ ở hero
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-
-    let t: ReturnType<typeof setTimeout>
-
-    const id = setInterval(() => {
-      setRot(r => ({ ...r, fade: true }))
-      t = setTimeout(() => {
-        setRot(r => ({
-          ip: `171.244.${10 + Math.floor(Math.random() * 90)}.${2 + Math.floor(Math.random() * 250)}:3128`,
-          n: r.n + 1,
-          fade: false
-        }))
-      }, 220)
-    }, 3500)
-
-    return () => {
-      clearInterval(id)
-      clearTimeout(t)
-    }
-  }, [])
-
-  // Hiện dần khi cuộn tới: chỉ gắn cho khối đang nằm DƯỚI màn hình lúc tải (khối đã thấy thì để yên, không nháy).
-  // Máy bật giảm chuyển động hoặc không có IntersectionObserver → bỏ qua, nội dung hiện bình thường.
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return
-
-    const els = Array.from(
-      document.querySelectorAll<HTMLElement>(
-        '.lp2 main > section:not(.lp-hero) .lp-wrap > *, .lp2 main > section.lp-wrap > *'
-      )
-    ).filter(el => el.getBoundingClientRect().top > window.innerHeight)
-
-    const io = new IntersectionObserver(
-      entries => {
-        entries.forEach(en => {
-          if (!en.isIntersecting) return
-          en.target.classList.add('lp-in')
-          io.unobserve(en.target)
-        })
-      },
-      { rootMargin: '0px 0px -8% 0px' }
-    )
-
-    els.forEach(el => {
-      const idx = Array.prototype.indexOf.call(el.parentElement?.children ?? [], el)
-
-      el.style.transitionDelay = `${Math.min(idx, 4) * 70}ms`
-      el.classList.add('lp-reveal')
-      io.observe(el)
-    })
-
-    return () => {
-      io.disconnect()
-      els.forEach(el => {
-        el.classList.remove('lp-reveal', 'lp-in')
-        el.style.transitionDelay = ''
-      })
-    }
-  }, [])
-
   const scrollTop = () => {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -343,11 +298,11 @@ export default function LandingV2({ lang }: { lang: string }) {
   }
 
   const accountBtn = authed ? (
-    <Link href={p('/home')} className='lp-btn lp-btn-blue'>
+    <Link href={p('/home')} className='lp-btn lp-btn-primary'>
       {t.nav.dashboard}
     </Link>
   ) : (
-    <button type='button' className='lp-btn lp-btn-blue' onClick={start}>
+    <button type='button' className='lp-btn lp-btn-primary' onClick={start}>
       {t.nav.start}
     </button>
   )
@@ -366,6 +321,9 @@ export default function LandingV2({ lang }: { lang: string }) {
 
   return (
     <div className='lp2'>
+      <a className='lp-skip' href='#lp-main'>
+        {t.skipToContent}
+      </a>
       <link rel='preconnect' href='https://fonts.googleapis.com' />
       <link rel='preconnect' href='https://fonts.gstatic.com' crossOrigin='' />
       <link rel='stylesheet' href={FONT_CSS} precedence='default' />
@@ -455,7 +413,7 @@ html body .main { background: none !important; display: block !important; height
           </ul>
           <div className='lp-btns'>
             {authed ? (
-              <Link href={p('/home')} className='lp-btn lp-btn-blue' style={{ gridColumn: 'span 2' }}>
+              <Link href={p('/home')} className='lp-btn lp-btn-primary' style={{ gridColumn: 'span 2' }}>
                 {t.nav.dashboard}
               </Link>
             ) : (
@@ -472,7 +430,7 @@ html body .main { background: none !important; display: block !important; height
                 </button>
                 <button
                   type='button'
-                  className='lp-btn lp-btn-blue'
+                  className='lp-btn lp-btn-primary'
                   onClick={() => {
                     setNavOpen(false)
                     start()
@@ -486,292 +444,199 @@ html body .main { background: none !important; display: block !important; height
         </nav>
       </header>
 
-      <main>
-        {/* HERO */}
-        <section className='lp-hero'>
-          <div className='lp-wrap'>
-            <div className='lp-hero-in'>
-              <div>
-                <span className='lp-tag'>
-                  <i>{t.hero.tagNew}</i> {t.hero.tag}
-                </span>
-                <h1>
-                  {t.hero.h1} <em>{t.hero.h1Em}</em>
-                </h1>
-                <p className='lp-hero-sub'>{t.hero.sub}</p>
-                <div className='lp-hero-cta'>
-                  <Link href={p(BUY_PATH.static)} className='lp-btn lp-btn-blue lp-btn-lg'>
-                    {t.hero.buy} <IconArrow />
-                  </Link>
-                  <a href='#products' className='lp-btn lp-btn-glass lp-btn-lg'>
-                    {t.hero.see}
-                  </a>
-                </div>
-                <div className='lp-from'>
-                  <svg {...svgProps}>
-                    <path d='M3 3h2l2.4 12.2a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.5L21 8H6' />
-                    <circle cx='10' cy='20' r='1' />
-                    <circle cx='18' cy='20' r='1' />
-                  </svg>
-                  <span>
-                    {summary.static || summary['res-gb'] ? (
-                      <>
-                        {summary.static && (
-                          <>
-                            {t.hero.fromStatic} <b>{hien(summary.static.min)}</b> {units.static}
-                          </>
-                        )}
-                        {summary.static && summary['res-gb'] && ' · '}
-                        {summary['res-gb'] && (
-                          <>
-                            {t.hero.fromRes} <b>{hien(summary['res-gb'].min)}</b> {units['res-gb']}
-                          </>
-                        )}
-                      </>
-                    ) : (
-                      t.hero.fromFallback
-                    )}
-                  </span>
-                </div>
-              </div>
-
-              <div className='lp-mock' aria-label={t.hero.mock.aria}>
-                <div className='lp-mock-head'>
-                  <div>
-                    <b>{t.hero.mock.title}</b>
-                    <br />
-                    <small>{t.hero.mock.sub}</small>
-                  </div>
-                  <span className='lp-live'>
-                    <span className='lp-dot' aria-hidden />
-                    {t.hero.mock.live}
-                  </span>
-                </div>
-                <div className='lp-mock-scroll'>
-                  <table className='lp-mock-table'>
-                    <thead>
-                      <tr>
-                        {t.hero.mock.cols.map(c => (
-                          <th key={c}>{c}</th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr>
-                        <td className='lp-ip'>103.82.24.117:8080</td>
-                        <td>
-                          <span className='lp-pill lp-s'>{t.hero.mock.static}</span>
-                        </td>
-                        <td>{t.hero.mock.places[0]}</td>
-                        <td>31/12</td>
-                      </tr>
-                      <tr>
-                        <td className='lp-ip' style={{ opacity: rot.fade ? 0 : 1, transition: 'opacity .22s' }}>
-                          {rot.ip}
-                        </td>
-                        <td>
-                          <span className='lp-pill lp-r'>{t.hero.mock.rotate}</span>
-                        </td>
-                        <td>{t.hero.mock.places[1]}</td>
-                        <td>05/01</td>
-                      </tr>
-                      <tr>
-                        <td className='lp-ip'>2405:4802:1a::7f:1080</td>
-                        <td>
-                          <span className='lp-pill lp-s'>IPv6</span>
-                        </td>
-                        <td>{t.hero.mock.places[2]}</td>
-                        <td>20/12</td>
-                      </tr>
-                      <tr>
-                        <td className='lp-ip'>45.119.84.201:8080</td>
-                        <td>
-                          <span className='lp-pill lp-s'>{t.hero.mock.static}</span>
-                        </td>
-                        <td>{t.hero.mock.places[3]}</td>
-                        <td>28/12</td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-                <div className='lp-mock-foot'>
-                  <div>
-                    <small>{t.hero.mock.balance}</small>
-                    <b>{hien(1250000)}</b>
-                  </div>
-                  <div>
-                    <small>{t.hero.mock.rotations}</small>
-                    <b>{rot.n}</b>
-                  </div>
-                  <div>
-                    <small>{t.hero.mock.status}</small>
-                    <b className='lp-ok'>OK</b>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Gợi ý cuộn: hero cao đủ 1 màn (desktop) nên cần dấu hiệu còn nội dung bên dưới */}
-            <a href='#products' className='lp-cue'>
-              <span>{t.hero.scroll}</span>
-              <svg {...svgProps} strokeWidth={2.2} aria-hidden>
-                <path d='M6 9l6 6 6-6' />
-              </svg>
-            </a>
-
-            {/* TODO: số liệu mẫu — thay bằng số thật */}
-            <div className='lp-stats'>
-              {t.hero.stats.map(([v, label]) => (
-                <div key={label} className='lp-stat'>
-                  <b>{v}</b>
-                  <span>{label}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
+      <main id='lp-main' tabIndex={-1}>
+        <LandingHero
+          t={t.hero}
+          products={products.map(({ key }) => ({ key, label: t.products.items[key].name }))}
+          onSelectProduct={setProd}
+          staticPrice={summary.static && t.products.from(hien(summary.static.min), units.static)}
+          residentialPrice={summary['res-gb'] && t.products.from(hien(summary['res-gb'].min), units['res-gb'])}
+        />
 
         {/* PRODUCTS */}
-        <section className='lp-sec' id='products'>
+        <section className='lp-sec lp-products' id='products' aria-labelledby='lp-products-title' tabIndex={-1}>
           <div className='lp-wrap'>
             <div className='lp-head'>
               <span className='lp-kicker'>{t.products.kicker}</span>
-              <h2>{t.products.h2}</h2>
+              <h2 id='lp-products-title'>{t.products.h2}</h2>
               <p>{t.products.p}</p>
             </div>
 
-            <div className='lp-prt' role='tablist' aria-label={t.products.tablist}>
-              {products.map((x, i) => (
-                <button
-                  key={x.key}
-                  type='button'
-                  className='lp-prt-tab'
-                  role='tab'
-                  id={`lp-prt-${x.key}`}
-                  aria-controls={`lp-prp-${x.key}`}
-                  aria-selected={cur === x.key}
-                  tabIndex={cur === x.key ? 0 : -1}
-                  onClick={() => setProd(x.key)}
-                  onKeyDown={e => onProdKey(e, i)}
-                >
-                  <span className='lp-prt-ico'>{PRODUCT_ICONS[x.icon]}</span>
-                  <span className='lp-prt-txt'>
-                    <b>
-                      {t.products.items[x.key].name}{' '}
-                      {x.badge && <em className={`lp-${x.badge}`}>{t.products.items[x.key].badge}</em>}
-                    </b>
-                    <small>{fromText(x.key)}</small>
-                  </span>
-                </button>
-              ))}
-            </div>
+            <div className='lp-product-layout'>
+              <div className='lp-prt' role='tablist' aria-orientation='vertical' aria-label={t.products.tablist}>
+                {products.map((x, i) => (
+                  <button
+                    key={x.key}
+                    type='button'
+                    className='lp-prt-tab'
+                    role='tab'
+                    id={`lp-prt-${x.key}`}
+                    aria-controls={`lp-prp-${x.key}`}
+                    aria-selected={cur === x.key}
+                    tabIndex={cur === x.key ? 0 : -1}
+                    onClick={() => setProd(x.key)}
+                    onKeyDown={e => onProdKey(e, i)}
+                  >
+                    <span className='lp-prt-ico'>{PRODUCT_ICONS[x.icon]}</span>
+                    <span className='lp-prt-txt'>
+                      <b>
+                        {t.products.items[x.key].name}{' '}
+                        {x.badge && <em className={`lp-${x.badge}`}>{t.products.items[x.key].badge}</em>}
+                      </b>
+                      <span>{t.products.items[x.key].summary}</span>
+                      <small>{fromText(x.key)}</small>
+                    </span>
+                  </button>
+                ))}
+              </div>
 
-            {products.map(x => {
-              const g = summary[x.key]
-              const c = t.products.items[x.key]
-              const checks = g?.unlimited && x.key !== 'res-gb' ? [...c.checks, t.products.unlimitedCheck] : c.checks
-              const types = g ? [...kindsLabel(g), ...g.ipVersions.map(v => (v === 'ipv6' ? 'IPv6' : 'IPv4'))] : []
+              {products.map(x => {
+                const g = summary[x.key]
+                const c = t.products.items[x.key]
+                const checks = g?.unlimited && x.key !== 'res-gb' ? [...c.checks, t.products.unlimitedCheck] : c.checks
+                const types = g ? [...kindsLabel(g), ...g.ipVersions.map(v => (v === 'ipv6' ? 'IPv6' : 'IPv4'))] : []
 
-              return (
-                <div
-                  key={x.key}
-                  className='lp-prp'
-                  role='tabpanel'
-                  id={`lp-prp-${x.key}`}
-                  aria-labelledby={`lp-prt-${x.key}`}
-                  hidden={cur !== x.key}
-                >
-                  <div className='lp-prp-main'>
-                    <div className='lp-types'>
-                      {types.map(t => (
-                        <span key={t}>{t}</span>
-                      ))}
+                return (
+                  <div
+                    key={x.key}
+                    className='lp-prp'
+                    role='tabpanel'
+                    id={`lp-prp-${x.key}`}
+                    aria-labelledby={`lp-prt-${x.key}`}
+                    hidden={cur !== x.key}
+                  >
+                    <div className='lp-prp-main'>
+                      <div className='lp-types'>
+                        {types.map(t => (
+                          <span key={t}>{t}</span>
+                        ))}
+                      </div>
+                      <h3>{c.name}</h3>
+                      <p>{c.desc}</p>
+                      <ul className='lp-checks'>
+                        {checks.map(c => (
+                          <li key={c}>
+                            <IconCheck />
+                            {c}
+                          </li>
+                        ))}
+                      </ul>
+                      <div className='lp-uses'>
+                        <b>{t.products.usesLabel}</b> {c.uses}
+                      </div>
                     </div>
-                    <h3>{c.name}</h3>
-                    <p>{c.desc}</p>
-                    <ul className='lp-checks'>
-                      {checks.map(c => (
-                        <li key={c}>
-                          <IconCheck />
-                          {c}
-                        </li>
-                      ))}
-                    </ul>
-                    <div className='lp-uses'>
-                      <b>{t.products.usesLabel}</b> {c.uses}
-                    </div>
+                    <aside className='lp-prp-side'>
+                      {g ? (
+                        <>
+                          <small>{t.products.fromLabel}</small>
+                          <div className='lp-prp-price'>
+                            {hien(g.min)} <span>{units[x.key]}</span>
+                          </div>
+                        </>
+                      ) : (
+                        <p className='lp-prp-price-status'>{priceStatus(x.key)}</p>
+                      )}
+                      <dl className='lp-specs'>
+                        {specsOf(x.key, g).map(([k, v]) => (
+                          <div key={k}>
+                            <dt>{k}</dt>
+                            <dd>{v}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                      <Link href={p(BUY_PATH[x.key])} className='lp-btn lp-btn-primary'>
+                        {c.cta} <IconArrow />
+                      </Link>
+                    </aside>
                   </div>
-                  <aside className='lp-prp-side'>
-                    <small>{t.products.fromLabel}</small>
-                    <div className='lp-prp-price'>
-                      {g ? hien(g.min) : dash} <span>{units[x.key]}</span>
-                    </div>
-                    <dl className='lp-specs'>
-                      {specsOf(x.key, g).map(([k, v]) => (
-                        <div key={k}>
-                          <dt>{k}</dt>
-                          <dd>{v}</dd>
-                        </div>
-                      ))}
-                    </dl>
-                    <Link href={p(BUY_PATH[x.key])} className='lp-btn lp-btn-blue'>
-                      {c.cta} <IconArrow />
-                    </Link>
-                  </aside>
-                </div>
-              )
-            })}
-
-            <div className='lp-cmp-head'>
-              <h3>{t.products.cmpTitle}</h3>
-              <p>{t.products.cmpSub}</p>
+                )
+              })}
             </div>
-            <div className='lp-cmp-scroll'>
-              <table className='lp-cmp'>
-                <thead>
-                  <tr>
-                    <th scope='col'>
-                      <span className='lp-sr'>{t.products.cmpCriteria}</span>
-                    </th>
-                    {products.map(x => (
-                      <th key={x.key} scope='col' className={x.key === 'static' ? 'lp-hl' : undefined}>
-                        {x.key === 'static' && <span className='lp-rec'>{t.products.recommended}</span>}
-                        {t.products.items[x.key].name}
+
+            <details className='lp-comparison'>
+              <summary>
+                <span>{t.products.cmpTitle}</span>
+                <svg {...svgProps}>
+                  <path d='m6 9 6 6 6-6' />
+                </svg>
+              </summary>
+              <p className='lp-cmp-desktop-hint'>{t.products.cmpSub}</p>
+              <MobileComparison plans={compactPlans} criteria={compactCriteria} t={t.products} />
+              <div className='lp-cmp-scroll' role='region' aria-label={t.products.cmpTitle} tabIndex={0}>
+                <table className='lp-cmp'>
+                  <thead>
+                    <tr>
+                      <th scope='col'>
+                        <span className='lp-sr'>{t.products.cmpCriteria}</span>
                       </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {t.products.compare.map(row => (
-                    <tr key={row.label} className={row.auto === 'price' ? 'lp-price-row' : undefined}>
-                      <th scope='row'>{row.label}</th>
-                      {products.map(x => {
-                        const g = summary[x.key]
-                        const idx = PRODUCTS.findIndex(pp => pp.key === x.key)
-                        let c = row.cells?.[idx] ?? '—'
-
-                        if (row.auto === 'price') c = g ? `${hien(g.min)} ${units[x.key]}` : dash
-                        if (row.auto === 'source') c = g ? kindsLabel(g).join(' · ') : dash
-                        if (row.auto === 'bandwidth')
-                          c =
-                            x.key === 'res-gb'
-                              ? t.products.bwGb
-                              : g
-                                ? g.unlimited
-                                  ? { t: t.products.bwUnlimited, y: true }
-                                  : t.products.bwVaries
-                                : dash
-
-                        return (
-                          <td key={x.key} className={x.key === 'static' ? 'lp-hl' : undefined}>
-                            {typeof c === 'string' ? c : <span className={c.y ? 'lp-y' : 'lp-n'}>{c.t}</span>}
-                          </td>
-                        )
-                      })}
+                      {products.map(x => (
+                        <th key={x.key} scope='col' className={x.key === 'static' ? 'lp-hl' : undefined}>
+                          {x.key === 'static' && <span className='lp-rec'>{t.products.recommended}</span>}
+                          {t.products.items[x.key].name}
+                        </th>
+                      ))}
                     </tr>
+                  </thead>
+                  <tbody>
+                    {t.products.compare.map(row => (
+                      <tr key={row.label} className={row.auto === 'price' ? 'lp-price-row' : undefined}>
+                        <th scope='row'>{row.label}</th>
+                        {products.map(x => {
+                          const g = summary[x.key]
+                          const idx = PRODUCTS.findIndex(pp => pp.key === x.key)
+                          let c = row.cells?.[idx] ?? '—'
+
+                          if (row.auto === 'price') c = g ? `${hien(g.min)} ${units[x.key]}` : priceStatus(x.key)
+                          if (row.auto === 'source') c = g ? kindsLabel(g).join(' · ') : '—'
+                          if (row.auto === 'bandwidth')
+                            c =
+                              x.key === 'res-gb'
+                                ? t.products.bwGb
+                                : g
+                                  ? g.unlimited
+                                    ? { t: t.products.bwUnlimited, y: true }
+                                    : t.products.bwVaries
+                                  : '—'
+
+                          return (
+                            <td key={x.key} className={x.key === 'static' ? 'lp-hl' : undefined}>
+                              {typeof c === 'string' ? c : <span className={c.y ? 'lp-y' : 'lp-n'}>{c.t}</span>}
+                            </td>
+                          )
+                        })}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          </div>
+        </section>
+
+        {/* CHECK PROXY (công cụ miễn phí) */}
+        <section className='lp-sec lp-chk-sec' id='check' aria-labelledby='lp-chk-title'>
+          <div className='lp-wrap'>
+            <div className='lp-chk-grid'>
+              <div className='lp-head'>
+                <span className='lp-kicker'>{t.check.kicker}</span>
+                <h2 id='lp-chk-title'>{t.check.h2}</h2>
+                <p>{t.check.p}</p>
+                <ul className='lp-checks lp-chk-points'>
+                  {t.check.points.map(c => (
+                    <li key={c}>
+                      <IconCheck />
+                      {c}
+                    </li>
                   ))}
-                </tbody>
-              </table>
+                </ul>
+              </div>
+              <CheckProxyMini
+                t={t.check}
+                lang={L}
+                authed={authed}
+                onNeedLogin={() => openAuthModal('login')}
+                bulkHref={p('/check-proxy')}
+              />
             </div>
           </div>
         </section>
@@ -936,24 +801,19 @@ html body .main { background: none !important; display: block !important; height
             <div className='lp-uc-title' id='lp-intg-title'>
               {t.intg.title}
             </div>
-            {/* Slider chạy vô hạn: lặp danh sách 2 lần, dịch -50% rồi quay vòng. Bản lặp ẩn với trình đọc màn hình. */}
-            <div className='lp-marquee'>
-              <div className='lp-marquee-track'>
-                {[0, 1].map(copy =>
-                  TOOLS.map(([tool, sub, logo]) => (
-                    <div key={`${copy}-${tool}`} className='lp-intg' aria-hidden={copy === 1 || undefined}>
-                      <i aria-hidden>
-                        <img src={logo} alt='' loading='lazy' width={36} height={36} />
-                      </i>
-                      <div>
-                        <b>{tool}</b>
-                        <small>{t.intg.sub[sub]}</small>
-                      </div>
-                    </div>
-                  ))
-                )}
-              </div>
-            </div>
+            <ul className='lp-intg-grid'>
+              {TOOLS.map(([tool, sub, logo]) => (
+                <li key={tool} className='lp-intg'>
+                  <i aria-hidden>
+                    <img src={logo} alt='' loading='lazy' width={36} height={36} />
+                  </i>
+                  <div>
+                    <b>{tool}</b>
+                    <small>{t.intg.sub[sub]}</small>
+                  </div>
+                </li>
+              ))}
+            </ul>
             <div className='lp-intg-foot'>
               <span>
                 {t.intg.format} <code>ip:port:user:pass</code> · HTTP / SOCKS5
@@ -971,34 +831,6 @@ html body .main { background: none !important; display: block !important; height
               <p>{t.locations.p}</p>
             </div>
             <WorldMap names={t.locations.countries} />
-          </div>
-        </section>
-
-        {/* CHECK PROXY (công cụ miễn phí) */}
-        <section className='lp-sec lp-chk-sec' id='check' aria-labelledby='lp-chk-title'>
-          <div className='lp-wrap'>
-            <div className='lp-chk-grid'>
-              <div className='lp-head'>
-                <span className='lp-kicker'>{t.check.kicker}</span>
-                <h2 id='lp-chk-title'>{t.check.h2}</h2>
-                <p>{t.check.p}</p>
-                <ul className='lp-checks lp-chk-points'>
-                  {t.check.points.map(c => (
-                    <li key={c}>
-                      <IconCheck />
-                      {c}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <CheckProxyMini
-                t={t.check}
-                lang={L}
-                authed={authed}
-                onNeedLogin={() => openAuthModal('login')}
-                bulkHref={p('/check-proxy')}
-              />
-            </div>
           </div>
         </section>
 
@@ -1025,11 +857,11 @@ html body .main { background: none !important; display: block !important; height
             </ol>
             <div className='lp-steps-cta'>
               {authed ? (
-                <Link href={p('/recharge')} className='lp-btn lp-btn-blue lp-btn-lg'>
+                <Link href={p('/recharge')} className='lp-btn lp-btn-primary lp-btn-lg'>
                   {t.steps.topup} <IconArrow />
                 </Link>
               ) : (
-                <button type='button' className='lp-btn lp-btn-blue lp-btn-lg' onClick={start}>
+                <button type='button' className='lp-btn lp-btn-primary lp-btn-lg' onClick={start}>
                   {t.steps.signup} <IconArrow />
                 </button>
               )}
@@ -1087,7 +919,7 @@ html body .main { background: none !important; display: block !important; height
                 <span className='lp-kicker'>{t.reseller.kicker}</span>
                 <h2>{t.reseller.h2}</h2>
                 <p>{t.reseller.p}</p>
-                <Link href={p('/cooperate')} className='lp-btn lp-btn-blue lp-btn-lg'>
+                <Link href={p('/cooperate')} className='lp-btn lp-btn-primary lp-btn-lg'>
                   {t.reseller.cta} <IconArrow />
                 </Link>
               </div>
@@ -1261,20 +1093,24 @@ html body .main { background: none !important; display: block !important; height
       {/* Thanh mua nhanh (≤980px): hiện khi đã cuộn qua hero */}
       <div className={`lp-mbar${showBar ? ' lp-show' : ''}`} aria-hidden={!showBar || undefined}>
         <div className='lp-mbar-txt'>
-          {summary.static ? (
+          {selectedProduct ? (
             <>
-              <small>{t.mbar.from}</small>
-              <b>
-                {hien(summary.static.min)} <span>{units.static}</span>
-              </b>
+              <b>{t.products.items[selectedProduct].name}</b>
+              <small>{fromText(selectedProduct)}</small>
             </>
           ) : (
             <small>{t.mbar.fallback}</small>
           )}
         </div>
-        <Link href={p(BUY_PATH.static)} className='lp-btn lp-btn-blue' tabIndex={showBar ? 0 : -1}>
-          {t.mbar.buy} <IconArrow />
-        </Link>
+        {selectedProduct ? (
+          <Link href={p(BUY_PATH[selectedProduct])} className='lp-btn lp-btn-primary' tabIndex={showBar ? 0 : -1}>
+            {t.mbar.buy} <IconArrow />
+          </Link>
+        ) : (
+          <a href='#products' className='lp-btn lp-btn-primary' tabIndex={showBar ? 0 : -1}>
+            {t.hero.see} <IconArrow />
+          </a>
+        )}
       </div>
 
       <AuthModal />
