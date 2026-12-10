@@ -33,9 +33,7 @@ export default function LandingHero({ t, products, onSelectProduct }: LandingHer
     <section className='lp-hero' aria-labelledby='lp-hero-title'>
       <div className='lp-wrap lp-hero-in'>
         <div className='lp-hero-copy'>
-          <p className='lp-hero-protocols'>
-            IPv4 / IPv6 <span aria-hidden>·</span> HTTP / SOCKS5
-          </p>
+          <p className='lp-hero-protocols'>{t.protocols}</p>
           <h1 id='lp-hero-title'>
             {t.h1} <em>{t.h1Em}</em>
           </h1>
@@ -105,6 +103,18 @@ export default function LandingHero({ t, products, onSelectProduct }: LandingHer
           </div>
         </section>
       </div>
+      {t.stats.length > 0 && (
+        <div className='lp-wrap'>
+          <dl className='lp-hero-stats' aria-label={t.statsLabel}>
+            {t.stats.slice(0, 4).map(([value, label]) => (
+              <div key={`${value}-${label}`}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      )}
     </section>
   )
 }

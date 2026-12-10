@@ -18,12 +18,16 @@ import { useTienTe } from '@/app/contexts/TienTeContext'
 import { useProxyRotatingPlans, useProxyStaticPlans } from '@/hooks/apis/useProxyPlans'
 
 import { BUY_PATH, PRODUCTS, TOOLS, type ProductKey } from './data'
+import { BrandLogo, PageChrome } from './shared'
 import { getDict, toLandingLang } from './i18n'
+import { applyContent, PREVIEW_KEY, type LandingV2Content } from './content'
 import {
   authLabel,
   countriesLabel,
   daysLabel,
+  durationPrices,
   kindsLabel,
+  PRICE_DAYS,
   protocolsLabel,
   summarize,
   type GroupSummary
@@ -34,12 +38,6 @@ import MobileComparison from './MobileComparison'
 import WorldMap from './WorldMap'
 
 import './landing-v2.css'
-
-// Font tải lúc chạy qua <link> (React 19 tự đưa lên <head>), KHÔNG dùng next/font/google:
-// next/font tải font lúc build/dev — mạng chặn fonts.gstatic.com là Turbopack báo lỗi
-// "NextFontGoogleFontFileReplacer ... failed" và page không lên. Mất mạng thì chỉ rơi về font hệ thống.
-const FONT_CSS =
-  'https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap'
 
 /* ---------- Icons ---------- */
 const svgProps = {
@@ -101,41 +99,6 @@ const PRODUCT_ICONS: Record<string, ReactNode> = {
   )
 }
 
-// Logo giống landing cũ (MainHeader): máy tính (≥1200px) hiện logo đầy đủ, nhỏ hơn hiện logo icon.
-// Không có icon → logo đầy đủ thu nhỏ. Không có logo nào → ký hiệu mặc định + tên site.
-// Logo đặt trên nền sáng (.lp-logo) vì logo đầy đủ có chữ tối, nav/footer landing này nền tối.
-const BrandLogo = ({ logo, logoIcon, name }: { logo: string; logoIcon: string; name: string }) => {
-  if (!logo && !logoIcon) {
-    return (
-      <>
-        <span className='lp-brand-mark' aria-hidden>
-          <svg
-            viewBox='0 0 24 24'
-            fill='none'
-            stroke='#fff'
-            strokeWidth='2.4'
-            strokeLinecap='round'
-            strokeLinejoin='round'
-          >
-            <circle cx='12' cy='12' r='3' />
-            <path d='M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1' />
-          </svg>
-        </span>
-        {name}
-      </>
-    )
-  }
-
-  return (
-    <>
-      {/* eslint-disable @next/next/no-img-element */}
-      {logoIcon && <img className={`lp-logo-icon${logo ? '' : ' lp-always'}`} src={logoIcon} alt={name} />}
-      {logo && <img className={`lp-logo-full${logoIcon ? '' : ' lp-always'}`} src={logo} alt={name} />}
-      {/* eslint-enable @next/next/no-img-element */}
-    </>
-  )
-}
-
 /* ---------- Tabs (ARIA, phím mũi tên) ---------- */
 function useTabKeys<T extends string>(keys: T[], setActive: (k: T) => void, prefix: string) {
   return (e: KeyboardEvent<HTMLButtonElement>, i: number) => {
@@ -157,12 +120,13 @@ type FeatureKey = (typeof FEATURES)[number]['key']
 // label = khoá trong t.nav
 const NAV: {
   href: string
-  label: 'static' | 'residential' | 'how' | 'locations' | 'api' | 'reseller' | 'faq'
+  label: 'static' | 'residential' | 'pricing' | 'how' | 'locations' | 'api' | 'reseller' | 'faq'
   tab?: ProductKey
   parentOnly?: boolean
 }[] = [
   { href: '#products', label: 'static' },
   { href: '#products', label: 'residential', tab: 'res-ip' },
+  { href: '#pricing', label: 'pricing' },
   { href: '#how', label: 'how' },
   { href: '#locations', label: 'locations' },
   { href: '#features', label: 'api' },
@@ -171,7 +135,7 @@ const NAV: {
 ]
 
 export default function LandingV2({ lang }: { lang: string }) {
-  const { name, logo, logoIcon, isChild } = useBranding()
+  const { name, logo, logoIcon, isChild, landing_v2 } = useBranding()
   const { openAuthModal } = useModalContext()
   const { status } = useSession()
   const authed = status === 'authenticated'
@@ -184,9 +148,27 @@ export default function LandingV2({ lang }: { lang: string }) {
 
   const navToggleRef = useRef<HTMLButtonElement>(null)
 
+  // Xem trước từ admin: /landing-v2?preview=1 đọc nội dung chưa lưu trong sessionStorage (chỉ tab đó thấy)
+  const [preview, setPreview] = useState<LandingV2Content | null>(null)
+
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('preview') !== '1') return
+
+    try {
+      const raw = sessionStorage.getItem(PREVIEW_KEY)
+
+      if (raw) setPreview(JSON.parse(raw))
+    } catch {
+      // JSON hỏng → bỏ qua, hiện nội dung đã lưu
+    }
+  }, [])
+
   const p = (path: string) => `/${lang}${path}`
-  const t = getDict(lang)
   const L = toLandingLang(lang)
+  const content = preview ?? landing_v2
+
+  // Chữ mặc định (i18n.ts) + phần admin đã sửa (Cài đặt site → Landing Page → Landing v2)
+  const t = useMemo(() => applyContent(getDict(lang), content?.[L]), [lang, content, L])
   const otherLang = L === 'vi' ? 'en' : 'vi'
   const units = t.products.unit
   const brandName = name || 'Proxy'
@@ -202,12 +184,32 @@ export default function LandingV2({ lang }: { lang: string }) {
     [staticQ.data, rotateQ.data]
   )
 
+  const byDays = useMemo(
+    () => durationPrices([...(staticQ.data ?? []), ...(rotateQ.data ?? [])]),
+    [staticQ.data, rotateQ.data]
+  )
+
+  // Thanh khuyến mãi: link nội bộ '/x' → thêm /lang; link ngoài chỉ nhận https://
+  const promoHref = (() => {
+    const h = t.promo.href.trim()
+
+    if (h.startsWith('/') && !h.startsWith('//')) return p(h)
+    if (/^https:\/\//i.test(h)) return h
+
+    return ''
+  })()
+
   const queryFor = (key: ProductKey) => (key === 'static' || key === 'res-ip' ? staticQ : rotateQ)
 
   const available = PRODUCTS.filter(({ key }) => summary[key] || !queryFor(key).isSuccess)
   const products = available.length ? available : PRODUCTS
   const selectedProduct = prod && products.some(({ key }) => key === prod) ? prod : null
   const cur = selectedProduct ?? products[0].key
+
+  // Hàng của bảng giá: chỉ sản phẩm có ít nhất 1 giá (theo ngày, hoặc theo GB)
+  const priceRows = products.filter(({ key }) =>
+    key === 'res-gb' ? !!summary[key] : PRICE_DAYS.some(d => byDays[key]?.[d])
+  )
 
   const priceStatus = (key: ProductKey) => (queryFor(key).isPending ? t.products.loading : t.products.noPrice)
 
@@ -324,17 +326,21 @@ export default function LandingV2({ lang }: { lang: string }) {
       <a className='lp-skip' href='#lp-main'>
         {t.skipToContent}
       </a>
-      <link rel='preconnect' href='https://fonts.googleapis.com' />
-      <link rel='preconnect' href='https://fonts.gstatic.com' crossOrigin='' />
-      <link rel='stylesheet' href={FONT_CSS} precedence='default' />
-      {/* Landing cần cuộn tự nhiên — globals.css giới hạn html/body = viewport (giống layout landing cũ) */}
-      <style
-        dangerouslySetInnerHTML={{
-          __html: `html, html body { height: auto !important; block-size: auto !important; min-block-size: auto !important; overflow-y: auto !important; }
-html body { flex: none !important; display: block !important; }
-html body .main { background: none !important; display: block !important; height: auto !important; block-size: auto !important; flex: none !important; }`
-        }}
-      />
+      <PageChrome />
+
+      {/* Thanh khuyến mãi (admin bật bằng cách nhập chữ ở Cài đặt site → Landing Page) */}
+      {t.promo.text && (
+        <div className='lp-promo'>
+          <div className='lp-wrap'>
+            <span>{t.promo.text}</span>
+            {promoHref && t.promo.link && (
+              <a href={promoHref} {...(promoHref.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+                {t.promo.link}
+              </a>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* NAV */}
       <header className='lp-nav'>
@@ -615,6 +621,82 @@ html body .main { background: none !important; display: block !important; height
             </details>
           </div>
         </section>
+
+        {/* BẢNG GIÁ THEO THỜI HẠN — giá thật */}
+        {priceRows.length > 0 && (
+          <section className='lp-sec lp-price-sec' id='pricing' aria-labelledby='lp-price-title'>
+            <div className='lp-wrap'>
+              <div className='lp-head lp-c'>
+                <span className='lp-kicker'>{t.prices.kicker}</span>
+                <h2 id='lp-price-title'>{t.prices.h2}</h2>
+                <p>{t.prices.p}</p>
+              </div>
+              <table className='lp-ptable'>
+                <thead>
+                  <tr>
+                    <th scope='col'>{t.prices.product}</th>
+                    {PRICE_DAYS.map((d, i) => (
+                      <th key={d} scope='col' className={i === PRICE_DAYS.length - 1 ? 'lp-hl' : undefined}>
+                        {i === PRICE_DAYS.length - 1 && <span className='lp-rec'>{t.prices.best}</span>}
+                        {t.prices.days(d)}
+                      </th>
+                    ))}
+                    <th scope='col'>
+                      <span className='lp-sr'>{t.prices.buy}</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {priceRows.map(({ key }) => (
+                    <tr key={key}>
+                      <th scope='row'>
+                        <b>{t.products.items[key].name}</b>
+                        <small>{t.products.items[key].summary}</small>
+                      </th>
+                      {key === 'res-gb' ? (
+                        <td colSpan={PRICE_DAYS.length} className='lp-pgb'>
+                          {t.prices.perGb(hien(summary[key]!.min))}
+                        </td>
+                      ) : (
+                        PRICE_DAYS.map((d, i) => {
+                          const cell = byDays[key]?.[d]
+
+                          return (
+                            <td
+                              key={d}
+                              data-label={t.prices.days(d)}
+                              className={i === PRICE_DAYS.length - 1 ? 'lp-hl' : undefined}
+                            >
+                              {cell ? (
+                                <>
+                                  <b>{hien(cell.v)}</b>
+                                  {cell.off && (
+                                    <em className='lp-off' title={t.prices.offHint}>
+                                      {t.prices.off(cell.off)}
+                                    </em>
+                                  )}
+                                  {d > 1 && <small>{t.prices.perDay(hien(cell.v / d))}</small>}
+                                </>
+                              ) : (
+                                <span className='lp-pna'>—</span>
+                              )}
+                            </td>
+                          )
+                        })
+                      )}
+                      <td className='lp-pbuy'>
+                        <Link href={p(BUY_PATH[key])} className='lp-btn lp-btn-primary'>
+                          {t.prices.buy} <IconArrow />
+                        </Link>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <p className='lp-pnote'>{t.prices.note}</p>
+            </div>
+          </section>
+        )}
 
         {/* CHECK PROXY (công cụ miễn phí) */}
         <section className='lp-sec lp-chk-sec' id='check' aria-labelledby='lp-chk-title'>
@@ -960,6 +1042,26 @@ html body .main { background: none !important; display: block !important; height
           </section>
         )}
 
+        {/* ĐÁNH GIÁ KHÁCH — chỉ hiện khi admin đã nhập (không có số liệu mẫu) */}
+        {t.reviews.list.length > 0 && (
+          <section className='lp-sec lp-rev-sec' aria-labelledby='lp-rev-title'>
+            <div className='lp-wrap'>
+              <div className='lp-head lp-c'>
+                <span className='lp-kicker'>{t.reviews.kicker}</span>
+                <h2 id='lp-rev-title'>{t.reviews.h2}</h2>
+              </div>
+              <ul className='lp-revs'>
+                {t.reviews.list.slice(0, 9).map(([who, text]) => (
+                  <li key={who + text} className='lp-rev'>
+                    <blockquote>{text}</blockquote>
+                    <cite>{who}</cite>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        )}
+
         {/* FAQ */}
         <section className='lp-sec' id='faq'>
           <div className='lp-wrap lp-faq-wrap'>
@@ -1045,6 +1147,9 @@ html body .main { background: none !important; display: block !important; height
               <ul>
                 <li>
                   <Link href={p('/docs-api')}>{t.footer.links.docs}</Link>
+                </li>
+                <li>
+                  <Link href={p('/blog')}>{t.footer.links.blog}</Link>
                 </li>
                 <li>
                   <a href='#locations'>{t.footer.links.locations}</a>

@@ -41,6 +41,7 @@ import TabPayment from './tabs/TabPayment'
 import TabSupplier from './tabs/TabSupplier'
 import PriceSyncSection from './tabs/PriceSyncSection'
 import TabLandingPage from './tabs/TabLandingPage'
+import { cleanContent } from '@/views/LandingV2/content'
 import TabGeneral from './tabs/TabGeneral'
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
@@ -105,6 +106,7 @@ const defaultBranding: BrandingSettings = {
   deposit_notify_telegram: null,
   landing_pricing: null,
   landing_hero: null,
+  landing_v2: null,
   menu_labels: null,
   turnstile_enabled: null,
   turnstile_site_key: null,
@@ -231,6 +233,7 @@ export default function SiteSettingsForm() {
         deposit_notify_telegram: brandingData.deposit_notify_telegram ?? null,
         landing_pricing: migrateLandingPricing(brandingData.landing_pricing),
         landing_hero: brandingData.landing_hero ?? null,
+        landing_v2: brandingData.landing_v2 ?? null,
         menu_labels: brandingData.menu_labels ?? null,
         turnstile_enabled: brandingData.turnstile_enabled ?? null,
         turnstile_site_key: brandingData.turnstile_site_key ?? null,
@@ -328,7 +331,12 @@ export default function SiteSettingsForm() {
           support_links: validLinks,
           youtube_videos: validVideos
         }),
-        updateBrandingMutation.mutateAsync(branding),
+        updateBrandingMutation.mutateAsync({
+          ...branding,
+
+          // Bỏ ô trống trước khi gửi (null = chưa tải → BE giữ nguyên giá trị cũ)
+          landing_v2: branding.landing_v2 == null ? null : cleanContent(branding.landing_v2)
+        }),
         axiosAuth.post('/admin/affiliate-settings', {
           default_affiliate_percent: affiliatePercent
         })

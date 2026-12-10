@@ -673,3 +673,63 @@ body:has(.lp2) .floating-contact { right: 20px; bottom: 16px; inset-inline-end: 
   .lp2 .lp-mbar-txt b { display: block; font-size: 1rem; overflow-wrap: anywhere; }
   .lp2 .lp-mbar .lp-btn { flex-shrink: 0; min-height: 44px; padding-inline: 14px; }
 }
+
+/* Dải số liệu dưới hero (hero.stats — admin sửa được). dt = mô tả, dd = con số; đảo thứ tự hiển thị để số lên trên */
+.lp2 .lp-hero-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--dark-line); padding-block: 22px 28px; position: relative; z-index: 1; }
+.lp2 .lp-hero-stats > div { display: flex; flex-direction: column-reverse; gap: 2px; padding-inline: 20px; border-left: 1px solid var(--dark-line); }
+.lp2 .lp-hero-stats > div:first-child { border-left: 0; padding-left: 0; }
+.lp2 .lp-hero-stats dd { margin: 0; color: var(--white); font-weight: 800; font-size: clamp(1.4rem, 2.4vw, 1.9rem); line-height: 1.15; letter-spacing: -0.02em; }
+.lp2 .lp-hero-stats dt { color: var(--dark-muted); font-size: .86rem; font-weight: 500; }
+@media (max-width: 760px) {
+  .lp2 .lp-hero-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 18px; padding-block: 20px 24px; }
+  .lp2 .lp-hero-stats > div:nth-child(odd) { border-left: 0; padding-left: 0; }
+}
+/* Có dải số liệu → bớt đệm dưới phần hero chính để cả dải nằm gọn trong màn đầu (1440×900) */
+@media (min-width: 981px) {
+  .lp2 .lp-hero:has(.lp-hero-stats) .lp-hero-in { padding-bottom: 24px; }
+  .lp2 .lp-hero-stats { padding-block: 18px 24px; }
+}
+
+/* Thanh khuyến mãi trên cùng (promo — admin bật) */
+.lp2 .lp-promo { background: var(--ink); color: var(--white); }
+.lp2 .lp-promo a { color: var(--white); }
+
+/* Bảng giá theo thời hạn (#pricing). Mobile: mỗi hàng thành 1 thẻ, nhãn cột lấy từ data-label */
+.lp2 .lp-price-sec { background: var(--white); }
+.lp2 .lp-ptable { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--white); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
+.lp2 .lp-ptable th, .lp2 .lp-ptable td { padding: 18px 20px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.lp2 .lp-ptable tbody tr:last-child > * { border-bottom: 0; }
+.lp2 .lp-ptable thead th { background: var(--bg); font-size: .9rem; font-weight: 700; vertical-align: bottom; }
+.lp2 .lp-ptable tbody th b { display: block; font-size: 1rem; }
+.lp2 .lp-ptable tbody th small, .lp2 .lp-ptable td small { display: block; color: var(--muted); font-size: .8rem; font-weight: 500; }
+.lp2 .lp-ptable td b { font-size: 1.1rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.lp2 .lp-ptable .lp-hl { background: color-mix(in srgb, var(--blue) 6%, var(--white)); }
+.lp2 .lp-ptable thead .lp-hl { background: color-mix(in srgb, var(--blue) 10%, var(--bg)); box-shadow: inset 0 3px 0 var(--blue); }
+.lp2 .lp-ptable .lp-rec { background: var(--blue); color: var(--brand-control-fg); }
+.lp2 .lp-ptable .lp-pgb { font-weight: 700; }
+.lp2 .lp-ptable .lp-pna { color: var(--soft); }
+.lp2 .lp-ptable .lp-pbuy { text-align: right; width: 1%; }
+.lp2 .lp-pnote { margin-top: 14px; color: var(--muted); font-size: .85rem; text-align: center; }
+@media (max-width: 760px) {
+  .lp2 .lp-ptable, .lp2 .lp-ptable tbody, .lp2 .lp-ptable tr, .lp2 .lp-ptable th, .lp2 .lp-ptable td { display: block; }
+  .lp2 .lp-ptable { border: 0; background: none; overflow: visible; }
+  .lp2 .lp-ptable thead { display: none; }
+  .lp2 .lp-ptable tbody { display: grid; gap: 14px; }
+  .lp2 .lp-ptable tbody tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: var(--white); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
+  .lp2 .lp-ptable tbody th { grid-column: 1 / -1; }
+  .lp2 .lp-ptable td { border-bottom: 1px solid var(--line); padding: 12px 14px; }
+  .lp2 .lp-ptable td[data-label]::before { content: attr(data-label); display: block; color: var(--muted); font-size: .75rem; font-weight: 600; margin-bottom: 2px; }
+  .lp2 .lp-ptable td b { font-size: 1rem; }
+  .lp2 .lp-ptable .lp-pgb { grid-column: 1 / -1; }
+  .lp2 .lp-ptable .lp-pbuy { grid-column: 1 / -1; width: auto; text-align: left; border-bottom: 0; }
+  .lp2 .lp-ptable .lp-pbuy .lp-btn { width: 100%; }
+}
+
+/* Đánh giá khách (chỉ hiện khi admin nhập) */
+.lp2 .lp-revs { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+.lp2 .lp-rev { display: flex; flex-direction: column; justify-content: space-between; gap: 18px; background: var(--white); border: 1px solid var(--line); border-radius: var(--r); padding: 24px; }
+.lp2 .lp-rev blockquote { margin: 0; color: var(--ink-2); line-height: 1.65; }
+.lp2 .lp-rev blockquote::before { content: "“"; display: block; color: var(--blue); font-size: 2.4rem; line-height: .8; font-weight: 800; }
+.lp2 .lp-rev cite { font-style: normal; font-weight: 700; font-size: .92rem; }
+/* Nhãn giảm giá trong bảng giá (chỉ tính trong cùng gói — pricing.ts durationPrices) */
+.lp2 .lp-ptable .lp-off { display: inline-block; margin-left: 8px; padding: 1px 7px; border-radius: 999px; background: var(--green-soft); color: var(--green); font-style: normal; font-size: .75rem; font-weight: 700; vertical-align: 2px; }

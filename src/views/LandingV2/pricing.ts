@@ -15,6 +15,7 @@ import type { LandingDict } from './i18n'
 type Plan = Record<string, any>
 
 export type GroupSummary = {
+
   /** Giá thấp nhất (VNĐ) — theo IP/ngày, hoặc theo GB nếu `perGb`. */
   min: number
   perGb: boolean
@@ -164,6 +165,7 @@ export const authLabel = (g: GroupSummary) => {
     ip_whitelist: ['IP whitelist'],
     both: ['user:pass', 'IP whitelist']
   }
+
   const list = [...new Set(g.auths.flatMap(a => m[a] || [a]))]
 
   return list.length ? list.join(' · ') : '—'
@@ -196,4 +198,70 @@ export const kindsLabel = (g: GroupSummary) => {
   }
 
   return g.kinds.map(k => m[k] || k)
+}
+
+// ---- Bảng giá theo thời hạn (mục #pricing) ----
+
+/** Các cột thời hạn hiện trên landing (ngày). */
+export const PRICE_DAYS = [1, 7, 30] as const
+
+export type DurationCell = {
+
+  /** Tổng tiền cả kỳ cho 1 proxy (VNĐ) — rẻ nhất trong nhóm */
+  v: number
+
+  /** % giảm so với giá 1 ngày × số ngày của CHÍNH gói đó (làm tròn xuống). Không có = không so được / giảm < 5%. */
+  off?: number
+}
+
+export type DurationPrices = Partial<Record<ProductKey, Partial<Record<number, DurationCell>>>>
+
+const UNIT_DAYS: Record<string, number> = { day: 1, week: 7, month: 30 }
+
+/**
+ * Giá lẻ thấp nhất cho 1 proxy theo từng thời hạn trong PRICE_DAYS (VNĐ, tổng tiền cả kỳ).
+ *  - fixed   : mốc price_by_duration có key = số ngày
+ *  - per_unit: price_per_unit × số đơn vị — chỉ khi số ngày chia hết cho đơn vị (gói tháng không bán 1 ngày)
+ * Nhãn giảm giá chỉ tính TRONG CÙNG GÓI (gói fixed có cả mốc 1 ngày) — không lấy giá 1 ngày của gói này
+ * so với giá 30 ngày của gói khác (sẽ thổi phồng %). per_unit giá tuyến tính → không có nhãn.
+ * Sản phẩm theo GB không nằm ở đây (dùng summary.min / GB).
+ */
+export function durationPrices(plans: Plan[]): DurationPrices {
+  const out: DurationPrices = {}
+
+  plans.forEach(pl => {
+    if (!pl || pl.is_purchasable === false || shouldHideByTag(pl.tag) || gbDriver(pl)) return
+    const key = groupOf(pl)
+    const row = (out[key] ??= {})
+
+    const put = (d: number, v: number, oneDay?: number) => {
+      if (!(v > 0)) return
+      const cur = row[d]
+
+      if (cur && cur.v <= v) return
+      const off = oneDay && d > 1 ? Math.floor((1 - v / (oneDay * d)) * 100) : 0
+
+      row[d] = { v: Math.round(v), off: off >= 5 ? off : undefined }
+    }
+
+    if (pl.pricing_mode === 'per_unit') {
+      const base = Number(pl.price_per_unit) || 0
+      const unit = UNIT_DAYS[pl.time_unit] || 1
+
+      PRICE_DAYS.forEach(d => d % unit === 0 && put(d, (base * d) / unit))
+
+      return
+    }
+
+    const opts: any[] = Array.isArray(pl.price_by_duration) ? pl.price_by_duration : []
+    const oneDay = Number(opts.find(o => parseInt(o?.key) === 1)?.value) || 0
+
+    opts.forEach(o => {
+      const d = parseInt(o?.key)
+
+      if ((PRICE_DAYS as readonly number[]).includes(d)) put(d, Number(o?.value) || 0, oneDay)
+    })
+  })
+
+  return out
 }

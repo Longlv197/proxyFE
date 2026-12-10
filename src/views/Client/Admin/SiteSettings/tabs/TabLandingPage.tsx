@@ -1,6 +1,6 @@
 'use client'
 
-import React from 'react'
+import React, { useState } from 'react'
 import {
   TextField,
   Button,
@@ -8,11 +8,14 @@ import {
   FormControl,
   InputLabel,
   Select,
-  MenuItem
+  MenuItem,
+  ToggleButton,
+  ToggleButtonGroup
 } from '@mui/material'
 import { Plus, Trash2, Eye } from 'lucide-react'
 import type { BrandingSettings } from './shared'
 import { sectionTitleSx, sectionDescSx } from './shared'
+import LandingV2ContentSection from './LandingV2ContentSection'
 
 interface TabLandingPageProps {
   branding: BrandingSettings
@@ -20,7 +23,29 @@ interface TabLandingPageProps {
   setBranding: React.Dispatch<React.SetStateAction<BrandingSettings>>
 }
 
-export default function TabLandingPage({ branding, updateBrandingField, setBranding }: TabLandingPageProps) {
+export default function TabLandingPage(props: TabLandingPageProps) {
+  const [page, setPage] = useState<'v2' | 'v1'>('v2')
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+      <ToggleButtonGroup size='small' exclusive value={page} onChange={(_, v) => v && setPage(v)}>
+        <ToggleButton value='v2' sx={{ textTransform: 'none', fontSize: 13, px: 2 }}>
+          Landing mới (/landing-v2)
+        </ToggleButton>
+        <ToggleButton value='v1' sx={{ textTransform: 'none', fontSize: 13, px: 2 }}>
+          Landing cũ (trang chủ)
+        </ToggleButton>
+      </ToggleButtonGroup>
+      {page === 'v2' ? (
+        <LandingV2ContentSection branding={props.branding} setBranding={props.setBranding} />
+      ) : (
+        <LandingV1Settings {...props} />
+      )}
+    </div>
+  )
+}
+
+function LandingV1Settings({ branding, setBranding }: TabLandingPageProps) {
   const handlePreview = () => {
     sessionStorage.setItem('landing_preview', JSON.stringify({
       landing_hero: branding.landing_hero,

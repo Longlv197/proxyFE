@@ -5060,3 +5060,65 @@ xác nhận giao diện 3 nút + nút disabled thật sự không bấm được
 - Mục "Kiểm tra proxy ngay tại đây" (`CheckProxyMini.tsx`, giữa Vị trí và Cách mua): 1 proxy + HTTP/SOCKS5, hiện trạng thái, IP thoát, độ trễ, định dạng; link "Kiểm tra hàng loạt" → /check-proxy. Dùng `useProxyCheck` (POST /proxy/check-batch, BE nằm trong auth:api) → khách chưa đăng nhập bấm thì mở hộp đăng nhập, proxy đã dán vẫn giữ. Lỗi từ BE là tiếng Việt → bản en hiện câu chung.
 - Chữ vi/en: `hero.scroll`, `mbar`, `check` trong i18n.ts.
 **Files:** `src/views/LandingV2/{LandingV2.tsx,CheckProxyMini.tsx,i18n.ts,landing-v2.css}`
+
+#### 13.N+37 Landing v2: admin sửa chữ ở các mục trên trang (10/12/2026)
+
+**Thêm:**
+- Cài đặt site → tab Landing Page → nút chuyển "Landing mới (/landing-v2)" | "Landing cũ (trang chủ)". Landing mới: chọn ngôn ngữ (VI / EN — EN dùng cho cả cn/ko/ja), các mục xếp dạng gập mở: Hero (dòng nhỏ, tiêu đề 2 phần, mô tả, 2 nút), tiêu đề + mô tả của Sản phẩm / Kiểm tra proxy (+ các ý) / Tính năng / Vị trí / Cách mua / Cam kết / Đại lý (chỉ site mẹ) / Hỏi đáp (+ sửa, thêm, xoá, đổi thứ tự câu hỏi), dải công việc, tiêu đề tích hợp, thanh toán, chân trang, thanh mua mobile.
+- Ô trống = chữ mặc định (hiện mờ trong ô); có nút về mặc định từng ô / cả mục; chip "Đã sửa N". "Xem trước" mở `/{lang}/landing-v2?preview=1`, đọc nội dung chưa lưu từ sessionStorage `landing_v2_preview`. Lưu bằng nút Lưu chung (gửi `landing_v2` đã bỏ ô trống — `cleanContent`).
+- `content.ts`: danh sách ô sửa được (`CONTENT_GROUPS`, khoá = đường dẫn trong i18n.ts nối bằng ':'), `applyContent()` ghép vào từ điển (copy nông theo đường dẫn, giữ các hàm). LandingV2 lấy `landing_v2` từ `useBranding()` (layout đã nạp sẵn từ server → không nháy chữ). Thêm ô mới: chỉ cần thêm vào `CONTENT_GROUPS`.
+- `hero.protocols` ("IPv4 / IPv6 · HTTP / SOCKS5") chuyển vào từ điển để sửa được.
+**Files:** `src/views/LandingV2/{content.ts (mới),LandingV2.tsx,LandingHero.tsx,i18n.ts}`, `src/views/Client/Admin/SiteSettings/tabs/{LandingV2ContentSection.tsx (mới),TabLandingPage.tsx}`, `src/views/Client/Admin/SiteSettings/SiteSettingsForm.tsx`, `src/hooks/apis/useBrandingSettings.ts`, `src/app/contexts/BrandingContext.tsx`
+**Cần BE:** 15.N+106 (khoá `landing_v2`). BE chưa deploy thì vẫn bấm Lưu được nhưng phần Landing v2 không được lưu (BE cũ bỏ qua khoá lạ).
+
+
+#### 13.N+38 Landing v2: dải số liệu dưới hero, admin sửa được (10/12/2026)
+
+**Thêm:**
+- Dải 4 số liệu ở đáy hero (`hero.stats` trong i18n.ts: [con số, mô tả]). Desktop 4 cột có vạch ngăn, vừa màn đầu 1440×900 (bớt đệm dưới `.lp-hero-in` khi có dải); ≤760px 2×2.
+- ⚠️ Số mặc định là **số mẫu** (5.000+ khách, 1,2 triệu+ proxy, 99,9%, 24/7) → thay bằng số thật ở Cài đặt site → Landing Page → Landing mới → Hero → "Dải số liệu dưới hero".
+- `content.ts`: kiểu ô `faq` đổi thành `pairs` dùng chung (cấu hình `pair: {a, b, longB, max, addLabel}`) cho Hỏi đáp và dải số liệu. Dữ liệu đã lưu không đổi dạng ([a, b][]), BE không cần sửa.
+**Files:** `src/views/LandingV2/{LandingHero.tsx,i18n.ts,content.ts,landing-v2.css}`, `src/views/Client/Admin/SiteSettings/tabs/LandingV2ContentSection.tsx`
+
+#### 13.N+39 Landing v2: bổ sung những gì đối thủ có — bảng giá, đánh giá, thanh khuyến mãi, SEO (10/12/2026)
+
+So sánh 5 đối thủ (Proxyv6, TMProxy, 9Proxy, Decodo, IPRoyal) → thêm phần landing còn thiếu.
+**Thêm:**
+- Mục **Bảng giá theo thời hạn** (`#pricing`, sau Sản phẩm) + link "Bảng giá" trên menu. Cột 1 / 7 / 30 ngày (30 ngày tô "Tiết kiệm nhất"), giá lẻ thấp nhất cho 1 proxy, kèm "≈ x / ngày"; Residential GB hiện "từ x / GB". `pricing.ts → durationPrices()`: fixed = mốc `price_by_duration` đúng số ngày; per_unit = `price_per_unit × số đơn vị` chỉ khi số ngày chia hết cho đơn vị (gói tháng không hiện 1/7 ngày). Hàng không có giá nào thì ẩn. Mobile: mỗi hàng thành 1 thẻ (nhãn cột từ `data-label`). Bảng tải giá phía client như phần Sản phẩm.
+- Mục **Đánh giá khách hàng** (trước Hỏi đáp): mặc định rỗng → ẩn; admin nhập [người đánh giá, nội dung] (tối đa 9).
+- **Thanh khuyến mãi** trên cùng (nền tối): chữ + link tuỳ chọn; trống = ẩn. Link `/x` tự thêm `/lang`; link ngoài chỉ nhận `https://` (mở tab mới).
+- Admin sửa thêm: SEO (tiêu đề, mô tả), thanh khuyến mãi, bảng giá (tiêu đề, ghi chú), dòng mô tả từng quốc gia trên bản đồ (vd "12.000+ IP · Viettel"), đánh giá.
+- **SEO** (`page.tsx`): tiêu đề/mô tả đọc nội dung admin phía server (`getServerBranding` + `applyContent`); mặc định có từ khoá ("Mua proxy tĩnh, proxy xoay & Residential giá rẻ | {tên site}"); canonical + hreflang vi/en/x-default; og:image + twitter từ `og_image_url`; JSON-LD `Organization` (logo, email, SĐT, mạng xã hội) + `WebSite` + `FAQPage` (lấy đúng câu hỏi đang hiện, có cả bản admin sửa). Vẫn `noindex` cho tới khi thay trang chủ.
+**Files:** `src/app/[lang]/(landing-v2)/landing-v2/page.tsx`, `src/views/LandingV2/{LandingV2.tsx,pricing.ts,content.ts,i18n.ts,landing-v2.css}`
+
+#### 13.N+40 Landing v2: nhãn % giảm giá trong bảng giá theo thời hạn (10/12/2026)
+
+**Thêm:** ô 7 / 30 ngày hiện nhãn xanh "−x%" khi rẻ hơn thuê từng ngày. `durationPrices()` trả `{ v, off }`: `off` = 1 − giá kỳ / (giá 1 ngày × số ngày) của **chính gói** đang có giá rẻ nhất ở ô đó (làm tròn xuống, < 5% thì bỏ). Không so giá 1 ngày của gói này với giá dài ngày của gói khác (thổi phồng %); gói per_unit (giá tuyến tính) và gói không bán 1 ngày → không nhãn. Dữ liệu prod 10/12: chỉ Proxy xoay có nhãn (7 ngày −37%, 30 ngày −53%, gói "Proxy Rotate VN").
+**Files:** `src/views/LandingV2/{pricing.ts,LandingV2.tsx,i18n.ts,landing-v2.css}`
+
+#### 13.N+41 Blog tĩnh — bài viết là file Markdown trong repo, không DB (10/12/2026)
+
+**Thêm:**
+- Trang `/{vi|en}/blog` (danh sách, lọc theo chủ đề phía client — HTML server có đủ mọi bài) và `/{vi|en}/blog/<slug>` (bài viết: breadcrumb, mô tả, ngày/cập nhật/phút đọc, mục lục dính bên trái khi ≥ 3 mục — mobile gập lại trên đầu, tag, khung kêu gọi mua → /proxy-tinh + /check-proxy, 3 bài liên quan cùng chủ đề). `/cn|ko|ja/blog…` chuyển về `/en/…`; slug lạ → 404.
+- Nội dung: `src/content/blog/{vi,en}/<slug>.md` (frontmatter: title, description, date, updated, category, tags, cover, translation, draft). Hướng dẫn viết bài: `src/content/blog/README.md`. `{{brand}}` → tên site (site con hiện tên mình). Bài `draft: true` chỉ hiện ở dev. 6 bài đầu: 4 vi (proxy tĩnh, proxy xoay, cài proxy vào antidetect, residential theo IP/GB) + 2 en (bản dịch 2 bài đầu).
+- `src/libs/blog.ts` (server-only): đọc file bằng `gray-matter`, render `marked` (GFM) — h1 trong bài hạ thành h2, h2/h3 có id không dấu cho mục lục, link ngoài `target=_blank rel=nofollow`, ảnh lazy, bảng bọc cuộn ngang. Production cache nội dung file trong bộ nhớ. ⚠️ Layout gốc `[lang]/layout.tsx` gọi `headers()` nên trang render động phía server (không xuất HTML tĩnh lúc build) — nhưng không gọi DB/API ngoài branding đã cache.
+- SEO: title/description/keywords theo bài, canonical, hreflang nối bản dịch qua `translation`, OG `article` (published/modified time, ảnh bìa hoặc og_image site), JSON-LD `BlogPosting` + `BreadcrumbList` (bài) và `Blog` (danh sách); sitemap thêm /blog + từng bài (lastModified = updated || date).
+- Giao diện dùng lại landing-v2 (`.lp2`: navbar trắng, nút, footer tối) + `src/views/Blog/blog.css` (lpb-*). Tách `PageChrome` (font + reset chiều cao trang) và `BrandLogo` ra `src/views/LandingV2/shared.tsx` để landing và blog dùng chung. Footer landing-v2 thêm link Blog.
+- Thư viện mới: `marked@18`, `gray-matter@4`.
+**Files:** `src/libs/blog.ts`, `src/content/blog/**`, `src/app/[lang]/(blog)/blog/{page.tsx,[slug]/page.tsx}`, `src/views/Blog/{BlogShell,BlogList,PostCard}.tsx`, `src/views/Blog/{i18n.ts,blog.css}`, `src/views/LandingV2/{shared.tsx (mới),LandingV2.tsx,i18n.ts}`, `src/app/sitemap.ts`, `package.json`
+
+#### 13.N+42 Blog: thêm 7 bài chủ đề Mạng xã hội (10/12/2026)
+
+**Thêm** (chủ đề `Mạng xã hội` / `Social media`):
+- vi: `proxy-cho-facebook`, `proxy-cho-tiktok`, `proxy-cho-instagram`, `proxy-cho-youtube`, `quan-ly-nhieu-tai-khoan-mang-xa-hoi` (checklist 10 điểm).
+- en: `proxy-for-facebook`, `proxy-for-tiktok` (bản dịch, nối qua `translation`).
+- Hướng nội dung: quản lý nhiều tài khoản hợp lệ (shop, agency), giữ IP ổn định, bảo mật (2FA, phân quyền); mỗi bài có đoạn nhắc tuân thủ chính sách nền tảng + link chính sách chính thức (đã kiểm tra 200). Không hướng dẫn lách luật, không số liệu bịa. Các bài liên kết chéo nhau + tới /proxy-tinh, /proxy-xoay, /check-proxy (đã kiểm tra 15 link nội bộ đều 200).
+**Files:** `src/content/blog/vi/*.md`, `src/content/blog/en/*.md`
+
+#### 13.N+43 Blog: ảnh bìa cho 13 bài + ghi nguồn ảnh (10/12/2026)
+
+**Thêm:**
+- 9 ảnh bìa `public/images/blog/<slug-vi>.webp` (1600×900, WebP, 10–211 KB), nguồn Unsplash giấy phép miễn phí (đã lọc bỏ Unsplash+). 4 bài en dùng chung ảnh với bản vi.
+- Frontmatter mới: `coverAlt` (alt ảnh, mặc định = title), `coverCredit` + `coverCreditUrl` (chỉ nhận https) → trang bài hiện `<figure>` + dòng ghi nguồn nhỏ bên phải dưới ảnh, link `nofollow`. Ảnh có `width/height` để tránh nhảy layout. OG image của bài = ảnh bìa (URL tuyệt đối).
+- README blog: thêm mục quy tắc ảnh bìa.
+**Files:** `src/libs/blog.ts`, `src/app/[lang]/(blog)/blog/[slug]/page.tsx`, `src/views/Blog/{PostCard.tsx,blog.css}`, `src/content/blog/**`, `public/images/blog/*.webp`

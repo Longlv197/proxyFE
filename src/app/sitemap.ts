@@ -1,6 +1,7 @@
 import { MetadataRoute } from 'next'
 
 import { i18n } from '@/configs/configi18n'
+import { BLOG_LANGS, getAllPosts } from '@/libs/blog'
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = process.env.NEXTAUTH_URL || ''
@@ -48,5 +49,23 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })
   })
   
+  // Blog (bài viết là file Markdown trong repo — src/content/blog). Chỉ có bản vi + en.
+  BLOG_LANGS.forEach(lang => {
+    sitemap.push({ url: `${baseUrl}/${lang}/blog`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.7 })
+    getAllPosts(lang).forEach(post => {
+      const other = lang === 'vi' ? 'en' : 'vi'
+
+      sitemap.push({
+        url: `${baseUrl}/${lang}/blog/${post.slug}`,
+        lastModified: new Date(post.updated || post.date),
+        changeFrequency: 'monthly',
+        priority: 0.6,
+        ...(post.translation
+          ? { alternates: { languages: { [lang]: `${baseUrl}/${lang}/blog/${post.slug}`, [other]: `${baseUrl}/${other}/blog/${post.translation}` } } }
+          : {})
+      })
+    })
+  })
+
   return sitemap
 }

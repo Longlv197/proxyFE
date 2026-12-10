@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import useAxiosAuth from '@/hocs/useAxiosAuth'
+import type { LandingV2Content } from '@/views/LandingV2/content'
 
 export type SiteMode = 'parent' | 'child'
 
@@ -94,6 +95,9 @@ export interface BrandingSettings {
     cta_link?: string
     trust_items?: { number: string; label: Record<string, string> }[]
   } | null
+
+  // Landing v2: nội dung admin sửa theo ngôn ngữ — xem src/views/LandingV2/content.ts
+  landing_v2: LandingV2Content | null
 
   // Menu labels
   menu_labels: Record<string, string> | null

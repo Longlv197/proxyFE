@@ -23,7 +23,7 @@ type ProductCopy = {
 
 const vi = {
   meta: {
-    title: 'Proxy tĩnh & Residential cho MMO',
+    title: 'Mua proxy tĩnh, proxy xoay & Residential giá rẻ',
     description:
       'Proxy tĩnh, proxy xoay IPv4, IPv6 và Residential tại Việt Nam và nhiều quốc gia. Nạp tiền tự động, nhận proxy ngay, gia hạn giữ nguyên IP.'
   },
@@ -31,6 +31,7 @@ const vi = {
     static: 'Proxy tĩnh',
     residential: 'Residential',
     how: 'Cách mua',
+    pricing: 'Bảng giá',
     locations: 'Vị trí',
     api: 'API',
     reseller: 'Đại lý',
@@ -46,11 +47,21 @@ const vi = {
   },
   skipToContent: 'Chuyển đến nội dung chính',
   hero: {
+    protocols: 'IPv4 / IPv6 · HTTP / SOCKS5',
     h1: 'Proxy tĩnh, proxy xoay',
     h1Em: 'và Residential',
     sub: 'Chọn IPv4, IPv6 hoặc Residential tại Việt Nam và nhiều quốc gia. Nhận proxy sau khi thanh toán và quản lý đơn hàng trên dashboard.',
     see: 'Xem gói proxy',
     check: 'Kiểm tra proxy',
+
+    // Số liệu mẫu — admin thay bằng số thật ở Cài đặt site → Landing Page → Landing mới → Hero
+    stats: [
+      ['5.000+', 'khách hàng đang dùng'],
+      ['1,2 triệu+', 'proxy đã cấp phát'],
+      ['99,9%', 'thời gian hoạt động'],
+      ['24/7', 'hỗ trợ qua ticket']
+    ] as [string, string][],
+    statsLabel: 'Số liệu nổi bật',
     demo: {
       title: 'Trải nghiệm proxy minh họa',
       sampleIp: 'IP minh họa',
@@ -165,6 +176,27 @@ const vi = {
     vnPlus: (n: number) => `VN + ${n} quốc gia`,
     countries: (n: number) => `${n} quốc gia`
   },
+  prices: {
+    kicker: 'Bảng giá',
+    h2: 'Giá theo thời hạn thuê',
+    p: 'Giá lẻ thấp nhất cho 1 proxy, cập nhật theo bảng giá hiện tại. Thuê dài ngày rẻ hơn.',
+    product: 'Loại proxy',
+    days: (d: number) => (d === 1 ? '1 ngày' : `${d} ngày`),
+    perDay: (price: string) => `≈ ${price} / ngày`,
+    perGb: (price: string) => `từ ${price} / GB`,
+    best: 'Tiết kiệm nhất',
+    off: (n: number) => `−${n}%`,
+    offHint: 'So với giá thuê 1 ngày của cùng gói',
+    buy: 'Mua',
+    note: 'Giá cho 1 proxy. % giảm so với thuê từng ngày của cùng gói. Mua số lượng lớn có giá sỉ trong trang mua.',
+    empty: 'Đang cập nhật'
+  },
+  reviews: {
+    kicker: 'Khách hàng nói gì',
+    h2: 'Được tin dùng bởi người làm MMO và marketer',
+    list: [] as [string, string][]
+  },
+  promo: { text: '', link: '', href: '' },
   features: {
     kicker: 'Tính năng',
     h2: 'Quản lý proxy không cần nhắn admin',
@@ -333,6 +365,7 @@ const vi = {
       residential: 'Residential',
       check: 'Check proxy',
       docs: 'Tài liệu API',
+      blog: 'Blog',
       locations: 'Vị trí',
       faq: 'Hỏi đáp',
       ticket: 'Ticket hỗ trợ',
@@ -370,7 +403,7 @@ export type LandingDict = typeof vi
 
 const en: LandingDict = {
   meta: {
-    title: 'Static & Residential Proxies for Marketers',
+    title: 'Buy Static, Rotating & Residential Proxies',
     description:
       'Static and rotating IPv4, IPv6 and Residential proxies in Vietnam and many other countries. Automatic top-up, instant delivery, keep the same IP when you renew.'
   },
@@ -378,6 +411,7 @@ const en: LandingDict = {
     static: 'Static proxy',
     residential: 'Residential',
     how: 'How to buy',
+    pricing: 'Pricing',
     locations: 'Locations',
     api: 'API',
     reseller: 'Reseller',
@@ -393,11 +427,19 @@ const en: LandingDict = {
   },
   skipToContent: 'Skip to main content',
   hero: {
+    protocols: 'IPv4 / IPv6 · HTTP / SOCKS5',
     h1: 'Static, rotating',
     h1Em: 'and residential proxies',
     sub: 'Choose IPv4, IPv6, or residential proxies in Vietnam and beyond. Get your proxies after payment and manage your orders from one dashboard.',
     see: 'Explore proxy plans',
     check: 'Check a proxy',
+    stats: [
+      ['5,000+', 'active customers'],
+      ['1.2M+', 'proxies delivered'],
+      ['99.9%', 'uptime'],
+      ['24/7', 'ticket support']
+    ],
+    statsLabel: 'Key numbers',
     demo: {
       title: 'Interactive proxy demo',
       sampleIp: 'Example IP',
@@ -516,6 +558,27 @@ const en: LandingDict = {
     vnPlus: (n: number) => `VN + ${n} countries`,
     countries: (n: number) => `${n} countries`
   },
+  prices: {
+    kicker: 'Pricing',
+    h2: 'Prices by rental term',
+    p: 'Lowest retail price for 1 proxy, based on the current price list. Longer terms cost less.',
+    product: 'Proxy type',
+    days: (d: number) => (d === 1 ? '1 day' : `${d} days`),
+    perDay: (price: string) => `≈ ${price} / day`,
+    perGb: (price: string) => `from ${price} / GB`,
+    best: 'Best value',
+    off: (n: number) => `−${n}%`,
+    offHint: 'Compared with the daily price of the same plan',
+    buy: 'Buy',
+    note: 'Prices are for 1 proxy. % off is compared with renting the same plan day by day. Bulk discounts are shown on the buy page.',
+    empty: 'Updating'
+  },
+  reviews: {
+    kicker: 'What customers say',
+    h2: 'Trusted by marketers and multi-account teams',
+    list: []
+  },
+  promo: { text: '', link: '', href: '' },
   features: {
     kicker: 'Features',
     h2: 'Manage proxies without messaging support',
@@ -687,6 +750,7 @@ const en: LandingDict = {
       residential: 'Residential',
       check: 'Proxy checker',
       docs: 'API docs',
+      blog: 'Blog',
       locations: 'Locations',
       faq: 'FAQ',
       ticket: 'Support tickets',
