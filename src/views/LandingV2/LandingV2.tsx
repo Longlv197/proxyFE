@@ -447,10 +447,13 @@ html body .main { background: none !important; display: block !important; height
       <main id='lp-main' tabIndex={-1}>
         <LandingHero
           t={t.hero}
-          products={products.map(({ key }) => ({ key, label: t.products.items[key].name }))}
+          products={products.map(({ key }) => ({
+            key,
+            label: t.products.items[key].name,
+            summary: t.products.items[key].summary,
+            price: summary[key] ? fromText(key) : undefined
+          }))}
           onSelectProduct={setProd}
-          staticPrice={summary.static && t.products.from(hien(summary.static.min), units.static)}
-          residentialPrice={summary['res-gb'] && t.products.from(hien(summary['res-gb'].min), units['res-gb'])}
         />
 
         {/* PRODUCTS */}

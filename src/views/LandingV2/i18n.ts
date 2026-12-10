@@ -51,7 +51,15 @@ const vi = {
     sub: 'Chọn IPv4, IPv6 hoặc Residential tại Việt Nam và nhiều quốc gia. Nhận proxy sau khi thanh toán và quản lý đơn hàng trên dashboard.',
     see: 'Xem gói proxy',
     check: 'Kiểm tra proxy',
-    staticLabel: 'Proxy tĩnh'
+    demo: {
+      title: 'Trải nghiệm proxy minh họa',
+      sampleIp: 'IP minh họa',
+      retained: 'IP giữ nguyên',
+      rotated: 'IP đã đổi',
+      reconnect: 'Kết nối lại',
+      rotate: 'Thử xoay IP',
+      viewPlan: 'Xem gói này'
+    }
   },
   products: {
     kicker: 'Sản phẩm',
@@ -390,7 +398,15 @@ const en: LandingDict = {
     sub: 'Choose IPv4, IPv6, or residential proxies in Vietnam and beyond. Get your proxies after payment and manage your orders from one dashboard.',
     see: 'Explore proxy plans',
     check: 'Check a proxy',
-    staticLabel: 'Static proxy'
+    demo: {
+      title: 'Interactive proxy demo',
+      sampleIp: 'Example IP',
+      retained: 'Same IP',
+      rotated: 'IP changed',
+      reconnect: 'Reconnect',
+      rotate: 'Try rotating IP',
+      viewPlan: 'View this plan'
+    }
   },
   products: {
     kicker: 'Products',
