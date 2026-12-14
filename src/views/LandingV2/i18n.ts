@@ -348,6 +348,12 @@ const vi = {
       ]
     ] as [string, string][]
   },
+
+  // Thay chữ khi USDT không dùng được (pay.ts → withPay)
+  noCrypto: {
+    step: 'Chuyển khoản theo nội dung có sẵn, hệ thống tự cộng tiền vào số dư.',
+    faq: 'Chuyển khoản ngân hàng, cộng tiền tự động theo nội dung chuyển khoản. Có thể dùng thêm mã voucher để được giảm giá.'
+  },
   pay: {
     title: 'Phương thức thanh toán',
     bank: ['Chuyển khoản ngân hàng', 'Cộng tiền tự động'],
@@ -732,6 +738,10 @@ const en: LandingDict = {
         'No, as long as you renew before the proxy expires. The IP, port and login details stay the same.'
       ]
     ]
+  },
+  noCrypto: {
+    step: 'Transfer with the provided reference and your balance is credited automatically.',
+    faq: 'Bank transfer, credited automatically based on the transfer reference. You can also apply a voucher code for a discount.'
   },
   pay: {
     title: 'Payment methods',

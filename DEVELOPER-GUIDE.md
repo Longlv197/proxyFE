@@ -5122,3 +5122,18 @@ So sánh 5 đối thủ (Proxyv6, TMProxy, 9Proxy, Decodo, IPRoyal) → thêm ph
 - Frontmatter mới: `coverAlt` (alt ảnh, mặc định = title), `coverCredit` + `coverCreditUrl` (chỉ nhận https) → trang bài hiện `<figure>` + dòng ghi nguồn nhỏ bên phải dưới ảnh, link `nofollow`. Ảnh có `width/height` để tránh nhảy layout. OG image của bài = ảnh bìa (URL tuyệt đối).
 - README blog: thêm mục quy tắc ảnh bìa.
 **Files:** `src/libs/blog.ts`, `src/app/[lang]/(blog)/blog/[slug]/page.tsx`, `src/views/Blog/{PostCard.tsx,blog.css}`, `src/content/blog/**`, `public/images/blog/*.webp`
+
+#### 13.N+44 Landing v2: phương thức thanh toán chuyển xuống footer (10/12/2026)
+
+**Sửa:**
+- Bỏ khối "Phương thức thanh toán" riêng sau FAQ (3 ô, chiếm chỗ, trông trống trước footer). Thay bằng dòng nhỏ trong cột thương hiệu của footer: 2 chip VietQR "Chuyển khoản ngân hàng" + USDT "USDT qua Binance" (mô tả phụ hiện khi rê chuột).
+- Bỏ "Mã voucher" khỏi mục này — là ưu đãi, không phải phương thức thanh toán. Tiêu đề vẫn sửa được trong admin (trường `pay:title`).
+**Files:** `src/views/LandingV2/LandingV2.tsx`, `src/views/LandingV2/landing-v2.css`
+
+#### 13.N+45 Landing v2: logo USDT theo công tắc nạp crypto + quốc gia khách (11/12/2026)
+
+**Sửa:**
+- Chip thanh toán ở footer không còn cố định: VietQR theo công tắc nạp QR ngân hàng, USDT theo luật y hệt màn nạp tiền — crypto đang mở VÀ (khách nước ngoài theo header `CF-IPCountry` HOẶC admin bật "hiện crypto cho khách VN"). Không biết quốc gia → coi như VN. Cả hai tắt → ẩn cả dòng.
+- Khi USDT ẩn: bỏ "USDT" khỏi bước "Nạp tiền tự động" và câu FAQ "Thanh toán bằng cách nào?" (kể cả JSON-LD FAQPage). Câu FAQ admin đã tự sửa thì giữ nguyên.
+- Cờ lấy từ `get-settings` → `thanh_toan_hien_thi` (BE 15.N+107), tính ở server page (`landing-v2/page.tsx`) rồi truyền prop `pay` xuống `LandingV2`. BE chưa deploy (chưa có cờ) → ngân hàng hiện, USDT ẩn.
+**Files:** `src/views/LandingV2/pay.ts` (mới), `src/views/LandingV2/{LandingV2.tsx,i18n.ts}`, `src/app/[lang]/(landing-v2)/landing-v2/page.tsx`, `src/hooks/apis/useBrandingSettings.ts`

@@ -110,6 +110,9 @@ export interface BrandingSettings {
   /** VNĐ cho 1 đơn vị — CHỈ để hiển thị. Chỉ có loại admin đã đặt tỷ giá (> 0). */
   ty_gia_hien_thi?: Partial<Record<'VND' | 'USD' | 'CNY', number>>
 
+  /** Cách nạp đang mở (công khai, cho landing) — BE PaymentMethodController::congKhai */
+  thanh_toan_hien_thi?: { bank: boolean; crypto: boolean; crypto_cho_vn: boolean }
+
   // Mode
   site_mode: SiteMode | null
 }

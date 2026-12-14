@@ -18,6 +18,7 @@ import { useTienTe } from '@/app/contexts/TienTeContext'
 import { useProxyRotatingPlans, useProxyStaticPlans } from '@/hooks/apis/useProxyPlans'
 
 import { BUY_PATH, PRODUCTS, TOOLS, type ProductKey } from './data'
+import { withPay, type PayShow } from './pay'
 import { BrandLogo, PageChrome } from './shared'
 import { getDict, toLandingLang } from './i18n'
 import { applyContent, PREVIEW_KEY, type LandingV2Content } from './content'
@@ -134,7 +135,7 @@ const NAV: {
   { href: '#faq', label: 'faq' }
 ]
 
-export default function LandingV2({ lang }: { lang: string }) {
+export default function LandingV2({ lang, pay = { bank: true, usdt: false } }: { lang: string; pay?: PayShow }) {
   const { name, logo, logoIcon, isChild, landing_v2 } = useBranding()
   const { openAuthModal } = useModalContext()
   const { status } = useSession()
@@ -168,7 +169,7 @@ export default function LandingV2({ lang }: { lang: string }) {
   const content = preview ?? landing_v2
 
   // Chữ mặc định (i18n.ts) + phần admin đã sửa (Cài đặt site → Landing Page → Landing v2)
-  const t = useMemo(() => applyContent(getDict(lang), content?.[L]), [lang, content, L])
+  const t = useMemo(() => withPay(applyContent(getDict(lang), content?.[L]), L, pay), [lang, content, L, pay])
   const otherLang = L === 'vi' ? 'en' : 'vi'
   const units = t.products.unit
   const brandName = name || 'Proxy'
@@ -1081,37 +1082,6 @@ export default function LandingV2({ lang }: { lang: string }) {
           </div>
         </section>
 
-        {/* PAYMENT */}
-        <section className='lp-wrap' aria-label={t.pay.title}>
-          <div className='lp-head lp-c' style={{ marginBottom: 28 }}>
-            <h2 style={{ fontSize: '1.5rem' }}>{t.pay.title}</h2>
-          </div>
-          <div className='lp-pay'>
-            <div className='lp-pay-item'>
-              <img className='lp-pay-logo' src='/images/landing/pay/vietqr.png' alt='VietQR' />
-              <div>
-                <b>{t.pay.bank[0]}</b>
-                <small>{t.pay.bank[1]}</small>
-              </div>
-            </div>
-            <div className='lp-pay-item'>
-              <img className='lp-pay-logo' src='/images/landing/pay/usdt.png' alt='USDT' />
-              <div>
-                <b>{t.pay.usdt[0]}</b>
-                <small className='lp-bonus'>{t.pay.usdt[1]}</small>
-              </div>
-            </div>
-            <div className='lp-pay-item'>
-              <svg {...svgProps}>
-                <path d='M20 12v8H4v-8M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z' />
-              </svg>
-              <div>
-                <b>{t.pay.voucher[0]}</b>
-                <small>{t.pay.voucher[1]}</small>
-              </div>
-            </div>
-          </div>
-        </section>
       </main>
 
       <footer>
@@ -1122,6 +1092,26 @@ export default function LandingV2({ lang }: { lang: string }) {
                 <BrandLogo logo={logo} logoIcon={logoIcon} name={brandName} />
               </Link>
               <p>{t.footer.about}</p>
+              {(pay.bank || pay.usdt) && (
+                <div className='lp-foot-pay' aria-label={t.pay.title}>
+                  <span>{t.pay.title}</span>
+                  <ul>
+                    {pay.bank && (
+                      <li title={t.pay.bank[1]}>
+                        <img src='/images/landing/pay/vietqr.png' alt='' width={22} height={22} />
+                        {t.pay.bank[0]}
+                      </li>
+                    )}
+                    {/* USDT theo công tắc nạp crypto + quốc gia khách (pay.ts) */}
+                    {pay.usdt && (
+                      <li title={t.pay.usdt[1]}>
+                        <img src='/images/landing/pay/usdt.png' alt='' width={22} height={22} />
+                        {t.pay.usdt[0]}
+                      </li>
+                    )}
+                  </ul>
+                </div>
+              )}
             </div>
             <div>
               <h4>{t.footer.products}</h4>

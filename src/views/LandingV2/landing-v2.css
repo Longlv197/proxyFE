@@ -733,3 +733,10 @@ body:has(.lp2) .floating-contact { right: 20px; bottom: 16px; inset-inline-end: 
 .lp2 .lp-rev cite { font-style: normal; font-weight: 700; font-size: .92rem; }
 /* Nhãn giảm giá trong bảng giá (chỉ tính trong cùng gói — pricing.ts durationPrices) */
 .lp2 .lp-ptable .lp-off { display: inline-block; margin-left: 8px; padding: 1px 7px; border-radius: 999px; background: var(--green-soft); color: var(--green); font-style: normal; font-size: .75rem; font-weight: 700; vertical-align: 2px; }
+
+/* Phương thức thanh toán trong footer (thay khối riêng sau FAQ) */
+.lp2 .lp-foot-pay { margin-top: 22px; }
+.lp2 .lp-foot-pay > span { display: block; font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; opacity: .6; margin-bottom: 10px; }
+.lp2 .lp-foot-pay ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.lp2 .lp-foot-pay li { display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px 7px 8px; border-radius: 999px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12); font-size: .82rem; }
+.lp2 .lp-foot-pay img { width: 22px; height: 22px; object-fit: contain; border-radius: 5px; background: #fff; padding: 2px; }
