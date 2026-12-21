@@ -41,6 +41,8 @@ import {
 import { useProviders } from '@/hooks/apis/useProviders'
 import { useCountries } from '@/hooks/apis/useCountries'
 import { productCountryCodes } from '@/utils/productCountryCodes'
+import { cleanProductTranslations, readProductTranslations, type ProductTranslations } from '@/utils/productTranslations'
+import ProductTranslationFields from './ProductTranslationFields'
 import { useServiceType, useCreateServiceType, useUpdateServiceType } from '@/hooks/apis/useServiceType'
 import { useComposingInput } from '@/hooks/useComposingInput'
 import MultiInputModal from '@/views/Client/Admin/ServiceType/MultiInputModal'
@@ -321,7 +323,7 @@ const PREVIEW_FIELDS = ['name', 'type', 'tag', 'status', 'rotation_mode', 'rotat
   'rotation_interval', 'pool_size', 'request_limit', 'concurrent_connections', 'note', 'code',
   'country', 'ip_version', 'proxy_type', 'is_purchasable'] as const
 
-const ServicePreview = memo(function ServicePreview({ control, serviceId, priceFields, allowCustomAuth, purchaseOptions, pricingMode, pricePerUnit, timeUnit, priceDisplayUnit }: {
+const ServicePreview = memo(function ServicePreview({ control, serviceId, priceFields, allowCustomAuth, purchaseOptions, pricingMode, pricePerUnit, timeUnit, priceDisplayUnit, productTranslations }: {
   control: any; serviceId?: number | null
   priceFields: Array<{ key: string; value: string; cost?: string }>
   allowCustomAuth: boolean
@@ -330,6 +332,7 @@ const ServicePreview = memo(function ServicePreview({ control, serviceId, priceF
   pricePerUnit?: string
   timeUnit?: string
   priceDisplayUnit?: string
+  productTranslations: ProductTranslations
 }) {
   // Khối xem trước theo dõi 19 field, gồm cả các ô gõ chữ (tên, mã, mô tả, tag) — gần như MỌI ô
   // chữ của form đều nằm trong đây. Trước khi sửa, gõ 1 ký tự là vẽ lại cả thẻ sản phẩm.
@@ -386,6 +389,7 @@ const ServicePreview = memo(function ServicePreview({ control, serviceId, priceF
     price: validPrices[0] ? parseInt(validPrices[0].value, 10) : 0,
     price_by_duration: validPrices.map(p => ({ key: p.key, value: p.value })),
     metadata: {
+      product_i18n: productTranslations,
       allow_custom_auth: allowCustomAuth,
       custom_fields: purchaseOptions?.filter(o => o.key && o.label).map(o => ({
         ...o,
@@ -400,7 +404,7 @@ const ServicePreview = memo(function ServicePreview({ control, serviceId, priceF
           : (o.options?.filter((opt: any) => (opt as any).provider_value) || [])
       })) || [],
     },
-  }), [previewObj, serviceId, validPrices, allowCustomAuth, purchaseOptions, pricingMode, pricePerUnit, timeUnit, priceDisplayUnit])
+  }), [previewObj, serviceId, validPrices, allowCustomAuth, purchaseOptions, pricingMode, pricePerUnit, timeUnit, priceDisplayUnit, productTranslations])
 
   return <ProxyCard provider={previewProvider} previewMode />
 })
@@ -1341,6 +1345,7 @@ export default function ServiceFormModal({ open, onClose, serviceId, initialData
   // Thẻ sản phẩm lấy quốc gia từ nguồn nào. Mặc định 'auto' = đúng hành vi trước giờ,
   // nên sản phẩm cũ không khai gì cũng không đổi cách hiện.
   const [countryDisplay, setCountryDisplay] = useState<NguonQuocGia>('auto')
+  const [productTranslations, setProductTranslations] = useState<ProductTranslations>({})
   // Gói GB: bật → command sync:package-usage gọi info_package_url của NCC cập nhật dung lượng/hạn còn lại.
   const [trackPackageUsage, setTrackPackageUsage] = useState<boolean>(false)
   const [timeUnit, setTimeUnit] = useState<'day' | 'month'>('day')
@@ -1555,6 +1560,7 @@ return { values: {}, errors: formattedErrors }
       setPriceQuantityMode(meta.price_quantity_mode === 'package' ? 'package' : 'multiply')
       setIspMetaOverride(null)
       setCountryDisplay(nguonQuocGiaCua({ metadata: meta }))
+      setProductTranslations(readProductTranslations(meta))
       setTrackPackageUsage(meta.track_package_usage === true)
       // Cấu hình chế độ xoay — default cho cả 2 mode; SP cũ chưa có metadata.rotation thì lấy rotation_interval cũ làm min (sàn 60s)
       {
@@ -1645,6 +1651,7 @@ return { values: {}, errors: formattedErrors }
       setPriceQuantityMode('multiply')
       setIspMetaOverride(null)
       setCountryDisplay('auto')
+      setProductTranslations({})
       setTrackPackageUsage(false)
       setTimeUnit('day')
       setPricePerUnit('')
@@ -1829,9 +1836,10 @@ return { values: {}, errors: formattedErrors }
     )
 
     // Merge allow_custom_auth vào metadata
-    const metadataFinal = {
+    const metadataFinal: Record<string, unknown> = {
       ...khoaLa,
       ...(metadata || {}),
+      product_i18n: cleanProductTranslations(productTranslations),
       price_quantity_mode: priceQuantityMode === 'package' ? 'package' : undefined, // chỉ lưu khi package, mặc định bỏ → 'multiply'
       country_display: countryDisplay !== 'auto' ? countryDisplay : undefined, // 'auto' = hành vi cũ → không cần lưu
       track_package_usage: trackPackageUsage ? true : undefined, // bật → sync:package-usage cập nhật dung lượng còn lại
@@ -1866,7 +1874,7 @@ return { values: {}, errors: formattedErrors }
     // SP thuộc NCC ISP: kind LUÔN là 'isp' (kể cả khi lỡ chọn Proxy Type "Dân cư") + giá theo gói.
     // Trước đây kind='residential' dính lại vì form không quản lý kind của SP ISP (SP #46).
     if (isIspProvider) {
-      ;(metadataFinal as any).kind = 'isp'
+      metadataFinal.kind = 'isp'
       metadataFinal.price_quantity_mode = 'package'
       if (ispMetaOverride) Object.assign(metadataFinal, ispMetaOverride)
     }
@@ -2477,6 +2485,9 @@ return <Chip key={val} label={p?.label || val} size='small' />
                       />
                     )}
                   />
+                </Grid2>
+                <Grid2 size={{ xs: 12 }}>
+                  <ProductTranslationFields value={productTranslations} onChange={setProductTranslations} />
                 </Grid2>
               </Grid2>
               </div>
@@ -3572,6 +3583,7 @@ return <Chip key={val} label={p?.label || val} size='small' />
                   pricePerUnit={pricePerUnit}
                   timeUnit={timeUnit}
                   priceDisplayUnit={priceDisplayUnit}
+                  productTranslations={productTranslations}
                 />
               </div>
 

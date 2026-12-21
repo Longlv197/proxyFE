@@ -9,6 +9,7 @@ import { ShoppingCart } from 'lucide-react'
 import { useParams } from 'next/navigation'
 import { useSession } from 'next-auth/react'
 import { purchaseText } from '@/utils/purchaseI18n'
+import { localizedProductCopy } from '@/utils/productTranslations'
 import { useTranslation } from 'react-i18next'
 
 import { PRICE_QUANTITY_MODE } from '@/constants/proxyConfig'
@@ -41,6 +42,7 @@ const ProxyCard: React.FC<ProxyCardProps> = ({ provider, isFirstCard = false, co
   const routeParams = useParams<{ lang?: string }>()
   const locale = (routeParams?.lang as string) || 'vi'
   const tr = (text: string) => purchaseText(locale, text)
+  const copy = localizedProductCopy(provider || {}, locale)
   const { show_product_code, product_fields } = useBranding()
   const { hien } = useTienTe()
   const [checkoutOpen, setCheckoutOpen] = useState(false)
@@ -292,7 +294,7 @@ const ProxyCard: React.FC<ProxyCardProps> = ({ provider, isFirstCard = false, co
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <h3 className='provider-title-column' style={{ marginBottom: 1 }}>
-                  {provider?.name ?? provider?.code}
+                  {copy.name}
                 </h3>
                 {show_product_code !== '0' && (
                   <span
@@ -378,10 +380,10 @@ const ProxyCard: React.FC<ProxyCardProps> = ({ provider, isFirstCard = false, co
           </div>
 
           {/* Note — hiện full HTML */}
-          {provider?.note &&
-            provider.note !== '<p></p>' &&
+          {copy.note &&
+            copy.note !== '<p></p>' &&
             (() => {
-              const text = provider.note.replace(/<[^>]+>/g, '').trim()
+              const text = copy.note.replace(/<[^>]+>/g, '').trim()
 
               if (!text) return null
 
@@ -389,7 +391,7 @@ const ProxyCard: React.FC<ProxyCardProps> = ({ provider, isFirstCard = false, co
                 <div
                   className='proxy-note-content'
                   style={{ fontSize: '12px', color: '#64748b', margin: '0 0 8px', lineHeight: 1.5 }}
-                  dangerouslySetInnerHTML={{ __html: provider.note }}
+                  dangerouslySetInnerHTML={{ __html: copy.note }}
                 />
               )
             })()}
@@ -450,7 +452,7 @@ const ProxyCard: React.FC<ProxyCardProps> = ({ provider, isFirstCard = false, co
         <CheckoutModal
           open={checkoutOpen}
           onClose={() => setCheckoutOpen(false)}
-          productName={provider?.name ?? provider?.code}
+          productName={copy.name}
           // productType derive: kind=residential → rotating (residential always rotates),
           // else dùng product_type column, fallback 'static' nếu legacy NULL.
           productType={

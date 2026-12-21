@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 
 import useAxiosAuth from '@/hocs/useAxiosAuth'
+import type { ProductTranslations } from '@/utils/productTranslations'
 
 export interface SupplierProduct {
   supplier_id: number
@@ -11,6 +12,7 @@ export interface SupplierProduct {
   protocols: string[]
   provider_prices: Record<string, number>
   country: string | null
+  product_i18n?: ProductTranslations
 
   provider_discount_tiers?: Array<{ min: string; max: string; discount: string }>
   auth_type?: string | null

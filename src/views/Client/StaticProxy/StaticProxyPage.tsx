@@ -1,6 +1,7 @@
 'use client'
 
 import { purchaseText } from '@/utils/purchaseI18n'
+import { localizedProductCopy } from '@/utils/productTranslations'
 import { resolveCountryLabel } from '@/utils/countryI18n'
 import { productCountryCodes } from '@/utils/productCountryCodes'
 
@@ -75,7 +76,7 @@ export default function StaticProxyPage({ data, onRefresh, isRefreshing }: Stati
 
         if (searchQuery) {
           const q = searchQuery.toLowerCase()
-          const name = (provider.name || provider.title || '').toLowerCase()
+          const name = `${localizedProductCopy(provider, locale).name} ${provider.name || provider.title || ''}`.toLowerCase()
           const code = (provider.code || '').toLowerCase()
 
           if (!name.includes(q) && !code.includes(q)) return false
@@ -83,7 +84,7 @@ export default function StaticProxyPage({ data, onRefresh, isRefreshing }: Stati
 
         return true
       }),
-    [data, selectedVersion, selectedProxyType, selectedCountry, showActiveOnly, searchQuery]
+    [data, selectedVersion, selectedProxyType, selectedCountry, showActiveOnly, searchQuery, locale]
   )
 
   const clearAllFilters = () => {

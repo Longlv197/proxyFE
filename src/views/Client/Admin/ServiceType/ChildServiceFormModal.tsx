@@ -47,6 +47,8 @@ import CustomTextField from '@/@core/components/mui/TextField'
 import CollapsibleSection from '@/views/Client/Admin/ServiceType/CollapsibleSection'
 import { useServiceType, useCreateServiceType, useUpdateServiceType } from '@/hooks/apis/useServiceType'
 import { useCheckSupplierProduct, type SupplierProduct } from '@/hooks/apis/useSupplierProducts'
+import { cleanProductTranslations, readProductTranslations, type ProductTranslations } from '@/utils/productTranslations'
+import ProductTranslationFields from './ProductTranslationFields'
 import { useCountries } from '@/hooks/apis/useCountries'
 import { computeChildConfigDiff, type ConfigDiffItem } from '@/utils/childConfigDiff'
 import {
@@ -237,6 +239,7 @@ export default function ChildServiceFormModal({ open, onClose, serviceId, initia
   // Thẻ sản phẩm của site con hiện quốc gia theo nguồn nào — con tự quyết, không theo mẹ.
   // 'auto' = hành vi cũ nên SP đã nhập trước đây không đổi cách hiện.
   const [countryDisplay, setCountryDisplay] = useState<NguonQuocGia>('auto')
+  const [productTranslations, setProductTranslations] = useState<ProductTranslations>({})
   const [renewable, setRenewable] = useState(false)
   const [renewalDuration, setRenewalDuration] = useState<string>('ncc')
   const [allowExpiredRenew, setAllowExpiredRenew] = useState(false)
@@ -387,6 +390,7 @@ export default function ChildServiceFormModal({ open, onClose, serviceId, initia
       setCostPerUnit(serviceData.cost_per_unit?.toString() || '')
       setAllowCustomAuth(!!meta.allow_custom_auth)
       setCountryDisplay(nguonQuocGiaCua({ metadata: meta }))
+      setProductTranslations(readProductTranslations(meta))
       setRenewable(!!meta.renewable)
       setRenewalDuration(meta.renewal_duration || 'ncc')
       setAllowExpiredRenew(!!meta.allow_expired_renew)
@@ -454,6 +458,7 @@ export default function ChildServiceFormModal({ open, onClose, serviceId, initia
 
     // Auto fill from supplier product
     setValue('name', selectedProduct.name)
+    setProductTranslations(readProductTranslations({ product_i18n: selectedProduct.product_i18n }))
     setValue('type', selectedProduct.type === 'ROTATING' ? '1' : '0')
     setValue('country', selectedProduct.country ? selectedProduct.country.toLowerCase().split(',').map((c: string) => c.trim()).filter(Boolean) : [])
     if (selectedProduct.ip_version) setValue('ip_version', selectedProduct.ip_version.toLowerCase())
@@ -577,6 +582,7 @@ export default function ChildServiceFormModal({ open, onClose, serviceId, initia
       setChildQuantityTiers({})
       setAllowCustomAuth(false)
       setCountryDisplay('auto')
+      setProductTranslations({})
       setRenewable(false)
       setRenewalDuration('ncc')
       setAllowExpiredRenew(false)
@@ -750,6 +756,7 @@ export default function ChildServiceFormModal({ open, onClose, serviceId, initia
 
       submitData.metadata = {
         ...existingMeta,
+        product_i18n: cleanProductTranslations(productTranslations),
         ...(selectedSupplierCode ? { provider_product_code: selectedSupplierCode } : {}),
         ...(selectedSupplierId ? { provider_product_id: selectedSupplierId } : {}),
         parent_pricing_mode: parentPricingMode,
@@ -897,6 +904,11 @@ export default function ChildServiceFormModal({ open, onClose, serviceId, initia
       }
     }
 
+    if (!submitData.metadata && (Object.keys(productTranslations).length || Object.keys(readProductTranslations(serviceData?.metadata)).length)) {
+      const existingMeta = typeof serviceData?.metadata === 'string' ? JSON.parse(serviceData.metadata) : serviceData?.metadata || {}
+      submitData.metadata = { ...existingMeta, product_i18n: cleanProductTranslations(productTranslations) }
+    }
+
     const mutation = isEditMode ? updateMutation : createMutation
 
     clearNotification()
@@ -970,6 +982,7 @@ export default function ChildServiceFormModal({ open, onClose, serviceId, initia
       return entry
     }),
     metadata: {
+      product_i18n: productTranslations,
       allow_custom_auth: allowCustomAuth,
       // Có mặt ở đây thì admin đổi ô "hiện quốc gia theo" là THẤY thẻ xem trước đổi ngay.
       // Thiếu thì ô đó thành điều khiển chết ở màn xem trước — bấm mà không có gì nhúc nhích.
@@ -979,7 +992,7 @@ export default function ChildServiceFormModal({ open, onClose, serviceId, initia
         .filter(o => o.key && o.label)
         .map(o => ({ ...o, options: o.options?.filter(opt => (opt as any).provider_value) })),
     },
-  }), [watchAll, serviceId, validPreviewPrices, allowCustomAuth, countryDisplay, purchaseOptions, pricingMode, pricePerUnit, timeUnit, priceDisplayUnit, childQuantityTiers])
+  }), [watchAll, serviceId, validPreviewPrices, allowCustomAuth, countryDisplay, purchaseOptions, pricingMode, pricePerUnit, timeUnit, priceDisplayUnit, childQuantityTiers, productTranslations])
 
   return (
     <>
@@ -3381,6 +3394,7 @@ export default function ChildServiceFormModal({ open, onClose, serviceId, initia
                   />
 
                   {/* Submit */}
+                  <ProductTranslationFields value={productTranslations} onChange={setProductTranslations} />
                   <div
                     style={{
                       display: 'flex',

@@ -1,6 +1,7 @@
 'use client'
 
 import { purchaseText } from '@/utils/purchaseI18n'
+import { localizedProductCopy } from '@/utils/productTranslations'
 import { resolveCountryLabel } from '@/utils/countryI18n'
 import { productCountryCodes } from '@/utils/productCountryCodes'
 
@@ -339,6 +340,7 @@ const PlanCard = ({ plan }) => {
   const routeParams = useParams<{ lang?: string }>()
   const locale = (routeParams?.lang as string) || 'vi'
   const tr = (text: string) => purchaseText(locale, text)
+  const copy = localizedProductCopy(plan, locale)
   const [checkoutOpen, setCheckoutOpen] = useState(false)
 
   const { openAuthModal } = useModalContext()
@@ -413,11 +415,11 @@ const PlanCard = ({ plan }) => {
 
   // Note preview (strip HTML, truncate)
   const hasNote = useMemo(() => {
-    if (!plan.note || plan.note === '<p></p>') return false
-    const text = plan.note.replace(/<[^>]+>/g, '').trim()
+    if (!copy.note || copy.note === '<p></p>') return false
+    const text = copy.note.replace(/<[^>]+>/g, '').trim()
 
     return !!text
-  }, [plan.note])
+  }, [copy.note])
 
   // Form chỉ còn cho dynamic fields (input/checkbox/select) — không cho time/protocol
   const {
@@ -486,7 +488,7 @@ const PlanCard = ({ plan }) => {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px' }}>
             <div style={{ flex: 1, minWidth: 0 }}>
               <h3 className='plan-title' style={{ textAlign: 'left', marginBottom: 1 }}>
-                {plan.title}
+                {copy.name}
               </h3>
               {show_product_code !== '0' && (
                 <span
@@ -578,7 +580,7 @@ const PlanCard = ({ plan }) => {
           <div
             className='proxy-note-content'
             style={{ fontSize: '12px', color: '#64748b', margin: '0 0 8px', lineHeight: 1.5, padding: '0 2px' }}
-            dangerouslySetInnerHTML={{ __html: plan.note }}
+            dangerouslySetInnerHTML={{ __html: copy.note }}
           />
         )}
 
@@ -688,7 +690,7 @@ const PlanCard = ({ plan }) => {
       <CheckoutModal
         open={checkoutOpen}
         onClose={() => setCheckoutOpen(false)}
-        productName={plan.title}
+        productName={copy.name}
         productType='rotating'
         serviceTypeId={plan.id}
         priceOptions={priceOptions}
@@ -774,7 +776,7 @@ export default function RotatingProxyPage({ data, onRefresh, isRefreshing }: Rot
 
         if (searchQuery) {
           const q = searchQuery.toLowerCase()
-          const name = (plan.name || plan.title || '').toLowerCase()
+          const name = `${localizedProductCopy(plan, locale).name} ${plan.name || plan.title || ''}`.toLowerCase()
           const code = (plan.code || '').toLowerCase()
 
           if (!name.includes(q) && !code.includes(q)) return false
@@ -782,7 +784,7 @@ export default function RotatingProxyPage({ data, onRefresh, isRefreshing }: Rot
 
         return true
       }),
-    [data, selectedVersion, selectedProxyType, selectedCountry, showActiveOnly, searchQuery]
+    [data, selectedVersion, selectedProxyType, selectedCountry, showActiveOnly, searchQuery, locale]
   )
 
   const clearAllFilters = () => {
