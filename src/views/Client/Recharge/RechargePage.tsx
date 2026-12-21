@@ -7,6 +7,7 @@ import { useParams } from 'next/navigation'
 
 import { useDispatch, useSelector } from 'react-redux'
 import { toast } from 'react-toastify'
+import { Trans, useTranslation } from 'react-i18next'
 
 import { Wallet, QrCode, Clock, Copy, Loader, Clock3, CircleAlert, Trash2, CheckCircle2, Radio } from 'lucide-react'
 
@@ -42,7 +43,11 @@ import TurnstileWidget from '@/components/TurnstileWidget'
 const DEFAULT_DENOMINATIONS = ['2000', '5000', '10000', '50000', '100000', '200000', '500000', '1000000']
 const EXPIRE_SECONDS = 600
 
+// Thẻ <b> trong bản dịch → chữ đậm (dùng cho <Trans>)
+const BOLD = { b: <strong /> }
+
 export default function RechargePage() {
+  const { t } = useTranslation()
   const { user } = useSelector((state: RootState) => state.user)
   const dispatch = useDispatch<AppDispatch>()
   const params = useParams()
@@ -161,7 +166,7 @@ export default function RechargePage() {
 
     if (prev && !current && !wasCancelledRef.current && countdownRef.current > 15) {
       setPaymentSuccess(true)
-      toast.success(`Nạp ${prev.amount.toLocaleString('vi-VN')}đ thành công! Số dư đã được cập nhật.`)
+      toast.success(t('recharge.bank.successToast', { amount: prev.amount.toLocaleString('vi-VN') }))
 
       // Refresh balance + history (async, không block UI)
       axiosAuth
@@ -223,7 +228,7 @@ export default function RechargePage() {
     if (hasPending) return
 
     if (turnstileActiveForRecharge && !turnstileToken) {
-      toast.error('Vui lòng xác minh bảo mật trước khi tạo QR.')
+      toast.error(t('recharge.bank.verifyFirst'))
 
       return
     }
@@ -262,7 +267,7 @@ export default function RechargePage() {
     try {
       await updateTransferName.mutateAsync(transferNameInput.trim())
     } catch (error: any) {
-      const msg = error?.response?.data?.message || 'Lỗi khi lưu tên chuyển tiền.'
+      const msg = error?.response?.data?.message || t('recharge.transferName.saveError')
 
       setTransferNameError(msg)
     }
@@ -311,7 +316,7 @@ export default function RechargePage() {
               <Wallet size={17} />
             </div>
             <div>
-              <h5 className='mb-0 font-semibold'>Nạp tiền</h5>
+              <h5 className='mb-0 font-semibold'>{t('recharge.title')}</h5>
             </div>
           </div>
         </div>
@@ -334,7 +339,7 @@ export default function RechargePage() {
                     color: cachNapHienTai === m.code ? '#fff' : 'var(--mui-palette-text-primary, #374151)'
                   }}
                 >
-                  {m.label}
+                  {t(`recharge.methods.${m.code}`, { defaultValue: m.label })}
                 </button>
               ))}
             </div>
@@ -355,7 +360,7 @@ export default function RechargePage() {
             >
               <CircleAlert size={18} color='var(--primary-color)' style={{ flexShrink: 0 }} />
               <Typography sx={{ fontSize: '14px', color: 'var(--mui-palette-text-secondary, #64748b)' }}>
-                Hiện chưa mở nạp tiền trực tuyến. Vui lòng liên hệ bộ phận hỗ trợ để được nạp tiền.
+                {t('recharge.noMethods')}
               </Typography>
             </Box>
           )}
@@ -382,13 +387,12 @@ export default function RechargePage() {
                 }}
               >
                 <CircleAlert size={16} color='var(--primary-color)' />
-                Xác nhận tên tài khoản ngân hàng
+                {t('recharge.transferName.title')}
               </Typography>
               <Typography
                 sx={{ fontSize: '13px', color: 'var(--mui-palette-text-secondary, #64748b)', mb: 1.5, lineHeight: 1.6 }}
               >
-                Nhập họ tên đầy đủ của chủ tài khoản ngân hàng bạn sẽ dùng để chuyển khoản nạp tiền —{' '}
-                <strong>viết hoa, không dấu</strong>. Hệ thống dùng tên này để tự động xác nhận giao dịch.
+                <Trans i18nKey='recharge.transferName.intro' components={BOLD} />
               </Typography>
 
               {/* Ví dụ minh họa */}
@@ -402,7 +406,7 @@ export default function RechargePage() {
                 }}
               >
                 <Typography sx={{ fontSize: '12px', fontWeight: 600, color: '#166534', mb: 1 }}>
-                  Cách tìm tên chủ tài khoản:
+                  {t('recharge.transferName.howTo')}
                 </Typography>
                 <Box
                   component='ol'
@@ -412,20 +416,20 @@ export default function RechargePage() {
                     '& li': { fontSize: '12px', color: '#15803d', lineHeight: 1.6, mb: 0.3 }
                   }}
                 >
-                  <li>Mở app ngân hàng (VD: Vietcombank, MB Bank, Techcombank...)</li>
+                  <li>{t('recharge.transferName.step1')}</li>
                   <li>
-                    Vào phần <strong>Tài khoản</strong> hoặc <strong>Thông tin cá nhân</strong>
+                    <Trans i18nKey='recharge.transferName.step2' components={BOLD} />
                   </li>
                   <li>
-                    Tìm dòng <strong>"Chủ tài khoản"</strong> — thường viết IN HOA, không dấu
+                    <Trans i18nKey='recharge.transferName.step3' components={BOLD} />
                   </li>
-                  <li>Nhập chính xác tên đó vào ô bên dưới</li>
+                  <li>{t('recharge.transferName.step4')}</li>
                 </Box>
                 <Box
                   sx={{ mt: 1, p: '8px 10px', background: '#fff', borderRadius: '6px', border: '1px dashed #86efac' }}
                 >
                   <Typography sx={{ fontSize: '11px', color: '#6b7280' }}>
-                    Ví dụ: Trên app ngân hàng hiển thị chủ tài khoản là
+                    {t('recharge.transferName.exampleIntro')}
                   </Typography>
                   <Typography
                     sx={{
@@ -439,7 +443,7 @@ export default function RechargePage() {
                     NGUYEN VAN A
                   </Typography>
                   <Typography sx={{ fontSize: '11px', color: '#6b7280', mt: 0.3 }}>
-                    → Nhập vào ô bên dưới: <strong>NGUYEN VAN A</strong> (họ tên đầy đủ, viết hoa, không dấu)
+                    <Trans i18nKey='recharge.transferName.exampleEnter' components={BOLD} />
                   </Typography>
                 </Box>
               </Box>
@@ -458,13 +462,12 @@ export default function RechargePage() {
               >
                 <CircleAlert size={14} color='#b45309' style={{ flexShrink: 0, marginTop: 2 }} />
                 <Typography sx={{ fontSize: '12px', color: '#92400e', lineHeight: 1.5 }}>
-                  <strong>Lưu ý:</strong> Tên phải khớp với tên hiển thị khi chuyển khoản. Nếu sai, tiền sẽ không được
-                  cộng tự động. Tên sau khi lưu không thể thay đổi.
+                  <Trans i18nKey='recharge.transferName.warning' components={BOLD} />
                 </Typography>
               </Box>
               <Box sx={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                 <CustomTextField
-                  placeholder='Họ tên đầy đủ, VD: NGUYEN VAN A'
+                  placeholder={t('recharge.transferName.placeholder')}
                   value={transferNameInput}
                   onChange={(e: React.ChangeEvent<HTMLInputElement>) => setTransferNameInput(e.target.value)}
                   size='small'
@@ -473,7 +476,7 @@ export default function RechargePage() {
                 <Typography
                   sx={{ fontSize: '11px', color: 'var(--mui-palette-text-disabled, #94a3b8)', lineHeight: 1.4 }}
                 >
-                  Nhập họ tên đầy đủ, viết hoa, không dấu — giống tên hiển thị trên app ngân hàng khi chuyển khoản.
+                  {t('recharge.transferName.hint')}
                 </Typography>
                 {transferNameError && (
                   <Box
@@ -507,7 +510,7 @@ export default function RechargePage() {
                   }}
                 >
                   {updateTransferName.isPending ? <Loader size={14} className='spinning-icon me-2' /> : null}
-                  Xác nhận
+                  {t('recharge.transferName.confirm')}
                 </Button>
               </Box>
             </Box>
@@ -547,7 +550,7 @@ export default function RechargePage() {
                       }}
                     >
                       <Wallet size={16} color='var(--primary-color)' />
-                      Nạp tiền qua chuyển khoản ngân hàng
+                      {t('recharge.bank.title')}
                     </Typography>
 
                     <Box
@@ -559,9 +562,9 @@ export default function RechargePage() {
                       }}
                     >
                       {[
-                        { step: '1', title: 'Tạo mã QR', desc: 'Nhập số tiền và bấm tạo QR bên dưới' },
-                        { step: '2', title: 'Chuyển khoản', desc: 'Quét QR hoặc chuyển khoản theo thông tin' },
-                        { step: '3', title: 'Nhận tiền', desc: 'Tiền tự động cộng sau 1–5 phút' }
+                        { step: '1', title: t('recharge.bank.step1Title'), desc: t('recharge.bank.step1Desc') },
+                        { step: '2', title: t('recharge.bank.step2Title'), desc: t('recharge.bank.step2Desc') },
+                        { step: '3', title: t('recharge.bank.step3Title'), desc: t('recharge.bank.step3Desc') }
                       ].map(item => (
                         <Box
                           key={item.step}
@@ -618,8 +621,7 @@ export default function RechargePage() {
                     >
                       <CircleAlert size={15} color='#d97706' style={{ flexShrink: 0 }} />
                       <Typography sx={{ fontSize: '12px', color: '#92400e', lineHeight: 1.4 }}>
-                        <strong>Quan trọng:</strong> Phải tạo QR trước rồi mới chuyển khoản. Chuyển khoản không qua QR
-                        sẽ không được ghi nhận tự động.
+                        <Trans i18nKey='recharge.bank.important' components={BOLD} />
                       </Typography>
                     </Box>
                   </Box>
@@ -641,7 +643,7 @@ export default function RechargePage() {
                         padding: '10px 14px'
                       }}
                     >
-                      <Typography sx={{ fontSize: '13px', color: '#64748b' }}>Số dư hiện tại</Typography>
+                      <Typography sx={{ fontSize: '13px', color: '#64748b' }}>{t('recharge.bank.currentBalance')}</Typography>
                       <Typography sx={{ fontSize: '14px', fontWeight: 700, color: '#1e293b' }}>
                         {new Intl.NumberFormat('vi-VN').format(user?.sodu ?? 0)}đ
                       </Typography>
@@ -658,8 +660,8 @@ export default function RechargePage() {
                     >
                       <Box sx={{ flex: 1 }}>
                         <CustomTextField
-                          label='Số tiền nạp'
-                          placeholder='Nhập số tiền'
+                          label={t('recharge.bank.amountLabel')}
+                          placeholder={t('recharge.bank.amountPlaceholder')}
                           type='text'
                           fullWidth
                           value={rechargeAmount}
@@ -720,11 +722,11 @@ export default function RechargePage() {
                     >
                       {isGeneratingQR ? (
                         <>
-                          <Loader size={15} className='spinning-icon me-2' /> Đang tạo QR...
+                          <Loader size={15} className='spinning-icon me-2' /> {t('recharge.bank.creatingQr')}
                         </>
                       ) : (
                         <>
-                          <QrCode size={15} className='me-2' /> Tạo mã QR thanh toán
+                          <QrCode size={15} className='me-2' /> {t('recharge.bank.createQr')}
                         </>
                       )}
                     </Button>
@@ -750,10 +752,10 @@ export default function RechargePage() {
                 >
                   <CheckCircle2 size={40} color='#16a34a' />
                   <Typography sx={{ fontSize: '16px', fontWeight: 700, color: '#15803d' }}>
-                    Nạp tiền thành công!
+                    {t('recharge.bank.successTitle')}
                   </Typography>
                   <Typography sx={{ fontSize: '13px', color: '#166534' }}>
-                    Số dư của bạn đã được cập nhật. Bạn có thể tiếp tục mua proxy.
+                    {t('recharge.bank.successDesc')}
                   </Typography>
                 </Box>
               )}
@@ -790,7 +792,7 @@ export default function RechargePage() {
                             gap: '6px'
                           }}
                         >
-                          <Clock size={14} /> Thời gian còn lại
+                          <Clock size={14} /> {t('recharge.bank.timeLeft')}
                         </Typography>
                         <Typography
                           sx={{
@@ -821,7 +823,7 @@ export default function RechargePage() {
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: '6px', mt: 1 }}>
                         <Radio size={10} color='#22c55e' className='animate-pulse' />
                         <Typography sx={{ fontSize: '11px', color: '#16a34a', fontWeight: 500 }}>
-                          Tự động kiểm tra mỗi 5 giây
+                          {t('recharge.bank.autoCheck')}
                         </Typography>
                       </Box>
                     </Box>
@@ -838,11 +840,11 @@ export default function RechargePage() {
                       >
                         {formatCurrency(String(pendingRecord.amount))} VNĐ
                       </Typography>
-                      <InfoRow label='Ngân hàng' value={bankInfo?.bank_name || '—'} />
-                      <InfoRow label='Số tài khoản' value={bankInfo?.account_number || '—'} copy={copy} />
-                      <InfoRow label='Chủ tài khoản' value={bankInfo?.account_name || '—'} copy={copy} />
+                      <InfoRow label={t('recharge.bank.bankName')} value={bankInfo?.bank_name || '—'} />
+                      <InfoRow label={t('recharge.bank.accountNumber')} value={bankInfo?.account_number || '—'} copy={copy} />
+                      <InfoRow label={t('recharge.bank.accountName')} value={bankInfo?.account_name || '—'} copy={copy} />
                       <InfoRow
-                        label='Nội dung chuyển khoản'
+                        label={t('recharge.bank.transferContent')}
                         value={pendingRecord.note || pendingRecord.transaction_code}
                         copy={copy}
                         highlight
@@ -859,23 +861,25 @@ export default function RechargePage() {
                         }}
                       >
                         <Typography sx={{ fontSize: '12px', color: '#92400e', lineHeight: 1.6, fontWeight: 500 }}>
-                          Chuyển <strong>đúng số tiền</strong> và <strong>đúng nội dung</strong> chuyển khoản.
+                          <Trans i18nKey='recharge.bank.noteExact' components={BOLD} />
                         </Typography>
                         <Typography sx={{ fontSize: '12px', color: '#92400e', lineHeight: 1.6 }}>
-                          Tiền sẽ tự động cộng sau <strong>1–5 phút</strong>. Vui lòng chờ hệ thống xử lý, không rời
-                          khỏi trang.
+                          <Trans i18nKey='recharge.bank.noteWait' components={BOLD} />
                         </Typography>
                         <Typography
                           sx={{ fontSize: '11px', color: '#78716c', lineHeight: 1.6, mt: 0.5, fontStyle: 'italic' }}
                         >
-                          Nếu quá 10 phút chưa được cộng tiền, hãy liên hệ Admin hoặc{' '}
-                          <a
-                            href={`/${params.lang || 'vi'}/tickets`}
-                            style={{ color: 'var(--primary-color)', fontWeight: 600, textDecoration: 'underline' }}
-                          >
-                            tạo ticket hỗ trợ
-                          </a>
-                          .
+                          <Trans
+                            i18nKey='recharge.bank.noteSupport'
+                            components={{
+                              link: (
+                                <a
+                                  href={`/${params.lang || 'vi'}/support-tickets`}
+                                  style={{ color: 'var(--primary-color)', fontWeight: 600, textDecoration: 'underline' }}
+                                />
+                              )
+                            }}
+                          />
                         </Typography>
                       </Box>
 
@@ -886,7 +890,7 @@ export default function RechargePage() {
                           onClick={handleCopyAll}
                           sx={{ padding: '10px', fontSize: '13px', textTransform: 'none', borderRadius: '10px' }}
                         >
-                          <Copy size={14} className='me-2' /> Sao chép tất cả
+                          <Copy size={14} className='me-2' /> {t('recharge.bank.copyAll')}
                         </Button>
                         <Button
                           variant='outlined'
@@ -903,7 +907,7 @@ export default function RechargePage() {
                             '&:hover': { backgroundColor: '#fef2f2', borderColor: '#dc2626' }
                           }}
                         >
-                          {cancelBankQr.isPending ? <Loader size={14} className='spinning-icon' /> : 'Hủy giao dịch'}
+                          {cancelBankQr.isPending ? <Loader size={14} className='spinning-icon' /> : t('recharge.bank.cancel')}
                         </Button>
                       </Box>
                     </Box>
@@ -933,7 +937,7 @@ export default function RechargePage() {
                         color: 'var(--mui-palette-text-primary, #1e293b)'
                       }}
                     >
-                      <QrCode size={15} color='var(--primary-color)' /> Quét mã để thanh toán
+                      <QrCode size={15} color='var(--primary-color)' /> {t('recharge.bank.scanQr')}
                     </Typography>
                     <img
                       src={getQrUrl()}
@@ -971,8 +975,8 @@ export default function RechargePage() {
                 '& .MuiTab-root': { textTransform: 'none', fontWeight: 600 }
               }}
             >
-              <Tab label='Lịch sử nạp tiền' />
-              <Tab label='Lịch sử giao dịch' />
+              <Tab label={t('recharge.tabs.deposits')} />
+              <Tab label={t('recharge.tabs.transactions')} />
             </Tabs>
 
             <Box sx={{ padding: '16px' }}>
@@ -1064,6 +1068,7 @@ const InfoRow = ({
 
 // ======== Tab: Lịch sử nạp tiền ========
 function DepositHistoryTab() {
+  const { t, i18n } = useTranslation()
   const { data: deposits = [], isLoading, refetch: refetchDeposits } = useDepositHistory()
   const cancelBankQr = useCancelBankQr()
   const [deletingId, setDeletingId] = useState<number | null>(null)
@@ -1091,7 +1096,7 @@ function DepositHistoryTab() {
         cell: ({ row }: any) => <span className='text-sm'>#{row.original.id}</span>
       },
       {
-        header: 'Số tiền',
+        header: t('recharge.deposits.colAmount'),
         size: 120,
         cell: ({ row }: any) => {
           const formatter = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' })
@@ -1100,34 +1105,34 @@ function DepositHistoryTab() {
         }
       },
       {
-        header: 'Mã GD',
+        header: t('recharge.deposits.colCode'),
         size: 180,
         cell: ({ row }: any) => (
           <span className='text-sm text-gray-600'>{row.original.transaction_code || row.original.tid || '-'}</span>
         )
       },
       {
-        header: 'Mô tả',
+        header: t('recharge.deposits.colDesc'),
         size: 200,
         cell: ({ row }: any) => (
           <span className='text-sm text-gray-600'>{row.original.description || row.original.note || '-'}</span>
         )
       },
       {
-        header: 'Trạng thái',
+        header: t('recharge.deposits.colStatus'),
         size: 120,
         cell: ({ row }: any) => {
           const status = row.original.status
 
-          if (status === 'success') return <Chip label='Thành công' size='small' color='success' />
-          if (status === 'pending') return <Chip label='Đang chờ' size='small' color='warning' />
-          if (status === 'failed') return <Chip label='Thất bại' size='small' color='error' />
+          if (status === 'success') return <Chip label={t('recharge.deposits.success')} size='small' color='success' />
+          if (status === 'pending') return <Chip label={t('recharge.deposits.pending')} size='small' color='warning' />
+          if (status === 'failed') return <Chip label={t('recharge.deposits.failed')} size='small' color='error' />
 
           return <Chip label={status || '-'} size='small' />
         }
       },
       {
-        header: 'Ngày',
+        header: t('recharge.deposits.colDate'),
         size: 150,
         cell: ({ row }: any) => (
           <div className='d-flex align-items-center gap-1'>
@@ -1160,7 +1165,7 @@ function DepositHistoryTab() {
                 color: 'var(--mui-palette-text-disabled, #94a3b8)',
                 '&:hover': { color: '#dc2626', backgroundColor: '#fef2f2' }
               }}
-              title='Xóa giao dịch'
+              title={t('recharge.deposits.delete')}
             >
               {isDeleting ? <Loader size={14} className='spinning-icon' /> : <Trash2 size={14} />}
             </Button>
@@ -1169,7 +1174,7 @@ function DepositHistoryTab() {
       }
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [deletingId]
+    [deletingId, i18n.language]
   )
 
   const table = useReactTable({
@@ -1186,6 +1191,7 @@ function DepositHistoryTab() {
 
 // ======== Tab: Lịch sử giao dịch ========
 function TransactionHistoryTab() {
+  const { t, i18n } = useTranslation()
   const axiosAuth = useAxiosAuth()
 
   const { data: dataOrders = [], isLoading } = useQuery({
@@ -1202,34 +1208,34 @@ function TransactionHistoryTab() {
   const columns = useMemo(
     () => [
       {
-        header: 'Lịch sử giao dịch',
+        header: t('recharge.transactions.colHistory'),
         size: 400,
         cell: ({ row }: any) => {
           if (row.original?.type === 'NAPTIEN') {
             return (
               <div>
-                <Chip label='Nạp' size='small' color='success' />
-                <span className='font-sm ms-2'>Nạp tiền thành công!</span>
+                <Chip label={t('recharge.transactions.topup')} size='small' color='success' />
+                <span className='font-sm ms-2'>{t('recharge.transactions.topupDone')}</span>
               </div>
             )
           } else if (row.original.type === 'TRUTIEN') {
             return (
               <div>
-                <Chip label='Tiêu' size='small' color='primary' style={{ color: '#fff' }} />
-                <span className='font-sm ms-2'>Trừ tiền thành công!</span>
+                <Chip label={t('recharge.transactions.spend')} size='small' color='primary' style={{ color: '#fff' }} />
+                <span className='font-sm ms-2'>{t('recharge.transactions.spendDone')}</span>
               </div>
             )
           } else if (row.original.type === 'BUY') {
             return (
               <div>
-                <Chip label='Mua' size='small' color='info' style={{ color: '#fff' }} />
+                <Chip label={t('recharge.transactions.buy')} size='small' color='info' style={{ color: '#fff' }} />
                 <span className='font-sm ms-2'>{row.original.noidung}</span>
               </div>
             )
           } else if (row.original.type === 'REFUND') {
             return (
               <div>
-                <Chip label='Hoàn' size='small' color='error' style={{ color: '#fff' }} />
+                <Chip label={t('recharge.transactions.refund')} size='small' color='error' style={{ color: '#fff' }} />
                 <span className='font-sm ms-2'>{row.original.noidung}</span>
               </div>
             )
@@ -1238,7 +1244,7 @@ function TransactionHistoryTab() {
       },
       {
         size: 100,
-        header: 'Số trước',
+        header: t('recharge.transactions.colBefore'),
         cell: ({ row }: any) => {
           const formatter = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' })
 
@@ -1247,7 +1253,7 @@ function TransactionHistoryTab() {
       },
       {
         size: 100,
-        header: 'Số tiền',
+        header: t('recharge.transactions.colAmount'),
         cell: ({ row }: any) => {
           const formatter = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' })
 
@@ -1256,7 +1262,7 @@ function TransactionHistoryTab() {
       },
       {
         size: 100,
-        header: 'Số tiền sau',
+        header: t('recharge.transactions.colAfter'),
         cell: ({ row }: any) => {
           const formatter = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' })
 
@@ -1264,7 +1270,7 @@ function TransactionHistoryTab() {
         }
       },
       {
-        header: 'Thời gian',
+        header: t('recharge.transactions.colTime'),
         size: 100,
         cell: ({ row }: any) => (
           <div className='d-flex align-items-center gap-1'>
@@ -1274,7 +1280,8 @@ function TransactionHistoryTab() {
         )
       }
     ],
-    []
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [i18n.language]
   )
 
   const table = useReactTable({
@@ -1301,6 +1308,7 @@ function DataTable({
   isLoading: boolean
   data: any[]
 }) {
+  const { t } = useTranslation()
   const { pageIndex, pageSize } = table.getState().pagination
   const totalRows = table.getFilteredRowModel().rows.length
   const startRow = pageIndex * pageSize + 1
@@ -1331,7 +1339,7 @@ function DataTable({
                       <span></span>
                       <span></span>
                     </div>
-                    <p className='loading-text'>Đang tải dữ liệu...</p>
+                    <p className='loading-text'>{t('recharge.table.loading')}</p>
                   </div>
                 </td>
               </tr>
@@ -1340,7 +1348,7 @@ function DataTable({
                 <td colSpan={columns.length} className='py-10 text-center'>
                   <div className='flex flex-col items-center justify-center'>
                     <Image src='/images/no-data.png' alt='No data' width={160} height={160} />
-                    <p className='mt-4 text-gray-500'>Không có dữ liệu</p>
+                    <p className='mt-4 text-gray-500'>{t('recharge.table.noData')}</p>
                   </div>
                 </td>
               </tr>
@@ -1365,7 +1373,7 @@ function DataTable({
           <div className='pagination-wrapper'>
             <div className='pagination-info'>
               <div className='page-size-select'>
-                <span className='text-sm text-gray'>Hiển thị mỗi trang</span>
+                <span className='text-sm text-gray'>{t('recharge.table.perPage')}</span>
                 <div className='page-size-select-wrapper'>
                   <select
                     value={table.getState().pagination.pageSize}
@@ -1384,9 +1392,7 @@ function DataTable({
                 </div>
               </div>
               <div>
-                <span>
-                  {startRow} - {endRow} của {totalRows} hàng
-                </span>
+                <span>{t('recharge.table.rowsRange', { start: startRow, end: endRow, total: totalRows })}</span>
               </div>
             </div>
             <div className='pagination-buttons'>

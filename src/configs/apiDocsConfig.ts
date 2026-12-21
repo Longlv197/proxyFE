@@ -1,3 +1,5 @@
+import type { TFunction } from 'i18next'
+
 export interface ApiParam {
   name: string
   type: string
@@ -16,6 +18,7 @@ export interface ApiEndpoint {
   auth: 'x_api_key' | 'none'
   parameters?: ApiParam[]
   requestBody?: string
+  notes?: string
   responses: {
     [statusCode: string]: string
   }
@@ -36,6 +39,25 @@ export const authLabels: Record<string, { label: string; description: string }> 
   none: {
     label: 'Không cần',
     description: 'Endpoint công khai, không cần xác thực.'
+  }
+}
+
+/**
+ * Bản dịch tiêu đề / mô tả / ghi chú / mô tả tham số theo id endpoint (`apiDocs.ep.<id>.*`).
+ * Thiếu bản dịch → giữ nguyên chữ gốc trong file này. JSON response mẫu KHÔNG dịch (đúng như API trả).
+ */
+export function localizeEndpoint(t: TFunction, ep: ApiEndpoint): ApiEndpoint {
+  const base = `apiDocs.ep.${ep.id}`
+
+  return {
+    ...ep,
+    title: t(`${base}.title`, { defaultValue: ep.title }),
+    description: t(`${base}.desc`, { defaultValue: ep.description }),
+    notes: ep.notes ? t(`${base}.notes`, { defaultValue: ep.notes }) : undefined,
+    parameters: ep.parameters?.map(p => ({
+      ...p,
+      description: t(`${base}.p.${p.name}`, { defaultValue: p.description })
+    }))
   }
 }
 

@@ -16,6 +16,7 @@ import {
 } from '@tanstack/react-table'
 import Pagination from '@mui/material/Pagination'
 import { useQuery } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
 
 import Chip from '@mui/material/Chip'
 
@@ -23,6 +24,7 @@ import useAxiosAuth from '@/hocs/useAxiosAuth'
 import { formatDateTimeLocal } from '@/utils/formatDate'
 
 export default function UserWithdrawalTable() {
+  const { t, i18n } = useTranslation()
   const [columnFilters, setColumnFilters] = useState([])
   const [rowSelection, setRowSelection] = useState({})
   const [sorting, setSorting] = useState([])
@@ -48,11 +50,11 @@ export default function UserWithdrawalTable() {
 
     switch (s) {
       case 1:
-        return <Chip label='Đã thanh toán' size='small' icon={<BadgeCheck />} color='success' />
+        return <Chip label={t('affiliate.paid')} size='small' icon={<BadgeCheck />} color='success' />
       case 0:
-        return <Chip label='Chưa thanh toán' size='small' icon={<TriangleAlert />} color='error' />
+        return <Chip label={t('affiliate.unpaid')} size='small' icon={<TriangleAlert />} color='error' />
       default:
-        return <Chip label='Không xác định' size='small' icon={<CircleQuestionMark />} color='secondary' />
+        return <Chip label={t('affiliate.unknown')} size='small' icon={<CircleQuestionMark />} color='secondary' />
     }
   }
 
@@ -60,7 +62,7 @@ export default function UserWithdrawalTable() {
     () => [
       {
         accessorKey: 'created_at',
-        header: 'Ngày',
+        header: t('affiliate.colDate'),
         cell: ({ row }: { row: any }) => (
           <div className='d-flex align-items-center gap-1'>
             <Clock3 size={14} />
@@ -71,12 +73,12 @@ export default function UserWithdrawalTable() {
       },
       {
         accessorKey: 'email',
-        header: 'Email',
+        header: t('affiliate.colEmail'),
         cell: ({ row }: { row: any }) => row.original.email,
         size: 200
       },
       {
-        header: 'Tổng số tiền nạp',
+        header: t('affiliate.colTotalDeposit'),
         cell: ({ row }: { row: any }) => (
           <span style={{ color: 'var(--primary-hover, #e53e3e)', fontWeight: 600 }}>
             {new Intl.NumberFormat('vi-VN').format(row.original.tong_don_hang ?? 0)} đ
@@ -85,7 +87,7 @@ export default function UserWithdrawalTable() {
         size: 140
       },
       {
-        header: 'Tổng số giao dịch',
+        header: t('affiliate.colTotalTransactions'),
         cell: ({ row }: { row: any }) => (
           <span style={{ fontWeight: 600 }}>{row.original.tong_don ?? 0}</span>
         ),
@@ -93,7 +95,7 @@ export default function UserWithdrawalTable() {
       }
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    []
+    [i18n.language]
   )
 
   const table = useReactTable({
@@ -149,7 +151,7 @@ export default function UserWithdrawalTable() {
                       <span></span>
                       <span></span>
                     </div>
-                    <p className='loading-text'>Đang tải dữ liệu...</p>
+                    <p className='loading-text'>{t('affiliate.loading')}</p>
                   </div>
                 </td>
               </tr>
@@ -158,7 +160,7 @@ export default function UserWithdrawalTable() {
                 <td colSpan={columns.length} className='py-10 text-center'>
                   <div className='flex flex-col items-center justify-center'>
                     <Image src='/images/no-data.png' alt='No data' width={160} height={160} />
-                    <p className='mt-4 text-gray-500'>Không có dữ liệu</p>
+                    <p className='mt-4 text-gray-500'>{t('affiliate.noData')}</p>
                   </div>
                 </td>
               </tr>

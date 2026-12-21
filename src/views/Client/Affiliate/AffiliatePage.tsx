@@ -7,6 +7,7 @@ import { Link, Copy } from 'lucide-react'
 import { useSelector } from 'react-redux'
 
 import { toast } from 'react-toastify'
+import { useTranslation } from 'react-i18next'
 
 import CustomIconButton from '@core/components/mui/IconButton'
 
@@ -17,6 +18,7 @@ import type { RootState } from '@/store'
 import UserWithdrawalTable from '@views/Client/Affiliate/UserWithdrawalTable'
 
 export default function AffiliatePage() {
+  const { t } = useTranslation()
   const user = useSelector((state: RootState) => state.user.user)
 
   const [copied, setCopied] = useState(false)
@@ -30,7 +32,7 @@ export default function AffiliatePage() {
     navigator.clipboard.writeText(referralLink)
     setCopied(true)
     setTimeout(() => setCopied(false), 2000)
-    toast.success('Copied!')
+    toast.success(t('affiliate.copied'))
   }
 
   return (
@@ -42,18 +44,18 @@ export default function AffiliatePage() {
       >
         <h2 className='text-xl font-bold text-gray-900 mb-6 flex items-center'>
           <Link className='w-5 h-5 mr-2' style={{ color: 'var(--primary-hover, #f97316)' }} />
-          Link Giới Thiệu
+          {t('affiliate.referralLink')}
         </h2>
 
         <div className='space-y-4'>
           <div className='p-4 bg-gray-50 rounded-lg'>
             <div>
-              <label className='block text-sm font-medium text-gray-700 mb-2'>Mã giới thiệu của bạn</label>
+              <label className='block text-sm font-medium text-gray-700 mb-2'>{t('affiliate.yourReferralCode')}</label>
               <div className='flex space-x-3'>
                 <CustomTextField
                   value={referralLink}
                   fullWidth
-                  placeholder='Link giới thiệu'
+                  placeholder={t('affiliate.referralLinkPlaceholder')}
                   slotProps={{ input: { readOnly: true } }}
                 />
 
@@ -78,7 +80,7 @@ export default function AffiliatePage() {
       >
         <h2 className='text-xl font-bold text-gray-900 mb-6 flex items-center'>
           <Link className='w-5 h-5 mr-2' style={{ color: 'var(--primary-hover, #f97316)' }} />
-          Lịch sử hoa hồng
+          {t('affiliate.commissionHistory')}
         </h2>
 
         <div className='space-y-4'>

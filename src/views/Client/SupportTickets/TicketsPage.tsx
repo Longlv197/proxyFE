@@ -13,8 +13,10 @@ import {
   Loader2,
   CheckCircle,
   Clock,
-  AlertCircle
+  AlertCircle,
+  XCircle
 } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
 import {
   useReactTable,
@@ -30,14 +32,17 @@ import Button from '@mui/material/Button'
 import Pagination from '@mui/material/Pagination'
 
 import { formatDateTimeLocal } from '@/utils/formatDate'
-import { TICKET_STATUS, TICKET_STATUS_LABELS, TICKET_STATUS_COLORS, TICKET_TYPE_LABELS } from '@/constants'
+import { TICKET_STATUS, TICKET_STATUS_COLORS, TICKET_TYPE_LABELS } from '@/constants'
 import { useMyTickets } from '@/hooks/apis/useTickets'
 import CreateTicketDialog from './CreateTicketDialog'
 import TicketDetailDialog from './TicketDetailDialog'
 
 export default function TicketsPage() {
+  const { t, i18n } = useTranslation()
   const [isCreateOpen, setIsCreateOpen] = useState(false)
-  const [selectedTicket, setSelectedTicket] = useState<any>(null)
+
+  // Lưu id thay vì bản chụp ticket → dialog luôn hiện dữ liệu mới nhất sau mỗi lần tải lại danh sách
+  const [selectedId, setSelectedId] = useState<number | null>(null)
   const [previewImage, setPreviewImage] = useState('')
 
   const resolveUrl = (path: string) => {
@@ -48,6 +53,7 @@ export default function TicketsPage() {
   }
 
   const { data: tickets = [], isLoading } = useMyTickets()
+  const selectedTicket = selectedId ? (tickets as any[]).find(x => x.id === selectedId) ?? null : null
 
   const getStatusIcon = (status: number) => {
     switch (status) {
@@ -59,6 +65,8 @@ export default function TicketsPage() {
         return <CheckCircle size={14} />
       case TICKET_STATUS.CLOSED:
         return <Clock size={14} />
+      case TICKET_STATUS.REJECTED:
+        return <XCircle size={14} />
       default:
         return <CircleQuestionMark size={14} />
     }
@@ -68,7 +76,7 @@ export default function TicketsPage() {
     () => [
       {
         accessorKey: 'ticket_code',
-        header: 'Mã ticket',
+        header: t('supportTickets.col.code'),
         size: 160,
         cell: ({ row }: { row: any }) => (
           <span style={{ fontWeight: 600, fontSize: '13px' }}>{row.original.ticket_code}</span>
@@ -76,27 +84,27 @@ export default function TicketsPage() {
       },
       {
         accessorKey: 'type',
-        header: 'Loại',
+        header: t('supportTickets.col.type'),
         size: 150,
         cell: ({ row }: { row: any }) => (
-          <span style={{ fontSize: '13px' }}>{TICKET_TYPE_LABELS[row.original.type] || row.original.type}</span>
+          <span style={{ fontSize: '13px' }}>{t(`supportTickets.type.${row.original.type}`, { defaultValue: TICKET_TYPE_LABELS[row.original.type] || row.original.type })}</span>
         )
       },
       {
-        header: 'Tham chiếu',
+        header: t('supportTickets.col.ref'),
         size: 160,
         cell: ({ row }: { row: any }) => {
-          const t = row.original
+          const tk = row.original
 
-          if (t.deposit) return (
+          if (tk.deposit) return (
             <div style={{ fontSize: '12px' }}>
-              <div style={{ fontWeight: 600 }}>Nạp tiền #{t.deposit.id}</div>
-              <div style={{ color: '#64748b' }}>{Number(t.deposit.amount).toLocaleString('vi-VN')}đ</div>
+              <div style={{ fontWeight: 600 }}>{t('supportTickets.depositRef', { id: tk.deposit.id })}</div>
+              <div style={{ color: '#64748b' }}>{Number(tk.deposit.amount).toLocaleString('vi-VN')}đ</div>
             </div>
           )
 
-          if (t.order) return (
-            <span style={{ fontSize: '12px', fontWeight: 600 }}>{t.order.order_code}</span>
+          if (tk.order) return (
+            <span style={{ fontSize: '12px', fontWeight: 600 }}>{tk.order.order_code}</span>
           )
 
           return <span style={{ fontSize: '12px', color: '#94a3b8' }}>—</span>
@@ -104,7 +112,7 @@ export default function TicketsPage() {
       },
       {
         accessorKey: 'message',
-        header: 'Nội dung',
+        header: t('supportTickets.col.content'),
         size: 250,
         cell: ({ row }: { row: any }) => (
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -126,11 +134,11 @@ export default function TicketsPage() {
       },
       {
         accessorKey: 'status',
-        header: 'Trạng thái',
+        header: t('supportTickets.col.status'),
         size: 150,
         cell: ({ row }: { row: any }) => {
           const status = row.original.status
-          const label = TICKET_STATUS_LABELS[status] || 'Không xác định'
+          const label = t(`supportTickets.status.${status}`, { defaultValue: t('supportTickets.status.unknown') })
           const color = TICKET_STATUS_COLORS[status] || 'default'
 
           return <Chip label={label} size='small' icon={getStatusIcon(status)} color={color as any} />
@@ -138,7 +146,7 @@ export default function TicketsPage() {
       },
       {
         accessorKey: 'created_at',
-        header: 'Ngày tạo',
+        header: t('supportTickets.col.created'),
         size: 160,
         cell: ({ row }: { row: any }) => (
           <div style={{ display: 'flex', alignItems: 'center', gap: '4px', color: '#64748b', fontSize: '13px' }}>
@@ -149,18 +157,19 @@ export default function TicketsPage() {
       },
       {
         id: 'actions',
-        header: 'Chi tiết',
+        header: t('supportTickets.col.detail'),
         size: 80,
         cell: ({ row }: { row: any }) => (
-          <Tooltip title='Xem chi tiết'>
-            <IconButton size='small' color='primary' onClick={() => setSelectedTicket(row.original)}>
+          <Tooltip title={t('supportTickets.viewDetail')}>
+            <IconButton size='small' color='primary' onClick={() => setSelectedId(row.original.id)}>
               <Eye size={16} />
             </IconButton>
           </Tooltip>
         )
       }
     ],
-    []
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [i18n.language]
   )
 
   const table = useReactTable({
@@ -182,11 +191,11 @@ export default function TicketsPage() {
               <div className='page-icon'>
                 <List size={17} />
               </div>
-              <h5 className='mb-0 font-semibold'>Ticket Hỗ trợ</h5>
+              <h5 className='mb-0 font-semibold'>{t('supportTickets.title')}</h5>
             </div>
             <div className='header-right' style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
               {!isLoading && tickets.length > 0 && (
-                <span style={{ fontSize: '13px', color: '#94a3b8' }}>{tickets.length} ticket</span>
+                <span style={{ fontSize: '13px', color: '#94a3b8' }}>{t('supportTickets.count', { n: tickets.length })}</span>
               )}
               <Button
                 variant='contained'
@@ -195,7 +204,7 @@ export default function TicketsPage() {
                 onClick={() => setIsCreateOpen(true)}
                 sx={{ textTransform: 'none', fontSize: '13px', fontWeight: 600, borderRadius: '8px', color: '#fff', boxShadow: 'none' }}
               >
-                Tạo ticket
+                {t('supportTickets.create')}
               </Button>
             </div>
           </div>
@@ -224,7 +233,7 @@ export default function TicketsPage() {
                           <span></span>
                           <span></span>
                         </div>
-                        <p className='loading-text'>Đang tải dữ liệu...</p>
+                        <p className='loading-text'>{t('supportTickets.loading')}</p>
                       </div>
                     </td>
                   </tr>
@@ -234,7 +243,7 @@ export default function TicketsPage() {
                       <div className='flex flex-col items-center justify-center'>
                         <Image src='/images/no-data.png' alt='No data' width={160} height={160} />
                         <p className='mt-4' style={{ color: '#94a3b8' }}>
-                          Chưa có ticket nào
+                          {t('supportTickets.empty')}
                         </p>
                       </div>
                     </td>
@@ -270,7 +279,7 @@ export default function TicketsPage() {
       </div>
 
       <CreateTicketDialog open={isCreateOpen} onClose={() => setIsCreateOpen(false)} />
-      <TicketDetailDialog open={!!selectedTicket} onClose={() => setSelectedTicket(null)} ticket={selectedTicket} />
+      <TicketDetailDialog open={!!selectedTicket} onClose={() => setSelectedId(null)} ticket={selectedTicket} />
 
       {/* Image preview */}
       {previewImage && (

@@ -4,12 +4,14 @@ import React, { useState, useMemo } from 'react'
 
 import { Copy, Check, Terminal, Play, Loader2 } from 'lucide-react'
 import { useSession } from 'next-auth/react'
+import { Trans, useTranslation } from 'react-i18next'
 
 import { usePublicProducts, type Product } from '@/hooks/apis/usePublicProducts'
 import { useMyCredentials } from '@/hooks/apis/useMyCredentials'
 import {
   apiEndpoints,
   categoryLabels,
+  localizeEndpoint,
   type ApiEndpoint,
 } from '@/configs/apiDocsConfig'
 
@@ -20,7 +22,17 @@ import BuyProxyBuilder from './BuyProxyBuilder'
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8002/api'
 const LANGS = ['cURL', 'PHP', 'Node.js', 'Python', 'Go'] as const
 
+// Thẻ trong bản dịch: <c> = đoạn code, <b> = chữ đậm (dùng cho <Trans>)
+const codeTag = (cls: string) => ({ c: <code className={cls} />, b: <strong /> })
+const TAGS = codeTag('bg-gray-100 px-1.5 py-0.5 rounded text-xs font-mono text-rose-600')
+const TAGS_RED = codeTag('font-mono bg-red-100 px-1 py-0.5 rounded')
+const TAGS_BLUE = codeTag('bg-blue-100 px-1 py-0.5 rounded')
+
+// Khoá status nội bộ có chữ tiếng Việt → nhãn hiển thị theo ngôn ngữ
+const AUTO_ROTATE_STATUS = '200 TỰ ĐỔI IP'
+
 function CopyBtn({ text }: { text: string }) {
+  const { t } = useTranslation()
   const [ok, setOk] = useState(false)
 
   const copy = () => {
@@ -35,7 +47,7 @@ function CopyBtn({ text }: { text: string }) {
       className='flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-gray-700 hover:bg-gray-600 text-gray-300 hover:text-white transition-colors text-xs font-medium'
     >
       {ok ? <Check size={13} /> : <Copy size={13} />}
-      <span>{ok ? 'Copied!' : 'Copy'}</span>
+      <span>{ok ? t('apiDocs.copied') : t('apiDocs.copy')}</span>
     </button>
   )
 }
@@ -191,6 +203,7 @@ const methodColor = (m: string) => {
 // ─── Static Endpoint View (giữ logic cũ từ ApiUsage) ─────
 
 function StaticEndpointView({ ep, apiKey }: { ep: ApiEndpoint; apiKey: string }) {
+  const { t } = useTranslation()
   const [selectedLang, setSelectedLang] = useState<string>('cURL')
   const [selectedStatus, setSelectedStatus] = useState('200 OK')
   const [liveRes, setLiveRes] = useState<string | null>(null)
@@ -251,18 +264,24 @@ function StaticEndpointView({ ep, apiKey }: { ep: ApiEndpoint; apiKey: string })
         <div className='flex-1 overflow-y-auto p-6 space-y-5 border-r border-gray-100'>
           <p className='text-sm text-gray-600 leading-relaxed m-0'>{ep.description}</p>
 
+          {ep.notes && (
+            <div className='bg-amber-50 border border-amber-200 rounded-lg px-4 py-2.5 text-xs text-amber-800 leading-relaxed'>
+              <strong>{t('apiDocs.common.notes')}:</strong> {ep.notes}
+            </div>
+          )}
+
           {/* Parameters */}
           {ep.parameters && ep.parameters.length > 0 && (
             <div>
-              <h3 className='text-sm font-semibold text-gray-800 mb-2'>Parameters</h3>
+              <h3 className='text-sm font-semibold text-gray-800 mb-2'>{t('apiDocs.common.parameters')}</h3>
               <div className='rounded-lg border border-gray-200 overflow-hidden'>
                 <table className='w-full text-sm'>
                   <thead>
                     <tr className='bg-gray-50'>
-                      <th className='text-left px-4 py-2 font-semibold text-gray-600 text-xs'>Tên</th>
-                      <th className='text-left px-4 py-2 font-semibold text-gray-600 text-xs'>Kiểu</th>
+                      <th className='text-left px-4 py-2 font-semibold text-gray-600 text-xs'>{t('apiDocs.common.name')}</th>
+                      <th className='text-left px-4 py-2 font-semibold text-gray-600 text-xs'>{t('apiDocs.common.type')}</th>
                       <th className='text-left px-4 py-2 font-semibold text-gray-600 text-xs'></th>
-                      <th className='text-left px-4 py-2 font-semibold text-gray-600 text-xs'>Mô tả</th>
+                      <th className='text-left px-4 py-2 font-semibold text-gray-600 text-xs'>{t('apiDocs.common.desc')}</th>
                     </tr>
                   </thead>
                   <tbody className='divide-y divide-gray-100'>
@@ -277,10 +296,10 @@ function StaticEndpointView({ ep, apiKey }: { ep: ApiEndpoint; apiKey: string })
                         <td className='px-4 py-2.5'>
                           {p.required ? (
                             <span className='text-[10px] font-bold text-red-600 bg-red-50 px-1.5 py-0.5 rounded'>
-                              Required
+                              {t('apiDocs.common.required')}
                             </span>
                           ) : (
-                            <span className='text-[10px] font-bold text-gray-400'>Optional</span>
+                            <span className='text-[10px] font-bold text-gray-400'>{t('apiDocs.common.optional')}</span>
                           )}
                         </td>
                         <td className='px-4 py-2.5 text-gray-600 text-xs'>{p.description}</td>
@@ -294,7 +313,7 @@ function StaticEndpointView({ ep, apiKey }: { ep: ApiEndpoint; apiKey: string })
 
           {/* Responses */}
           <div>
-            <h3 className='text-sm font-semibold text-gray-800 mb-2'>Responses</h3>
+            <h3 className='text-sm font-semibold text-gray-800 mb-2'>{t('apiDocs.common.responses')}</h3>
             <div className='flex gap-2 mb-3'>
               {ep.statusCodes.map(s => (
                 <button
@@ -308,13 +327,13 @@ function StaticEndpointView({ ep, apiKey }: { ep: ApiEndpoint; apiKey: string })
                       : 'bg-white text-gray-500 border-gray-200 hover:bg-gray-50'
                   }`}
                 >
-                  {s}
+                  {s === AUTO_ROTATE_STATUS ? t('apiDocs.statusLabel.autoRotate') : s}
                 </button>
               ))}
             </div>
             <div className='bg-gray-900 rounded-lg overflow-hidden'>
               <pre className='p-4 overflow-x-auto text-sm leading-relaxed m-0'>
-                <code className='text-gray-300 font-mono'>{ep.responses[selectedStatus] || 'No data'}</code>
+                <code className='text-gray-300 font-mono'>{ep.responses[selectedStatus] || t('apiDocs.common.noData')}</code>
               </pre>
             </div>
           </div>
@@ -353,7 +372,7 @@ function StaticEndpointView({ ep, apiKey }: { ep: ApiEndpoint; apiKey: string })
             <div className='px-4 py-3 space-y-3'>
               {ep.parameters && ep.parameters.length > 0 && (
                 <div className='space-y-2'>
-                  <span className='text-xs font-semibold text-gray-500 uppercase tracking-wider'>Tham số</span>
+                  <span className='text-xs font-semibold text-gray-500 uppercase tracking-wider'>{t('apiDocs.common.parameters')}</span>
                   {ep.parameters.map(p => (
                     <div key={p.name} className='flex items-center gap-2'>
                       <label className='text-xs text-gray-600 font-mono w-24 flex-shrink-0 truncate' title={p.name}>
@@ -380,7 +399,7 @@ function StaticEndpointView({ ep, apiKey }: { ep: ApiEndpoint; apiKey: string })
                 }`}
               >
                 {loading ? <Loader2 size={16} className='animate-spin' /> : <Play size={16} />}
-                {loading ? 'Đang gọi...' : apiKey ? 'Chạy thử' : 'Đăng nhập để chạy thử'}
+                {loading ? t('apiDocs.run.calling') : apiKey ? t('apiDocs.run.tryIt') : t('apiDocs.run.loginToTry')}
               </button>
             </div>
 
@@ -388,7 +407,7 @@ function StaticEndpointView({ ep, apiKey }: { ep: ApiEndpoint; apiKey: string })
             {liveRes && (
               <div className='bg-gray-900 mx-4 mb-4 rounded-lg overflow-hidden'>
                 <div className='flex items-center gap-2 px-4 py-2 bg-gray-800 border-b border-gray-700'>
-                  <span className='text-gray-400 text-xs font-medium'>Response</span>
+                  <span className='text-gray-400 text-xs font-medium'>{t('apiDocs.common.response')}</span>
                   {liveStatus !== null && (
                     <span
                       className={`px-2 py-0.5 rounded-md text-xs font-bold ${
@@ -397,7 +416,7 @@ function StaticEndpointView({ ep, apiKey }: { ep: ApiEndpoint; apiKey: string })
                           : 'bg-red-500/20 text-red-400'
                       }`}
                     >
-                      {liveStatus || 'Error'}
+                      {liveStatus || t('apiDocs.common.error')}
                     </span>
                   )}
                   <div className='flex-1' />
@@ -418,14 +437,15 @@ function StaticEndpointView({ ep, apiKey }: { ep: ApiEndpoint; apiKey: string })
 // ─── Getting Started ─────────────────────────────────────
 
 function GettingStarted({ apiKey }: { apiKey: string }) {
+  const { t } = useTranslation()
   const k = apiKey || 'YOUR_API_KEY'
 
   return (
     <div className='flex-1 overflow-y-auto'>
       <div className='max-w-3xl mx-auto p-8 space-y-8'>
         <div>
-          <h1 className='text-2xl font-bold text-gray-900 m-0'>API Documentation</h1>
-          <p className='text-sm text-gray-500 mt-1 mb-0'>Tích hợp mua và quản lý proxy qua REST API</p>
+          <h1 className='text-2xl font-bold text-gray-900 m-0'>{t('apiDocs.start.title')}</h1>
+          <p className='text-sm text-gray-500 mt-1 mb-0'>{t('apiDocs.start.subtitle')}</p>
         </div>
 
         {/* Base URL */}
@@ -440,11 +460,9 @@ function GettingStarted({ apiKey }: { apiKey: string }) {
 
         {/* Auth */}
         <div className='space-y-3'>
-          <h2 className='text-base font-bold text-gray-900 m-0'>Xác thực</h2>
+          <h2 className='text-base font-bold text-gray-900 m-0'>{t('apiDocs.start.auth')}</h2>
           <p className='text-sm text-gray-600 m-0'>
-            Gửi header{' '}
-            <code className='bg-gray-100 px-1.5 py-0.5 rounded text-xs font-mono text-rose-600'>X-API-Key</code> trong
-            mỗi request.
+            <Trans i18nKey='apiDocs.start.authDesc' components={TAGS} />
           </p>
           <div className='bg-gray-900 rounded-lg px-4 py-3'>
             <code className='text-gray-300 font-mono text-sm'>X-API-Key: {k}</code>
@@ -462,20 +480,20 @@ function GettingStarted({ apiKey }: { apiKey: string }) {
             </div>
           ) : (
             <div className='bg-amber-50 border border-amber-200 rounded-lg px-4 py-2.5 text-sm text-amber-700'>
-              Đăng nhập và vào <strong>Profile</strong> để lấy API Key.
+              <Trans i18nKey='apiDocs.start.getKey' components={TAGS} />
             </div>
           )}
         </div>
 
         {/* Quick flow */}
         <div className='space-y-3'>
-          <h2 className='text-base font-bold text-gray-900 m-0'>Quy trình</h2>
+          <h2 className='text-base font-bold text-gray-900 m-0'>{t('apiDocs.start.flow')}</h2>
           <div className='space-y-3'>
             {[
-              { step: '1', title: 'Xem sản phẩm', api: 'GET /products' },
-              { step: '2', title: 'Mua proxy', api: 'POST /buy-proxy' },
-              { step: '3', title: 'Kiểm tra đơn', api: 'GET /orders/{order_code}' },
-              { step: '4', title: 'Sử dụng proxy', api: 'GET /proxies/new?key=xxx' },
+              { step: '1', title: t('apiDocs.start.step1'), api: 'GET /products' },
+              { step: '2', title: t('apiDocs.start.step2'), api: 'POST /buy-proxy' },
+              { step: '3', title: t('apiDocs.start.step3'), api: 'GET /orders/{order_code}' },
+              { step: '4', title: t('apiDocs.start.step4'), api: 'GET /proxies/new?key=xxx' },
             ].map(s => (
               <div key={s.step} className='flex gap-3 items-center'>
                 <div
@@ -492,7 +510,7 @@ function GettingStarted({ apiKey }: { apiKey: string }) {
         </div>
 
         <div className='text-xs text-gray-400 pt-4 border-t border-gray-100'>
-          Chọn endpoint ở sidebar bên trái để xem chi tiết.
+          {t('apiDocs.start.pickEndpoint')}
         </div>
       </div>
     </div>
@@ -502,17 +520,19 @@ function GettingStarted({ apiKey }: { apiKey: string }) {
 // ─── Product Specs Summary ───────────────────────────────
 
 function ProductSpecs({ product }: { product: Product }) {
+  const { t } = useTranslation()
+
   const specs = [
-    { label: 'Loại', value: product.type === '1' ? 'Rotating' : 'Static' },
+    { label: t('apiDocs.spec.type'), value: product.type === '1' ? t('apiDocs.spec.rotating') : t('apiDocs.spec.static') },
     { label: 'Proxy', value: product.proxy_type || '—' },
     { label: 'IP', value: product.ip_version?.toUpperCase() || '—' },
-    { label: 'Quốc gia', value: product.country?.toUpperCase() || '—' },
-    { label: 'Giao thức', value: product.protocols?.join(', ') || '—' },
+    { label: t('apiDocs.spec.country'), value: product.country?.toUpperCase() || '—' },
+    { label: t('apiDocs.spec.protocol'), value: product.protocols?.join(', ') || '—' },
     { label: 'Auth', value: product.auth_type || '—' },
     { label: 'Bandwidth', value: product.bandwidth || '—' },
-    product.rotation_interval ? { label: 'Xoay mỗi', value: `${product.rotation_interval}s` } : null,
-    product.pool_size ? { label: 'Pool', value: `${product.pool_size} IPs` } : null,
-    { label: 'Số lượng', value: `${product.min_quantity}–${product.max_quantity}` },
+    product.rotation_interval ? { label: t('apiDocs.spec.rotateEvery'), value: `${product.rotation_interval}s` } : null,
+    product.pool_size ? { label: 'Pool', value: t('apiDocs.spec.poolIps', { n: product.pool_size }) } : null,
+    { label: t('apiDocs.spec.quantity'), value: `${product.min_quantity}–${product.max_quantity}` },
   ].filter(Boolean) as { label: string; value: string }[]
 
   return (
@@ -529,6 +549,7 @@ function ProductSpecs({ product }: { product: Product }) {
 // ─── Buy Proxy View (product-driven) ─────────────────────
 
 function BuyProxyView({ products, apiKey }: { products: Product[]; apiKey: string }) {
+  const { t } = useTranslation()
   const [inputCode, setInputCode] = useState('')
   const [selectedCode, setSelectedCode] = useState<string | null>(null)
   const selectedProduct = products.find(p =>
@@ -553,7 +574,7 @@ function BuyProxyView({ products, apiKey }: { products: Product[]; apiKey: strin
       <div className='flex items-center gap-3 px-6 py-3 border-b border-gray-200 bg-white'>
         <span className='px-2.5 py-1 rounded-md text-xs font-bold text-white bg-emerald-600'>POST</span>
         <div className='flex-1 min-w-0'>
-          <h2 className='text-base font-bold text-gray-900 m-0 leading-tight'>Mua Proxy</h2>
+          <h2 className='text-base font-bold text-gray-900 m-0 leading-tight'>{t('apiDocs.buy.title')}</h2>
           <code className='text-xs text-gray-500 font-mono mt-0.5 block'>{API_BASE}/buy-proxy</code>
         </div>
       </div>
@@ -562,34 +583,32 @@ function BuyProxyView({ products, apiKey }: { products: Product[]; apiKey: strin
         {/* Mô tả API */}
         <div className='space-y-2'>
           <p className='text-sm text-gray-600 m-0'>
-            Tạo đơn mua proxy. Gọi{' '}
-            <code className='bg-gray-100 px-1.5 py-0.5 rounded text-xs font-mono text-blue-600'>GET /products</code>{' '}
-            để lấy danh sách sản phẩm và <code className='bg-gray-100 px-1.5 py-0.5 rounded text-xs font-mono text-rose-600'>product_code</code> tương ứng.
+            <Trans i18nKey='apiDocs.buy.intro' components={TAGS} />
           </p>
         </div>
 
         {/* Bảng tham số chung */}
         <div>
-          <h3 className='text-sm font-semibold text-gray-800 mb-2'>Tham số</h3>
+          <h3 className='text-sm font-semibold text-gray-800 mb-2'>{t('apiDocs.common.parameters')}</h3>
           <div className='rounded-lg border border-gray-200 overflow-hidden'>
             <table className='w-full text-sm'>
               <thead>
                 <tr className='bg-gray-50'>
-                  <th className='text-left px-4 py-2 font-semibold text-gray-600 text-xs'>Tên</th>
-                  <th className='text-left px-4 py-2 font-semibold text-gray-600 text-xs'>Kiểu</th>
+                  <th className='text-left px-4 py-2 font-semibold text-gray-600 text-xs'>{t('apiDocs.common.name')}</th>
+                  <th className='text-left px-4 py-2 font-semibold text-gray-600 text-xs'>{t('apiDocs.common.type')}</th>
                   <th className='text-left px-4 py-2 font-semibold text-gray-600 text-xs'></th>
-                  <th className='text-left px-4 py-2 font-semibold text-gray-600 text-xs'>Mô tả</th>
+                  <th className='text-left px-4 py-2 font-semibold text-gray-600 text-xs'>{t('apiDocs.common.desc')}</th>
                 </tr>
               </thead>
               <tbody className='divide-y divide-gray-100'>
                 {[
-                  { name: 'product_code', type: 'string', req: true, desc: 'Mã sản phẩm — lấy từ GET /products' },
-                  { name: 'quantity', type: 'integer', req: false, desc: 'Số lượng proxy (mặc định: 1)' },
-                  { name: 'duration', type: 'integer', req: false, desc: 'Số ngày sử dụng — tuỳ sản phẩm' },
-                  { name: 'protocol', type: 'string', req: false, desc: 'http hoặc socks5 (mặc định: http)' },
-                  { name: 'custom_fields', type: 'object', req: false, desc: 'Tuỳ chọn riêng từng sản phẩm (nếu có). Xem chi tiết bên dưới.' },
-                  { name: 'external_ref', type: 'string', req: false, desc: 'Mã tham chiếu để chống trùng đơn' },
-                  { name: 'ip_whitelist', type: 'string[]', req: false, desc: 'Danh sách IP whitelist (tối đa 10)' },
+                  { name: 'product_code', type: 'string', req: true },
+                  { name: 'quantity', type: 'integer', req: false },
+                  { name: 'duration', type: 'integer', req: false },
+                  { name: 'protocol', type: 'string', req: false },
+                  { name: 'custom_fields', type: 'object', req: false },
+                  { name: 'external_ref', type: 'string', req: false },
+                  { name: 'ip_whitelist', type: 'string[]', req: false },
                 ].map(p => (
                   <tr key={p.name}>
                     <td className='px-4 py-2.5'>
@@ -598,12 +617,14 @@ function BuyProxyView({ products, apiKey }: { products: Product[]; apiKey: strin
                     <td className='px-4 py-2.5 text-gray-500 text-xs'>{p.type}</td>
                     <td className='px-4 py-2.5'>
                       {p.req ? (
-                        <span className='text-[10px] font-bold text-red-600 bg-red-50 px-1.5 py-0.5 rounded'>Required</span>
+                        <span className='text-[10px] font-bold text-red-600 bg-red-50 px-1.5 py-0.5 rounded'>
+                          {t('apiDocs.common.required')}
+                        </span>
                       ) : (
-                        <span className='text-[10px] font-bold text-gray-400'>Optional</span>
+                        <span className='text-[10px] font-bold text-gray-400'>{t('apiDocs.common.optional')}</span>
                       )}
                     </td>
-                    <td className='px-4 py-2.5 text-gray-600 text-xs'>{p.desc}</td>
+                    <td className='px-4 py-2.5 text-gray-600 text-xs'>{t(`apiDocs.buy.p.${p.name}`)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -613,10 +634,9 @@ function BuyProxyView({ products, apiKey }: { products: Product[]; apiKey: strin
 
         {/* Lookup sản phẩm */}
         <div className='space-y-3'>
-          <h3 className='text-sm font-semibold text-gray-800 m-0'>Thử với sản phẩm cụ thể</h3>
+          <h3 className='text-sm font-semibold text-gray-800 m-0'>{t('apiDocs.buy.tryProduct')}</h3>
           <p className='text-xs text-gray-500 m-0'>
-            Nhập <code className='bg-gray-100 px-1 py-0.5 rounded text-xs'>product_code</code> hoặc{' '}
-            <code className='bg-gray-100 px-1 py-0.5 rounded text-xs'>ID</code> để xem tham số chi tiết và request mẫu.
+            <Trans i18nKey='apiDocs.buy.lookupHint' components={TAGS} />
           </p>
           <div className='flex gap-2'>
             <input
@@ -624,20 +644,20 @@ function BuyProxyView({ products, apiKey }: { products: Product[]; apiKey: strin
               value={inputCode}
               onChange={e => setInputCode(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && handleLookup()}
-              placeholder='VD: B-static-ipv4-vn-datacenter hoặc 28'
+              placeholder={t('apiDocs.buy.placeholder')}
               className='flex-1 px-3 py-2 rounded-lg border border-gray-300 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent'
             />
             <button
               onClick={handleLookup}
               className='px-4 py-2 rounded-lg bg-gray-900 text-white text-sm font-medium hover:bg-gray-800 transition-colors'
             >
-              Xem
+              {t('apiDocs.buy.view')}
             </button>
           </div>
 
           {/* Quick select — dropdown nhỏ cho ai muốn browse */}
           <div className='flex items-center gap-2'>
-            <span className='text-xs text-gray-400'>hoặc chọn nhanh:</span>
+            <span className='text-xs text-gray-400'>{t('apiDocs.buy.quickPick')}</span>
             <select
               value={selectedCode ?? ''}
               onChange={e => {
@@ -646,7 +666,7 @@ function BuyProxyView({ products, apiKey }: { products: Product[]; apiKey: strin
               }}
               className='text-xs px-2 py-1 rounded border border-gray-200 text-gray-600 focus:outline-none focus:ring-1 focus:ring-gray-400'
             >
-              <option value=''>— Chọn sản phẩm —</option>
+              <option value=''>{t('apiDocs.buy.choose')}</option>
               {products.map(p => (
                 <option key={p.code} value={p.code}>
                   {p.name} ({p.code})
@@ -659,8 +679,7 @@ function BuyProxyView({ products, apiKey }: { products: Product[]; apiKey: strin
         {/* Kết quả lookup */}
         {selectedCode && !selectedProduct && (
           <div className='bg-red-50 border border-red-200 rounded-lg px-4 py-3 text-sm text-red-700'>
-            Không tìm thấy sản phẩm <code className='font-mono bg-red-100 px-1 py-0.5 rounded'>{selectedCode}</code>.
-            Gọi <code className='font-mono bg-red-100 px-1 py-0.5 rounded'>GET /products</code> để xem danh sách.
+            <Trans i18nKey='apiDocs.buy.notFound' values={{ code: selectedCode }} components={TAGS_RED} />
           </div>
         )}
 
@@ -689,16 +708,16 @@ function BuyProxyView({ products, apiKey }: { products: Product[]; apiKey: strin
             {selectedProduct.custom_fields?.length ? (
               <div className='bg-blue-50 border border-blue-200 rounded-lg px-4 py-3 space-y-2'>
                 <p className='text-xs font-semibold text-blue-800 m-0'>
-                  Sản phẩm này có tuỳ chọn riêng — gửi trong <code className='bg-blue-100 px-1 py-0.5 rounded'>custom_fields</code>:
+                  <Trans i18nKey='apiDocs.buy.customIntro' components={TAGS_BLUE} />
                 </p>
                 {selectedProduct.custom_fields.map(f => (
                   <div key={f.key || f.label} className='text-xs text-blue-700'>
                     <code className='font-mono bg-blue-100 px-1 py-0.5 rounded'>{f.key || f.label}</code>
                     {' — '}{f.label}
-                    {f.required && <span className='text-red-600 ml-1'>(bắt buộc)</span>}
+                    {f.required && <span className='text-red-600 ml-1'>{t('apiDocs.buy.requiredMark')}</span>}
                     {f.type === 'select' && f.options?.length ? (
                       <span className='text-blue-500'>
-                        {' '}· Giá trị: {f.options.map(o => o.key).join(', ')}
+                        {' '}· {t('apiDocs.buy.values', { list: f.options.map(o => o.key).join(', ') })}
                       </span>
                     ) : null}
                   </div>
@@ -713,7 +732,7 @@ function BuyProxyView({ products, apiKey }: { products: Product[]; apiKey: strin
 
         {!selectedCode && (
           <div className='text-center py-8 text-gray-400 text-sm'>
-            Nhập product_code hoặc chọn sản phẩm để xem request mẫu
+            {t('apiDocs.buy.empty')}
           </div>
         )}
       </div>
@@ -729,6 +748,7 @@ const staticEndpoints = apiEndpoints.filter(e => e.id !== 'buy-proxy')
 type ViewMode = 'getting-started' | 'buy-proxy' | { endpointId: string }
 
 export default function ApiDocsPage() {
+  const { t, i18n } = useTranslation()
   const { status } = useSession()
   const isAuth = status === 'authenticated'
   const { data: credentials } = useMyCredentials(isAuth)
@@ -738,19 +758,26 @@ export default function ApiDocsPage() {
 
   const [view, setView] = useState<ViewMode>('getting-started')
 
+  // Endpoint đã dịch tiêu đề/mô tả theo ngôn ngữ hiện tại
+  const endpoints = useMemo(
+    () => staticEndpoints.map(e => localizeEndpoint(t, e)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [i18n.language]
+  )
+
   const grouped = useMemo(() => {
     const g: Record<string, ApiEndpoint[]> = {}
 
-    staticEndpoints.forEach(a => {
+    endpoints.forEach(a => {
       if (!g[a.category]) g[a.category] = []
       g[a.category].push(a)
     })
 
     return g
-  }, [])
+  }, [endpoints])
 
   const selectedEp =
-    typeof view === 'object' ? staticEndpoints.find(e => e.id === view.endpointId) || null : null
+    typeof view === 'object' ? endpoints.find(e => e.id === view.endpointId) || null : null
 
   // ─── Sidebar ───
   const sidebar = (
@@ -765,14 +792,14 @@ export default function ApiDocsPage() {
         }`}
       >
         <span className={`text-sm ${view === 'getting-started' ? 'font-semibold text-gray-900' : 'text-gray-600'}`}>
-          Bắt đầu
+          {t('apiDocs.sidebar.start')}
         </span>
       </div>
 
       <div className='flex-1 overflow-y-auto'>
         {/* Buy Proxy — special entry */}
         <div className='px-4 pt-4 pb-2'>
-          <span className='text-[11px] font-bold text-gray-400 uppercase tracking-wider'>Mua Proxy</span>
+          <span className='text-[11px] font-bold text-gray-400 uppercase tracking-wider'>{t('apiDocs.sidebar.buyProxy')}</span>
         </div>
         <div
           onClick={() => setView('buy-proxy')}
@@ -787,7 +814,7 @@ export default function ApiDocsPage() {
               POST
             </span>
             <span className={`text-sm ${view === 'buy-proxy' ? 'font-semibold text-gray-900' : 'text-gray-600'}`}>
-              Mua Proxy
+              {t('apiDocs.sidebar.buyProxy')}
             </span>
             {productsLoading && <Loader2 size={12} className='animate-spin text-gray-400' />}
           </div>
@@ -798,7 +825,7 @@ export default function ApiDocsPage() {
           <div key={cat}>
             <div className='px-4 pt-4 pb-2'>
               <span className='text-[11px] font-bold text-gray-400 uppercase tracking-wider'>
-                {categoryLabels[cat] || cat}
+                {t(`apiDocs.cat.${cat}`, { defaultValue: categoryLabels[cat] || cat })}
               </span>
             </div>
             {apis.map(a => {
@@ -838,7 +865,7 @@ export default function ApiDocsPage() {
       {sidebar}
       {view === 'getting-started' && <GettingStarted apiKey={userApiKey} />}
       {view === 'buy-proxy' && <BuyProxyView products={products} apiKey={userApiKey} />}
-      {selectedEp && <StaticEndpointView ep={selectedEp} apiKey={userApiKey} />}
+      {selectedEp && <StaticEndpointView key={selectedEp.id} ep={selectedEp} apiKey={userApiKey} />}
     </div>
   )
 }

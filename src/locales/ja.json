@@ -374,5 +374,482 @@
     "rowsToExport": "{{n}} 行が出力されます",
     "cancel": "キャンセル",
     "export": "ファイル出力"
+  },
+  "recharge": {
+    "title": "チャージ",
+    "methods": {
+      "bank_qr": "銀行振込（QR）",
+      "binance_pay": "Binance Pay",
+      "usdt_bep20": "USDT / USDC (BEP20)",
+      "manual": "管理者に連絡してチャージ"
+    },
+    "noMethods": "現在オンラインチャージはご利用いただけません。チャージはサポートまでお問い合わせください。",
+    "transferName": {
+      "title": "銀行口座名義の確認",
+      "intro": "チャージの振込に使用する銀行口座名義人のフルネームを入力してください — <b>大文字・声調記号なし</b>。システムはこの名前で取引を自動確認します。",
+      "howTo": "口座名義の確認方法：",
+      "step1": "銀行アプリを開く（例：Vietcombank、MB Bank、Techcombank...）",
+      "step2": "<b>口座</b>または<b>個人情報</b>を開く",
+      "step3": "<b>「口座名義人」</b>の行を探す — 通常は大文字・声調記号なし",
+      "step4": "その名前を下の欄に正確に入力する",
+      "exampleIntro": "例：銀行アプリに表示されている口座名義人が",
+      "exampleEnter": "→ 下の欄に入力：<b>NGUYEN VAN A</b>（フルネーム、大文字、声調記号なし）",
+      "warning": "<b>注意：</b>振込時に表示される名前と一致している必要があります。一致しない場合、自動で入金されません。保存後は名前を変更できません。",
+      "placeholder": "フルネーム、例：NGUYEN VAN A",
+      "hint": "大文字・声調記号なしのフルネームを入力してください — 振込時に銀行アプリに表示される名前と同じもの。",
+      "confirm": "確認",
+      "saveError": "振込名の保存に失敗しました。"
+    },
+    "bank": {
+      "title": "銀行振込でチャージ",
+      "step1Title": "QRコード作成",
+      "step1Desc": "金額を入力して下でQRを作成",
+      "step2Title": "振込",
+      "step2Desc": "QRをスキャンするか情報に従って振込",
+      "step3Title": "入金",
+      "step3Desc": "1–5分で自動入金",
+      "important": "<b>重要：</b>必ず先にQRを作成してから振り込んでください。QRを使わない振込は自動で認識されません。",
+      "currentBalance": "現在の残高",
+      "amountLabel": "チャージ金額",
+      "amountPlaceholder": "金額を入力",
+      "creatingQr": "QR作成中...",
+      "createQr": "支払いQRコードを作成",
+      "verifyFirst": "QRを作成する前にセキュリティ認証を完了してください。",
+      "successToast": "{{amount}}đ のチャージが完了しました！残高が更新されました。",
+      "successTitle": "チャージ完了！",
+      "successDesc": "残高が更新されました。引き続きプロキシを購入できます。",
+      "timeLeft": "残り時間",
+      "autoCheck": "5秒ごとに自動確認",
+      "bankName": "銀行",
+      "accountNumber": "口座番号",
+      "accountName": "口座名義",
+      "transferContent": "振込内容",
+      "noteExact": "<b>正確な金額</b>と<b>正確な内容</b>で振り込んでください。",
+      "noteWait": "<b>1–5分</b>で自動入金されます。処理が終わるまでページを離れないでください。",
+      "noteSupport": "10分以上入金されない場合は、管理者に連絡するか<link>サポートチケットを作成</link>してください。",
+      "copyAll": "すべてコピー",
+      "cancel": "取引をキャンセル",
+      "scanQr": "スキャンして支払い"
+    },
+    "tabs": {
+      "deposits": "チャージ履歴",
+      "transactions": "取引履歴"
+    },
+    "deposits": {
+      "colAmount": "金額",
+      "colCode": "取引コード",
+      "colDesc": "説明",
+      "colStatus": "ステータス",
+      "colDate": "日付",
+      "success": "成功",
+      "pending": "保留中",
+      "failed": "失敗",
+      "delete": "取引を削除"
+    },
+    "transactions": {
+      "colHistory": "取引履歴",
+      "colBefore": "変動前",
+      "colAmount": "金額",
+      "colAfter": "変動後",
+      "colTime": "時間",
+      "topup": "チャージ",
+      "topupDone": "チャージ完了！",
+      "spend": "利用",
+      "spendDone": "引き落とし完了！",
+      "buy": "購入",
+      "refund": "返金"
+    },
+    "table": {
+      "loading": "データを読み込み中...",
+      "noData": "データがありません",
+      "perPage": "1ページの表示件数",
+      "rowsRange": "{{total}} 行中 {{start}} - {{end}}"
+    },
+    "binance": {
+      "title": "Binance Payでチャージ",
+      "copy": "コピー",
+      "status": {
+        "open": "送金待ち",
+        "expired": "レート保持期限切れ",
+        "mismatch": "金額不一致 — 取引IDが必要",
+        "completed": "入金済み",
+        "cancelled": "キャンセル済み"
+      },
+      "credited": "{{amount}}đ をウォレットに入金しました。",
+      "requestReceived": "リクエストを受け付けました。管理者の承認待ちです。",
+      "sendFailed": "リクエストを送信できませんでした。",
+      "txGuide": "Binanceを開く → <b>取引履歴</b> → 送金を選択 → <b>取引ID</b>をコピー。Binanceと直接照合し、実際に送金された金額を入金します。各請求書の確認は1回のみです。",
+      "txLabel": "Binance取引ID",
+      "txPlaceholder": "例：M_P_71505104267788288",
+      "checking": "確認中…",
+      "confirm": "確認",
+      "wanted": "希望額",
+      "received": "実受取",
+      "excess": "超過",
+      "short": "不足",
+      "credit": "実入金",
+      "txId": "Binance取引ID：",
+      "creditedAt": " · {{time}} 入金",
+      "bill": "請求書 {{code}}",
+      "createdAt": "{{time}} 作成",
+      "close": "閉じる",
+      "step1": "1. Binanceアプリを開く → <b>Pay</b> → <b>送金</b>先：",
+      "noPayId": "受取用Pay IDはサポートにお問い合わせください。",
+      "receiverName": "アプリに表示される受取人名：<b>{{name}}</b> — 名前が違う場合は送金しないでください。",
+      "step2": "2. 正確な金額を送金：",
+      "amount": "金額",
+      "rateInfo": "= {{vnd}}đ（レート {{rate}}đ/USDT）。<b>USDT</b>のみ受け付けます。",
+      "step3": "3. <b>メモ</b>欄に正確に入力：",
+      "note": "メモ",
+      "waiting": "入金待ち — ページは自動更新されます。レート保持残り <b>{{time}}</b>。",
+      "expired": "この請求書のレート保持期限が切れました。送金済みの場合、24時間以内に着金した分は現在のレートで入金されます。未送金の場合は新しい請求書を作成してください。",
+      "scanInApp": "Binanceアプリでスキャン",
+      "mismatch": "入金されましたが<b>請求書の金額と異なります</b>",
+      "mismatchDetail": "（請求書 {{wanted}} USDT、受取 {{received}} {{coin}}）",
+      "mismatchAction": "。Binance取引IDを貼り付けて確認してください — 実際に送金された金額を入金します。",
+      "completed": "ウォレットに入金済み",
+      "completedAt": "（{{time}}）",
+      "extraPayment": "この請求書コードで追加の入金がありました — 各請求書は1回のみ処理されるため、その入金は管理者の承認待ちです。",
+      "forgotNote": "送金したがメモを忘れた・間違えた？",
+      "cancelBill": "請求書をキャンセル",
+      "createError": "請求書を作成できませんでした。",
+      "createIntro": "チャージするUSDT額を入力して請求書を作成してください。各請求書には送金メモ用の固有コードがあります。",
+      "usdtLabel": "USDT額",
+      "rateHelper": "レート {{rate}}đ/USDT",
+      "minHelper": " · 最低 {{min}} USDT",
+      "createBill": "チャージ請求書を作成",
+      "yourBills": "あなたの請求書",
+      "newBill": "新しい請求書",
+      "receivedShort": "{{amount}} {{coin}} 受取 → +{{vnd}}đ",
+      "noBill": "請求書を作成せずに送金しましたか？",
+      "enterTx": "Binance取引IDを入力",
+      "noBillGuide": "Binance → <b>取引履歴</b> → 送金を選択 → <b>取引ID</b>をコピー。このIDは送金者のみが持っています。",
+      "txShortLabel": "取引ID",
+      "checkAndCredit": "確認して入金",
+      "yourRequests": "あなたのリクエスト",
+      "reqCredited": "入金済み",
+      "reqRejected": "承認されませんでした",
+      "reqPending": "承認待ち"
+    },
+    "manual": {
+      "title": "管理者に連絡してチャージ",
+      "defaultNote": "下のいずれかのチャネルで、顧客IDとチャージ希望額を管理者に送ってください。管理者が振込方法を案内し、アカウントに入金します。",
+      "customerId": "あなたの顧客ID：<b>{{id}}</b>",
+      "phone": "電話 / Zalo：<b>{{phone}}</b>",
+      "email": "Email：<b>{{email}}</b>"
+    }
+  },
+  "transactionHistory": {
+    "title": "取引履歴",
+    "col": {
+      "history": "取引",
+      "before": "変動前",
+      "amount": "金額",
+      "after": "変動後",
+      "time": "時間"
+    },
+    "type": {
+      "topup": "チャージ",
+      "spend": "利用",
+      "buy": "購入",
+      "renew": "延長",
+      "refund": "返金",
+      "refundPartial": "一部返金",
+      "refundFull": "全額返金",
+      "refundRenewal": "延長返金",
+      "failed": "失敗",
+      "withdrawCommission": "報酬出金"
+    },
+    "text": {
+      "topupDone": "チャージ完了！",
+      "topupAuto": "自動チャージ",
+      "topupManual": "手動チャージ",
+      "spendDone": "引き落とし完了！"
+    },
+    "table": {
+      "loading": "データを読み込み中...",
+      "noData": "データがありません",
+      "pageSize": "表示件数",
+      "rowsRange": "{{total}} 行中 {{start}} - {{end}}"
+    }
+  },
+  "affiliate": {
+    "monthIncome": "今月の収入",
+    "totalIncome": "総収入",
+    "affiliateBalance": "アフィリエイト残高",
+    "withdrawNotSupported": "出金は未対応です",
+    "referralCommission": "紹介報酬",
+    "withdrawalHistory": "出金履歴",
+    "referralLink": "紹介リンク",
+    "yourReferralCode": "あなたの紹介コード",
+    "referralLinkPlaceholder": "紹介リンク",
+    "copied": "コピーしました！",
+    "commissionHistory": "報酬履歴",
+    "paid": "支払済み",
+    "unpaid": "未払い",
+    "unknown": "不明",
+    "colDate": "日付",
+    "colEmail": "Email",
+    "colTotalDeposit": "総チャージ額",
+    "colTotalTransactions": "総取引数",
+    "colAmount": "金額",
+    "loading": "データを読み込み中...",
+    "noData": "データがありません"
+  },
+  "partnerPage": {
+    "title": "パートナー",
+    "empty": "パートナーはまだいません。",
+    "visit": "パートナーサイトへ"
+  },
+  "apiDocs": {
+    "copy": "コピー",
+    "copied": "コピーしました！",
+    "common": {
+      "name": "名前",
+      "type": "型",
+      "desc": "説明",
+      "required": "必須",
+      "optional": "任意",
+      "parameters": "パラメータ",
+      "responses": "レスポンス",
+      "noData": "データがありません",
+      "response": "レスポンス",
+      "error": "エラー",
+      "notes": "注意"
+    },
+    "run": {
+      "calling": "呼び出し中...",
+      "tryIt": "試す",
+      "loginToTry": "ログインして試す"
+    },
+    "start": {
+      "title": "API ドキュメント",
+      "subtitle": "REST API でプロキシを購入・管理",
+      "auth": "認証",
+      "authDesc": "すべてのリクエストに <c>X-API-Key</c> ヘッダーを付けてください。",
+      "getKey": "ログインして <b>Profile</b> から API Key を取得してください。",
+      "flow": "手順",
+      "step1": "商品を見る",
+      "step2": "プロキシを購入",
+      "step3": "注文を確認",
+      "step4": "プロキシを使う",
+      "pickEndpoint": "左のサイドバーでエンドポイントを選ぶと詳細を表示します。"
+    },
+    "sidebar": {
+      "start": "はじめに",
+      "buyProxy": "プロキシ購入"
+    },
+    "cat": {
+      "proxy": "プロキシ",
+      "order": "注文",
+      "account": "アカウント"
+    },
+    "statusLabel": {
+      "autoRotate": "200 IP 自動変更"
+    },
+    "spec": {
+      "type": "種類",
+      "rotating": "ローテーション",
+      "static": "固定",
+      "country": "国",
+      "protocol": "プロトコル",
+      "rotateEvery": "変更間隔",
+      "poolIps": "{{n}} IP",
+      "quantity": "数量"
+    },
+    "buy": {
+      "title": "プロキシ購入",
+      "intro": "プロキシの注文を作成します。<c>GET /products</c> を呼び出して商品一覧と対応する <c>product_code</c> を取得してください。",
+      "p": {
+        "product_code": "商品コード — GET /products から取得",
+        "quantity": "プロキシ数（既定: 1）",
+        "duration": "利用日数 — 商品による",
+        "protocol": "http または socks5（既定: http）",
+        "custom_fields": "商品ごとのオプション（ある場合）。詳細は下記。",
+        "external_ref": "重複注文防止用の参照コード",
+        "ip_whitelist": "IP ホワイトリスト（最大 10 件）"
+      },
+      "tryProduct": "特定の商品で試す",
+      "lookupHint": "<c>product_code</c> または <c>ID</c> を入力すると、詳しいパラメータとサンプルリクエストを表示します。",
+      "placeholder": "例: B-static-ipv4-vn-datacenter または 28",
+      "view": "表示",
+      "quickPick": "またはすぐ選ぶ:",
+      "choose": "— 商品を選択 —",
+      "notFound": "商品 <c>{{code}}</c> が見つかりません。<c>GET /products</c> で一覧を確認してください。",
+      "customIntro": "この商品には専用オプションがあります — <c>custom_fields</c> に入れて送信してください:",
+      "requiredMark": "（必須）",
+      "values": "値: {{list}}",
+      "empty": "product_code を入力するか商品を選ぶとサンプルリクエストを表示します"
+    },
+    "builder": {
+      "quantity": "数量",
+      "duration": "期間",
+      "durationOption": "{{days}} 日 — {{price}}đ/件",
+      "protocol": "プロトコル",
+      "total": "合計",
+      "itemsDesc": "<b>items[]</b> — 注文に含まれるプロキシの一覧。",
+      "keyDesc": "<c>key</c>: プロキシ管理用の内部 ID（IP ホワイトリスト更新、IP 変更）。",
+      "statusDesc": "<c>status</c>: <b>0</b>=稼働中、<b>1</b>=停止、<b>2</b>=期限切れ、<b>3</b>=仕入先待ち（プロキシ未発行）。",
+      "proxyDesc": "<c>proxy</c>: status=3 のときは <c>null</c>（後から発行）。数秒後に <c>GET /orders/{order_code}</c> を再度呼び出して受け取ってください。",
+      "whitelistDesc": "<c>ip_whitelist</c>: 購入時に設定した IP。<c>POST /update-ip-whitelist</c> で更新。"
+    },
+    "ep": {
+      "get-new-proxy": {
+        "title": "新しいローテーションプロキシを取得",
+        "desc": "キャッシュから現在のプロキシを取得します（読み取り専用、IP は変えません）。second = 次の変更までの秒数（クールダウンまたは自動間隔）。real_ip = 実際の出口 IP。未有効化の新しい注文は NO_PROXY_DATA を返します。最初のプロキシは /proxies/rotate-ip で取得してください。",
+        "p": {
+          "key": "ローテーションプロキシ注文の API Key",
+          "with_exit_ip": "1 にすると実際に使われている出口 IP を確認し、real_ip に含めて返します。確認に 1〜3 秒かかるため既定ではオフです。結果は 15 秒間キャッシュされます。接続ごとに IP が変わるプロキシでは、確認した時点の IP にすぎません。確認に失敗してもエラーにはならず、プロキシは通常どおり返されます。"
+        }
+      },
+      "get-current-proxy": {
+        "title": "現在のプロキシを取得",
+        "desc": "現在のプロキシを取得します（/proxies/new の別名、読み取り専用）。second = 次の変更までの秒数。real_ip = 実際の出口 IP。IP 自動変更の商品では、with_exit_ip=1 を付けて呼び出すと出口 IP を取得できます。",
+        "p": {
+          "key": "ローテーションプロキシ注文の API Key",
+          "with_exit_ip": "1 にすると実際に使われている出口 IP を確認し、real_ip に含めて返します。確認に 1〜3 秒かかるため既定ではオフです。結果は 15 秒間キャッシュされます。接続ごとに IP が変わるプロキシでは、確認した時点の IP にすぎません。確認に失敗してもエラーにはならず、プロキシは通常どおり返されます。"
+        }
+      },
+      "rotate-ip": {
+        "title": "プロキシ IP を変更",
+        "desc": "今すぐ新しい IP に変更します。商品ごとに最短クールダウンがあり（既定 60 秒）、クールダウン中は現在のプロキシと second = 残り秒数を返します（IP は変わりません）。real_ip フィールド = 実際の出口 IP。⚠️ IP 自動変更の商品は要求に応じた変更ができません。変更間隔は購入時に固定されるため、このエンドポイントは HTTP 200 と rotatable=false + 現在のプロキシを返し、IP の変更もクールダウンも行いません。変更完了とみなす前に rotatable を確認してください。出口 IP は /proxies/current?with_exit_ip=1 で確認します。",
+        "p": {
+          "key": "API Key（ローテーションプロキシ注文の key）。body または query で送信できます。",
+          "with_exit_ip": "1 にすると real_ip に出口 IP を含めて返します。IP 自動変更の商品で便利です。詳細は /proxies/current を参照。"
+        }
+      },
+      "update-ip-whitelist": {
+        "title": "IP ホワイトリストを更新",
+        "desc": "プロキシの利用を許可する IP 一覧を更新します。POST と PUT の両方に対応。key は body で送ります（サーバーログに残りません）。auth_type=ip_whitelist のプロキシ用です。key は /buy-proxy レスポンスの items[].key から取得します。",
+        "notes": "旧エンドポイント PUT /reseller/order-items/{key}/ip-whitelist と PUT /proxies/{key}/ip-whitelist（URL に key を含む）も同じレスポンス形式で動作しますが、推奨しません — key がサーバーログに残る可能性があります。",
+        "p": {
+          "key": "プロキシ項目の内部 key（/buy-proxy レスポンスから取得）",
+          "ip_whitelist": "IP 一覧（最大 10 件、各 IP は有効な IPv4/IPv6）"
+        }
+      },
+      "get-products": {
+        "title": "商品一覧",
+        "desc": "購入可能なプロキシ商品と価格を取得します。price_by_duration の key = 利用日数、value = 販売価格（VND）。"
+      },
+      "get-orders": {
+        "title": "注文一覧",
+        "desc": "あなたの注文一覧を取得します（ページ分割）。",
+        "p": {
+          "status": "ステータスで絞り込み: pending、processing、in_use、expired、failed",
+          "per_page": "1 ページの件数（既定 20）",
+          "page": "ページ番号"
+        }
+      },
+      "get-order-detail": {
+        "title": "注文詳細",
+        "desc": "注文の詳細を取得します。注文が in_use のとき、レスポンスにプロキシ一覧が含まれます。",
+        "p": {
+          "order_code": "注文コード（パスパラメータ、URL に指定）"
+        }
+      },
+      "check-balance": {
+        "title": "残高確認",
+        "desc": "現在のアカウント残高を取得します。"
+      },
+      "get-transactions": {
+        "title": "取引履歴",
+        "desc": "取引履歴を取得します（チャージ、支払い、返金など）。",
+        "p": {
+          "type": "取引種別で絞り込み",
+          "per_page": "1 ページの件数（既定 20）"
+        }
+      }
+    }
+  },
+  "supportTickets": {
+    "pageTitle": "サポート",
+    "title": "サポートチケット",
+    "count": "{{n}} 件",
+    "create": "チケット作成",
+    "col": {
+      "code": "チケット番号",
+      "type": "種類",
+      "ref": "関連",
+      "content": "内容",
+      "status": "ステータス",
+      "created": "作成日",
+      "detail": "詳細"
+    },
+    "viewDetail": "詳細を見る",
+    "depositRef": "チャージ #{{id}}",
+    "loading": "データを読み込み中...",
+    "empty": "チケットはまだありません",
+    "status": {
+      "0": "対応待ち",
+      "1": "対応中",
+      "2": "解決済み",
+      "3": "クローズ",
+      "4": "却下",
+      "unknown": "不明"
+    },
+    "type": {
+      "deposit": "チャージ",
+      "proxy": "プロキシ",
+      "account": "アカウント",
+      "other": "その他",
+      "partial_proxy": "プロキシ不足",
+      "proxy_issue": "プロキシ不具合",
+      "refund_request": "返金依頼"
+    },
+    "form": {
+      "title": "サポート依頼を作成",
+      "typeLabel": "依頼の種類",
+      "depositLabel": "チャージを選択 *",
+      "depositChoose": "— チャージを選択 —",
+      "depositDone": "成功",
+      "depositPending": "待機中",
+      "depositHint": "問題のあるチャージを選ぶと管理者が早く確認できます。詳細は下の内容に記入してください。",
+      "orderLabel": "関連する注文（任意）",
+      "orderNone": "— 選択しない —",
+      "qty": "数量: {{n}}",
+      "messageLabel": "詳しい説明 *",
+      "placeholderDeposit": "例: 21/03 10:30 に 100,000đ を振り込みましたが、まだ残高に反映されていません...",
+      "placeholder": "発生している問題を詳しく記入してください...",
+      "imageLabel": "添付画像（任意）",
+      "chooseImage": "画像を選択（最大 2MB）",
+      "cancel": "キャンセル",
+      "sending": "送信中...",
+      "submit": "送信",
+      "success": "チケットを作成しました！",
+      "errMessage": "説明を入力してください",
+      "errDeposit": "関連するチャージを選択してください",
+      "errGeneric": "エラーが発生しました"
+    },
+    "image": {
+      "errType": "PNG、JPG、GIF、WebP 画像のみ対応しています",
+      "errSize": "画像は 2MB までです"
+    },
+    "detail": {
+      "deposit": "チャージ:",
+      "order": "注文:",
+      "you": "あなた",
+      "admin": "管理者",
+      "user": "ユーザー",
+      "replyPlaceholder": "返信を入力...",
+      "attach": "画像を添付",
+      "replyError": "返信を送信できませんでした",
+      "closed": {
+        "2": "このチケットは解決済みです — これ以上返信できません。",
+        "3": "このチケットはクローズされています — これ以上返信できません。",
+        "4": "このチケットは却下されました — これ以上返信できません。"
+      }
+    }
+  },
+  "contactPage": {
+    "workingHours": "営業時間",
+    "monToSat": "月曜日 - 土曜日",
+    "sunday": "日曜日",
+    "techSupport": "技術サポート",
+    "supportDefault": "Telegram・Zalo で 24 時間 365 日サポート",
+    "responseTime": "5〜10 分以内に返信",
+    "contactInfo": "連絡先",
+    "phone": "電話:",
+    "email": "メール:",
+    "address": "住所:"
   }
 }

@@ -374,5 +374,482 @@
     "rowsToExport": "{{n}}행이 내보내집니다",
     "cancel": "취소",
     "export": "파일 내보내기"
+  },
+  "recharge": {
+    "title": "충전",
+    "methods": {
+      "bank_qr": "계좌 이체 (QR)",
+      "binance_pay": "Binance Pay",
+      "usdt_bep20": "USDT / USDC (BEP20)",
+      "manual": "관리자에게 문의하여 충전"
+    },
+    "noMethods": "현재 온라인 충전을 이용할 수 없습니다. 충전은 고객 지원에 문의해 주세요.",
+    "transferName": {
+      "title": "은행 계좌 예금주명 확인",
+      "intro": "충전 이체에 사용할 은행 계좌 예금주의 전체 이름을 입력하세요 — <b>대문자, 성조 없이</b>. 시스템은 이 이름으로 거래를 자동 확인합니다.",
+      "howTo": "예금주명 찾는 방법:",
+      "step1": "은행 앱을 엽니다 (예: Vietcombank, MB Bank, Techcombank...)",
+      "step2": "<b>계좌</b> 또는 <b>개인 정보</b>로 이동합니다",
+      "step3": "<b>\"예금주\"</b> 항목을 찾습니다 — 보통 대문자, 성조 없음",
+      "step4": "그 이름을 아래 칸에 정확히 입력합니다",
+      "exampleIntro": "예: 은행 앱에 표시된 예금주가",
+      "exampleEnter": "→ 아래 칸에 입력: <b>NGUYEN VAN A</b> (전체 이름, 대문자, 성조 없음)",
+      "warning": "<b>참고:</b> 이체 시 표시되는 이름과 일치해야 합니다. 다르면 자동으로 입금되지 않습니다. 저장 후에는 이름을 변경할 수 없습니다.",
+      "placeholder": "전체 이름, 예: NGUYEN VAN A",
+      "hint": "대문자, 성조 없이 전체 이름을 입력하세요 — 이체 시 은행 앱에 표시되는 이름과 동일하게.",
+      "confirm": "확인",
+      "saveError": "이체 이름 저장 오류."
+    },
+    "bank": {
+      "title": "계좌 이체로 충전",
+      "step1Title": "QR 코드 생성",
+      "step1Desc": "금액을 입력하고 아래에서 QR을 생성하세요",
+      "step2Title": "이체",
+      "step2Desc": "QR을 스캔하거나 정보대로 이체하세요",
+      "step3Title": "입금 완료",
+      "step3Desc": "1–5분 후 자동 입금",
+      "important": "<b>중요:</b> 반드시 QR을 먼저 생성한 후 이체하세요. QR 없이 한 이체는 자동으로 인식되지 않습니다.",
+      "currentBalance": "현재 잔액",
+      "amountLabel": "충전 금액",
+      "amountPlaceholder": "금액 입력",
+      "creatingQr": "QR 생성 중...",
+      "createQr": "결제 QR 코드 생성",
+      "verifyFirst": "QR을 생성하기 전에 보안 인증을 완료하세요.",
+      "successToast": "{{amount}}đ 충전 완료! 잔액이 업데이트되었습니다.",
+      "successTitle": "충전 완료!",
+      "successDesc": "잔액이 업데이트되었습니다. 계속해서 프록시를 구매할 수 있습니다.",
+      "timeLeft": "남은 시간",
+      "autoCheck": "5초마다 자동 확인",
+      "bankName": "은행",
+      "accountNumber": "계좌 번호",
+      "accountName": "예금주",
+      "transferContent": "이체 내용",
+      "noteExact": "<b>정확한 금액</b>과 <b>정확한 내용</b>으로 이체하세요.",
+      "noteWait": "<b>1–5분</b> 후 자동 입금됩니다. 처리될 때까지 페이지를 떠나지 마세요.",
+      "noteSupport": "10분이 지나도 입금되지 않으면 관리자에게 문의하거나 <link>지원 티켓을 생성</link>하세요.",
+      "copyAll": "모두 복사",
+      "cancel": "거래 취소",
+      "scanQr": "스캔하여 결제"
+    },
+    "tabs": {
+      "deposits": "충전 내역",
+      "transactions": "거래 내역"
+    },
+    "deposits": {
+      "colAmount": "금액",
+      "colCode": "거래 코드",
+      "colDesc": "설명",
+      "colStatus": "상태",
+      "colDate": "날짜",
+      "success": "성공",
+      "pending": "대기 중",
+      "failed": "실패",
+      "delete": "거래 삭제"
+    },
+    "transactions": {
+      "colHistory": "거래 내역",
+      "colBefore": "이전 잔액",
+      "colAmount": "금액",
+      "colAfter": "이후 잔액",
+      "colTime": "시간",
+      "topup": "충전",
+      "topupDone": "충전 완료!",
+      "spend": "사용",
+      "spendDone": "차감 완료!",
+      "buy": "구매",
+      "refund": "환불"
+    },
+    "table": {
+      "loading": "데이터 로딩 중...",
+      "noData": "데이터 없음",
+      "perPage": "페이지당 표시",
+      "rowsRange": "{{total}}행 중 {{start}} - {{end}}"
+    },
+    "binance": {
+      "title": "Binance Pay로 충전",
+      "copy": "복사",
+      "status": {
+        "open": "송금 대기",
+        "expired": "환율 고정 만료",
+        "mismatch": "금액 불일치 — 거래 ID 필요",
+        "completed": "입금됨",
+        "cancelled": "취소됨"
+      },
+      "credited": "{{amount}}đ가 지갑에 입금되었습니다.",
+      "requestReceived": "요청이 접수되었습니다. 관리자 승인 대기 중.",
+      "sendFailed": "요청을 보낼 수 없습니다.",
+      "txGuide": "Binance 열기 → <b>거래 내역</b> → 송금 선택 → <b>거래 ID</b> 복사. Binance와 직접 대조하여 실제 송금한 금액을 입금합니다. 각 청구서는 한 번만 확인할 수 있습니다.",
+      "txLabel": "Binance 거래 ID",
+      "txPlaceholder": "예: M_P_71505104267788288",
+      "checking": "확인 중…",
+      "confirm": "확인",
+      "wanted": "요청 금액",
+      "received": "실수령",
+      "excess": "초과",
+      "short": "부족",
+      "credit": "실입금",
+      "txId": "Binance 거래 ID:",
+      "creditedAt": " · {{time}} 입금",
+      "bill": "청구서 {{code}}",
+      "createdAt": "{{time}} 생성",
+      "close": "닫기",
+      "step1": "1. Binance 앱 열기 → <b>Pay</b> → <b>보내기</b> 대상:",
+      "noPayId": "수취 Pay ID는 고객 지원에 문의하세요.",
+      "receiverName": "앱에 표시되는 수취인 이름: <b>{{name}}</b> — 이름이 다르면 송금하지 마세요.",
+      "step2": "2. 정확한 금액을 송금하세요:",
+      "amount": "금액",
+      "rateInfo": "= {{vnd}}đ (환율 {{rate}}đ/USDT). <b>USDT</b>만 받습니다.",
+      "step3": "3. <b>메모</b> 칸에 정확히 입력하세요:",
+      "note": "메모",
+      "waiting": "입금 대기 중 — 페이지가 자동 업데이트됩니다. 환율 고정 남은 시간 <b>{{time}}</b>.",
+      "expired": "이 청구서의 환율 고정이 만료되었습니다. 이미 송금했다면 24시간 이내 도착한 금액은 현재 환율로 입금됩니다. 아직 송금하지 않았다면 새 청구서를 생성하세요.",
+      "scanInApp": "Binance 앱에서 스캔",
+      "mismatch": "입금되었지만 <b>청구서 금액과 다릅니다</b>",
+      "mismatchDetail": " (청구서 {{wanted}} USDT, 수령 {{received}} {{coin}})",
+      "mismatchAction": ". Binance 거래 ID를 붙여넣어 확인하세요 — 실제 송금 금액대로 입금합니다.",
+      "completed": "지갑에 입금됨",
+      "completedAt": " ({{time}})",
+      "extraPayment": "이 청구서 코드로 추가 금액이 도착했습니다 — 각 청구서는 한 번만 처리되므로 해당 금액은 관리자 승인 대기 중입니다.",
+      "forgotNote": "송금했지만 메모를 잊었거나 잘못 입력했나요?",
+      "cancelBill": "청구서 취소",
+      "createError": "청구서를 생성할 수 없습니다.",
+      "createIntro": "충전할 USDT 금액을 입력해 청구서를 생성하세요. 각 청구서에는 송금 메모로 사용할 고유 코드가 있습니다.",
+      "usdtLabel": "USDT 금액",
+      "rateHelper": "환율 {{rate}}đ/USDT",
+      "minHelper": " · 최소 {{min}} USDT",
+      "createBill": "충전 청구서 생성",
+      "yourBills": "내 청구서",
+      "newBill": "새 청구서",
+      "receivedShort": "{{amount}} {{coin}} 수령 → +{{vnd}}đ",
+      "noBill": "청구서 없이 송금하셨나요?",
+      "enterTx": "Binance 거래 ID 입력",
+      "noBillGuide": "Binance → <b>거래 내역</b> → 송금 선택 → <b>거래 ID</b> 복사. 송금한 사람만 이 ID를 가지고 있습니다.",
+      "txShortLabel": "거래 ID",
+      "checkAndCredit": "확인 후 입금",
+      "yourRequests": "내 요청",
+      "reqCredited": "입금됨",
+      "reqRejected": "거절됨",
+      "reqPending": "승인 대기 중"
+    },
+    "manual": {
+      "title": "관리자에게 문의하여 충전",
+      "defaultNote": "아래 채널 중 하나로 고객 ID와 충전 금액을 관리자에게 보내세요. 관리자가 송금 방법을 안내하고 계정에 입금해 드립니다.",
+      "customerId": "고객 ID: <b>{{id}}</b>",
+      "phone": "전화 / Zalo: <b>{{phone}}</b>",
+      "email": "Email: <b>{{email}}</b>"
+    }
+  },
+  "transactionHistory": {
+    "title": "거래 내역",
+    "col": {
+      "history": "거래",
+      "before": "이전 잔액",
+      "amount": "금액",
+      "after": "이후 잔액",
+      "time": "시간"
+    },
+    "type": {
+      "topup": "충전",
+      "spend": "사용",
+      "buy": "구매",
+      "renew": "연장",
+      "refund": "환불",
+      "refundPartial": "부분 환불",
+      "refundFull": "전액 환불",
+      "refundRenewal": "연장 환불",
+      "failed": "실패",
+      "withdrawCommission": "수수료 출금"
+    },
+    "text": {
+      "topupDone": "충전 완료!",
+      "topupAuto": "자동 충전",
+      "topupManual": "수동 충전",
+      "spendDone": "차감 완료!"
+    },
+    "table": {
+      "loading": "데이터 로딩 중...",
+      "noData": "데이터 없음",
+      "pageSize": "페이지당 행 수",
+      "rowsRange": "{{total}}행 중 {{start}} - {{end}}"
+    }
+  },
+  "affiliate": {
+    "monthIncome": "이번 달 수입",
+    "totalIncome": "총 수입",
+    "affiliateBalance": "제휴 잔액",
+    "withdrawNotSupported": "아직 출금을 지원하지 않습니다",
+    "referralCommission": "추천 수수료",
+    "withdrawalHistory": "출금 내역",
+    "referralLink": "추천 링크",
+    "yourReferralCode": "내 추천 코드",
+    "referralLinkPlaceholder": "추천 링크",
+    "copied": "복사되었습니다!",
+    "commissionHistory": "수수료 내역",
+    "paid": "지급됨",
+    "unpaid": "미지급",
+    "unknown": "알 수 없음",
+    "colDate": "날짜",
+    "colEmail": "Email",
+    "colTotalDeposit": "총 충전 금액",
+    "colTotalTransactions": "총 거래 수",
+    "colAmount": "금액",
+    "loading": "데이터 로딩 중...",
+    "noData": "데이터 없음"
+  },
+  "partnerPage": {
+    "title": "파트너",
+    "empty": "아직 파트너가 없습니다.",
+    "visit": "파트너 사이트 방문"
+  },
+  "apiDocs": {
+    "copy": "복사",
+    "copied": "복사됨!",
+    "common": {
+      "name": "이름",
+      "type": "타입",
+      "desc": "설명",
+      "required": "필수",
+      "optional": "선택",
+      "parameters": "파라미터",
+      "responses": "응답",
+      "noData": "데이터 없음",
+      "response": "응답",
+      "error": "오류",
+      "notes": "참고"
+    },
+    "run": {
+      "calling": "호출 중...",
+      "tryIt": "실행해 보기",
+      "loginToTry": "로그인 후 실행해 보기"
+    },
+    "start": {
+      "title": "API 문서",
+      "subtitle": "REST API로 프록시 구매 및 관리",
+      "auth": "인증",
+      "authDesc": "모든 요청에 <c>X-API-Key</c> 헤더를 보내세요.",
+      "getKey": "로그인 후 <b>Profile</b>에서 API Key를 확인하세요.",
+      "flow": "절차",
+      "step1": "상품 보기",
+      "step2": "프록시 구매",
+      "step3": "주문 확인",
+      "step4": "프록시 사용",
+      "pickEndpoint": "왼쪽 사이드바에서 엔드포인트를 선택하면 자세히 볼 수 있습니다."
+    },
+    "sidebar": {
+      "start": "시작하기",
+      "buyProxy": "프록시 구매"
+    },
+    "cat": {
+      "proxy": "프록시",
+      "order": "주문",
+      "account": "계정"
+    },
+    "statusLabel": {
+      "autoRotate": "200 자동 IP 변경"
+    },
+    "spec": {
+      "type": "유형",
+      "rotating": "로테이팅",
+      "static": "고정",
+      "country": "국가",
+      "protocol": "프로토콜",
+      "rotateEvery": "변경 주기",
+      "poolIps": "IP {{n}}개",
+      "quantity": "수량"
+    },
+    "buy": {
+      "title": "프록시 구매",
+      "intro": "프록시 주문을 생성합니다. <c>GET /products</c>를 호출해 상품 목록과 해당 <c>product_code</c>를 확인하세요.",
+      "p": {
+        "product_code": "상품 코드 — GET /products에서 확인",
+        "quantity": "프록시 수량 (기본값: 1)",
+        "duration": "사용 일수 — 상품에 따라 다름",
+        "protocol": "http 또는 socks5 (기본값: http)",
+        "custom_fields": "상품별 옵션 (있는 경우). 아래에서 자세히 보기.",
+        "external_ref": "중복 주문 방지용 참조 코드",
+        "ip_whitelist": "IP 화이트리스트 (최대 10개)"
+      },
+      "tryProduct": "특정 상품으로 해 보기",
+      "lookupHint": "<c>product_code</c> 또는 <c>ID</c>를 입력하면 상세 파라미터와 예시 요청을 볼 수 있습니다.",
+      "placeholder": "예: B-static-ipv4-vn-datacenter 또는 28",
+      "view": "보기",
+      "quickPick": "또는 빠른 선택:",
+      "choose": "— 상품 선택 —",
+      "notFound": "상품 <c>{{code}}</c>을(를) 찾을 수 없습니다. <c>GET /products</c>로 목록을 확인하세요.",
+      "customIntro": "이 상품에는 전용 옵션이 있습니다 — <c>custom_fields</c>에 담아 보내세요:",
+      "requiredMark": "(필수)",
+      "values": "값: {{list}}",
+      "empty": "product_code를 입력하거나 상품을 선택하면 예시 요청을 볼 수 있습니다"
+    },
+    "builder": {
+      "quantity": "수량",
+      "duration": "기간",
+      "durationOption": "{{days}}일 — {{price}}đ/개",
+      "protocol": "프로토콜",
+      "total": "합계",
+      "itemsDesc": "<b>items[]</b> — 주문에 포함된 프록시 목록.",
+      "keyDesc": "<c>key</c>: 프록시 관리용 내부 ID (IP 화이트리스트 변경, IP 변경).",
+      "statusDesc": "<c>status</c>: <b>0</b>=사용 중, <b>1</b>=꺼짐, <b>2</b>=만료, <b>3</b>=공급사 대기 (아직 프록시 없음).",
+      "proxyDesc": "<c>proxy</c>: status=3이면 <c>null</c> (나중에 지급). 몇 초 후 <c>GET /orders/{order_code}</c>를 다시 호출해 받으세요.",
+      "whitelistDesc": "<c>ip_whitelist</c>: 구매 시 설정한 IP. <c>POST /update-ip-whitelist</c>로 변경."
+    },
+    "ep": {
+      "get-new-proxy": {
+        "title": "새 로테이팅 프록시 가져오기",
+        "desc": "캐시에서 현재 프록시를 가져옵니다 (읽기 전용, IP를 바꾸지 않음). second = 다음 변경까지 남은 초 (쿨다운 또는 자동 주기). real_ip = 실제 출구 IP. 아직 활성화되지 않은 새 주문은 NO_PROXY_DATA를 반환하며, /proxies/rotate-ip를 호출해 첫 프록시를 받으세요.",
+        "p": {
+          "key": "로테이팅 프록시 주문의 API Key",
+          "with_exit_ip": "1로 설정하면 실제 사용 중인 출구 IP를 확인해 real_ip에 함께 반환합니다. 확인에 1-3초가 걸려 기본값은 꺼짐입니다. 결과는 15초간 캐시되며, 연결마다 IP가 바뀌는 프록시는 확인 시점의 IP일 뿐입니다. 확인에 실패해도 오류 없이 프록시를 정상 반환합니다."
+        }
+      },
+      "get-current-proxy": {
+        "title": "현재 프록시 가져오기",
+        "desc": "현재 프록시를 가져옵니다 (/proxies/new의 별칭, 읽기 전용). second = 다음 변경까지 남은 초. real_ip = 실제 출구 IP. 자동 IP 변경 상품은 with_exit_ip=1로 호출해 출구 IP를 확인합니다.",
+        "p": {
+          "key": "로테이팅 프록시 주문의 API Key",
+          "with_exit_ip": "1로 설정하면 실제 사용 중인 출구 IP를 확인해 real_ip에 함께 반환합니다. 확인에 1-3초가 걸려 기본값은 꺼짐입니다. 결과는 15초간 캐시되며, 연결마다 IP가 바뀌는 프록시는 확인 시점의 IP일 뿐입니다. 확인에 실패해도 오류 없이 프록시를 정상 반환합니다."
+        }
+      },
+      "rotate-ip": {
+        "title": "프록시 IP 변경",
+        "desc": "지금 IP를 새 IP로 바꿉니다. 상품별 최소 쿨다운이 있으며 (기본 60초), 쿨다운 중에는 현재 프록시와 second = 남은 초를 반환합니다 (IP 변경 없음). real_ip 필드 = 실제 출구 IP. ⚠️ 자동 IP 변경 상품은 요청 시 변경할 수 없습니다: 변경 주기가 구매 시 고정되므로 이 엔드포인트는 HTTP 200과 rotatable=false + 현재 프록시를 반환하며, IP를 바꾸지 않고 쿨다운도 시작하지 않습니다. 변경 완료로 판단하기 전에 rotatable을 확인하세요. 출구 IP는 /proxies/current?with_exit_ip=1로 확인합니다.",
+        "p": {
+          "key": "API Key (로테이팅 프록시 주문 key). body 또는 query로 보낼 수 있습니다.",
+          "with_exit_ip": "1로 설정하면 real_ip에 출구 IP를 함께 반환합니다. 자동 IP 변경 상품에 유용합니다. 자세한 내용은 /proxies/current 참고."
+        }
+      },
+      "update-ip-whitelist": {
+        "title": "IP 화이트리스트 변경",
+        "desc": "프록시 사용이 허용된 IP 목록을 변경합니다. POST와 PUT 모두 지원합니다. key는 body로 보냅니다 (서버 로그에 노출되지 않음). auth_type=ip_whitelist 프록시용입니다. key는 /buy-proxy 응답의 items[].key에서 받습니다.",
+        "notes": "이전 엔드포인트 PUT /reseller/order-items/{key}/ip-whitelist 및 PUT /proxies/{key}/ip-whitelist (URL에 key 포함)도 같은 응답 형식으로 동작하지만 권장하지 않습니다 — key가 서버 로그에 노출될 수 있습니다.",
+        "p": {
+          "key": "프록시 항목의 내부 key (/buy-proxy 응답에서 받음)",
+          "ip_whitelist": "IP 목록 (최대 10개, 각각 유효한 IPv4/IPv6)"
+        }
+      },
+      "get-products": {
+        "title": "상품 목록",
+        "desc": "구매 가능한 프록시 상품과 가격을 가져옵니다. price_by_duration에서 key = 사용 일수, value = 판매가 (VND)."
+      },
+      "get-orders": {
+        "title": "주문 목록",
+        "desc": "내 주문 목록을 가져옵니다 (페이지 단위).",
+        "p": {
+          "status": "상태로 필터: pending, processing, in_use, expired, failed",
+          "per_page": "페이지당 결과 수 (기본 20)",
+          "page": "페이지 번호"
+        }
+      },
+      "get-order-detail": {
+        "title": "주문 상세",
+        "desc": "주문 상세를 가져옵니다. 주문이 in_use 상태이면 응답에 프록시 목록이 포함됩니다.",
+        "p": {
+          "order_code": "주문 코드 (경로 파라미터, URL에 포함)"
+        }
+      },
+      "check-balance": {
+        "title": "잔액 확인",
+        "desc": "현재 계정 잔액을 가져옵니다."
+      },
+      "get-transactions": {
+        "title": "거래 내역",
+        "desc": "거래 내역을 가져옵니다 (충전, 결제, 환불 등).",
+        "p": {
+          "type": "거래 유형으로 필터",
+          "per_page": "페이지당 결과 수 (기본 20)"
+        }
+      }
+    }
+  },
+  "supportTickets": {
+    "pageTitle": "지원",
+    "title": "지원 티켓",
+    "count": "티켓 {{n}}개",
+    "create": "티켓 만들기",
+    "col": {
+      "code": "티켓 코드",
+      "type": "유형",
+      "ref": "관련 항목",
+      "content": "내용",
+      "status": "상태",
+      "created": "생성일",
+      "detail": "상세"
+    },
+    "viewDetail": "상세 보기",
+    "depositRef": "충전 #{{id}}",
+    "loading": "데이터 로딩 중...",
+    "empty": "티켓이 없습니다",
+    "status": {
+      "0": "대기 중",
+      "1": "처리 중",
+      "2": "해결됨",
+      "3": "닫힘",
+      "4": "거절됨",
+      "unknown": "알 수 없음"
+    },
+    "type": {
+      "deposit": "충전",
+      "proxy": "프록시",
+      "account": "계정",
+      "other": "기타",
+      "partial_proxy": "프록시 부족",
+      "proxy_issue": "프록시 오류",
+      "refund_request": "환불 요청"
+    },
+    "form": {
+      "title": "지원 요청 만들기",
+      "typeLabel": "요청 유형",
+      "depositLabel": "충전 내역 선택 *",
+      "depositChoose": "— 충전 내역 선택 —",
+      "depositDone": "성공",
+      "depositPending": "대기",
+      "depositHint": "문제가 있는 충전 내역을 선택하면 관리자가 더 빨리 확인할 수 있습니다. 아래 내용에 자세히 적어 주세요.",
+      "orderLabel": "관련 주문 (선택)",
+      "orderNone": "— 선택 안 함 —",
+      "qty": "수량: {{n}}",
+      "messageLabel": "상세 설명 *",
+      "placeholderDeposit": "예: 21/03 10:30에 100,000đ를 이체했지만 아직 잔액에 반영되지 않았습니다...",
+      "placeholder": "겪고 있는 문제를 자세히 설명해 주세요...",
+      "imageLabel": "첨부 이미지 (선택)",
+      "chooseImage": "이미지 선택 (최대 2MB)",
+      "cancel": "취소",
+      "sending": "보내는 중...",
+      "submit": "요청 보내기",
+      "success": "티켓이 생성되었습니다!",
+      "errMessage": "설명을 입력해 주세요",
+      "errDeposit": "관련 충전 내역을 선택해 주세요",
+      "errGeneric": "오류가 발생했습니다"
+    },
+    "image": {
+      "errType": "PNG, JPG, GIF, WebP 이미지만 가능합니다",
+      "errSize": "이미지는 최대 2MB입니다"
+    },
+    "detail": {
+      "deposit": "충전:",
+      "order": "주문:",
+      "you": "나",
+      "admin": "관리자",
+      "user": "사용자",
+      "replyPlaceholder": "답변 입력...",
+      "attach": "이미지 첨부",
+      "replyError": "답변 전송 실패",
+      "closed": {
+        "2": "해결된 티켓입니다 — 더 이상 답변할 수 없습니다.",
+        "3": "닫힌 티켓입니다 — 더 이상 답변할 수 없습니다.",
+        "4": "거절된 티켓입니다 — 더 이상 답변할 수 없습니다."
+      }
+    }
+  },
+  "contactPage": {
+    "workingHours": "업무 시간",
+    "monToSat": "월요일 - 토요일",
+    "sunday": "일요일",
+    "techSupport": "기술 지원",
+    "supportDefault": "Telegram 및 Zalo로 24/7 지원",
+    "responseTime": "5-10분 이내 답변",
+    "contactInfo": "연락처 정보",
+    "phone": "전화:",
+    "email": "이메일:",
+    "address": "주소:"
   }
 }

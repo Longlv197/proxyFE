@@ -4,6 +4,7 @@ import Image from 'next/image'
 
 import { useSelector } from 'react-redux'
 import { Headphones } from 'lucide-react'
+import { Trans, useTranslation } from 'react-i18next'
 
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
@@ -23,7 +24,10 @@ const ANH_KENH: Record<string, string> = {
  * Nạp tay: khách liên hệ admin, admin cộng tiền bằng tay. Không tạo lệnh gì ở máy chủ.
  * Thông tin liên hệ lấy từ branding của CHÍNH site đang xem → site con hiện liên hệ của site con.
  */
+const BOLD = { b: <strong /> }
+
 const ManualDepositPanel = ({ note }: { note: string }) => {
+  const { t } = useTranslation()
   const branding = useBranding()
   const { user } = useSelector((state: RootState) => state.user)
 
@@ -45,17 +49,16 @@ const ManualDepositPanel = ({ note }: { note: string }) => {
     >
       <Typography sx={{ fontWeight: 700, fontSize: '14px', display: 'flex', alignItems: 'center', gap: '8px' }}>
         <Headphones size={16} color='var(--primary-color)' />
-        Liên hệ admin để nạp tiền
+        {t('recharge.manual.title')}
       </Typography>
 
       <Typography sx={{ fontSize: '13px', color: 'var(--mui-palette-text-secondary, #64748b)', lineHeight: 1.6, whiteSpace: 'pre-line' }}>
-        {note ||
-          'Nhắn cho admin qua một trong các kênh bên dưới, gửi kèm mã khách và số tiền muốn nạp. Admin sẽ hướng dẫn chuyển tiền và cộng vào tài khoản cho bạn.'}
+        {note || t('recharge.manual.defaultNote')}
       </Typography>
 
       {user?.id && (
         <Typography sx={{ fontSize: '13px' }}>
-          Mã khách của bạn: <strong>{user.id}</strong>
+          <Trans i18nKey='recharge.manual.customerId' values={{ id: user.id }} components={BOLD} />
           {user.email ? ` · ${user.email}` : ''}
         </Typography>
       )}
@@ -92,12 +95,12 @@ const ManualDepositPanel = ({ note }: { note: string }) => {
         <Box sx={{ fontSize: '13px', color: 'var(--mui-palette-text-secondary, #64748b)', display: 'flex', flexDirection: 'column', gap: '4px' }}>
           {phone && (
             <span>
-              Điện thoại / Zalo: <strong>{phone}</strong>
+              <Trans i18nKey='recharge.manual.phone' values={{ phone }} components={BOLD} />
             </span>
           )}
           {email && (
             <span>
-              Email: <strong>{email}</strong>
+              <Trans i18nKey='recharge.manual.email' values={{ email }} components={BOLD} />
             </span>
           )}
         </Box>

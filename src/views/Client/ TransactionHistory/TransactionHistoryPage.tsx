@@ -22,6 +22,7 @@ import Chip from '@mui/material/Chip'
 import Pagination from '@mui/material/Pagination'
 
 import { useQuery } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
 
 import { formatDateTimeLocal } from '@/utils/formatDate'
 
@@ -29,6 +30,7 @@ import useAxiosAuth from '@/hocs/useAxiosAuth'
 import { useTienTe } from '@/app/contexts/TienTeContext'
 
 export default function TransactionHistoryPage() {
+  const { t, i18n } = useTranslation()
   const [columnFilters, setColumnFilters] = useState([])
   const [rowSelection, setRowSelection] = useState({}) // State để lưu các hàng được chọn
   const [sorting, setSorting] = useState([])
@@ -53,29 +55,29 @@ export default function TransactionHistoryPage() {
   const columns = useMemo(
     () => [
       {
-        header: 'Lịch sử giao dịch',
+        header: t('transactionHistory.col.history'),
         cell: ({ row }) => {
           const type = row.original?.type || ''
           const noidung = row.original?.noidung || ''
 
           const typeMap: Record<string, { label: string; color: 'success' | 'primary' | 'info' | 'error' | 'warning' | 'secondary'; text?: string }> = {
-            NAPTIEN: { label: 'Nạp', color: 'success', text: 'Nạp tiền thành công!' },
-            NAPTIEN_AUTO: { label: 'Nạp', color: 'success', text: 'Nạp tiền tự động' },
-            NAPTIEN_PAY2S: { label: 'Nạp', color: 'success', text: 'Nạp tiền tự động' },
-            NAPTIEN_MANUAL: { label: 'Nạp', color: 'success', text: 'Nạp tiền thủ công' },
-            TRUTIEN: { label: 'Tiêu', color: 'primary', text: 'Trừ tiền thành công!' },
-            BUY: { label: 'Mua', color: 'info' },
-            THANHTOAN: { label: 'Mua', color: 'info' },
-            THANHTOAN_V4: { label: 'Mua', color: 'info' },
-            GIAHAN: { label: 'Gia hạn', color: 'warning' },
-            GIAHAN_V4: { label: 'Gia hạn', color: 'warning' },
-            RENEWAL: { label: 'Gia hạn', color: 'warning' },
-            REFUND: { label: 'Hoàn', color: 'error' },
-            REFUND_PARTIAL: { label: 'Hoàn 1 phần', color: 'error' },
-            REFUND_FULL: { label: 'Hoàn tiền', color: 'error' },
-            REFUND_RENEWAL: { label: 'Hoàn GH', color: 'error' },
-            FAILED: { label: 'Lỗi', color: 'error' },
-            RUT_HOA_HONG_AFFILIATE: { label: 'Rút HH', color: 'secondary' },
+            NAPTIEN: { label: t('transactionHistory.type.topup'), color: 'success', text: t('transactionHistory.text.topupDone') },
+            NAPTIEN_AUTO: { label: t('transactionHistory.type.topup'), color: 'success', text: t('transactionHistory.text.topupAuto') },
+            NAPTIEN_PAY2S: { label: t('transactionHistory.type.topup'), color: 'success', text: t('transactionHistory.text.topupAuto') },
+            NAPTIEN_MANUAL: { label: t('transactionHistory.type.topup'), color: 'success', text: t('transactionHistory.text.topupManual') },
+            TRUTIEN: { label: t('transactionHistory.type.spend'), color: 'primary', text: t('transactionHistory.text.spendDone') },
+            BUY: { label: t('transactionHistory.type.buy'), color: 'info' },
+            THANHTOAN: { label: t('transactionHistory.type.buy'), color: 'info' },
+            THANHTOAN_V4: { label: t('transactionHistory.type.buy'), color: 'info' },
+            GIAHAN: { label: t('transactionHistory.type.renew'), color: 'warning' },
+            GIAHAN_V4: { label: t('transactionHistory.type.renew'), color: 'warning' },
+            RENEWAL: { label: t('transactionHistory.type.renew'), color: 'warning' },
+            REFUND: { label: t('transactionHistory.type.refund'), color: 'error' },
+            REFUND_PARTIAL: { label: t('transactionHistory.type.refundPartial'), color: 'error' },
+            REFUND_FULL: { label: t('transactionHistory.type.refundFull'), color: 'error' },
+            REFUND_RENEWAL: { label: t('transactionHistory.type.refundRenewal'), color: 'error' },
+            FAILED: { label: t('transactionHistory.type.failed'), color: 'error' },
+            RUT_HOA_HONG_AFFILIATE: { label: t('transactionHistory.type.withdrawCommission'), color: 'secondary' },
           }
 
           const cfg = typeMap[type] || { label: type || '?', color: 'secondary' as const }
@@ -91,7 +93,7 @@ export default function TransactionHistoryPage() {
       },
       {
         size: 100,
-        header: 'Số trước',
+        header: t('transactionHistory.col.before'),
         cell: ({ row }) => {
           return (
             <div>
@@ -102,7 +104,7 @@ export default function TransactionHistoryPage() {
       },
       {
         size: 100,
-        header: 'Số tiền',
+        header: t('transactionHistory.col.amount'),
         cell: ({ row }) => {
           return (
             <div>
@@ -113,7 +115,7 @@ export default function TransactionHistoryPage() {
       },
       {
         size: 100,
-        header: 'Số tiền sau',
+        header: t('transactionHistory.col.after'),
         cell: ({ row }) => {
           return (
             <div>
@@ -123,7 +125,7 @@ export default function TransactionHistoryPage() {
         }
       },
       {
-        header: 'Thời gian',
+        header: t('transactionHistory.col.time'),
         size: 100,
         cell: ({ row }) => {
           return (
@@ -137,7 +139,8 @@ export default function TransactionHistoryPage() {
         }
       }
     ],
-    [hien]
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [hien, i18n.language]
   )
 
   const table = useReactTable({
@@ -178,7 +181,7 @@ export default function TransactionHistoryPage() {
                 <List size={17} />
               </div>
               <div>
-                <h5 className='mb-0 font-semibold'>Lịch sử giao dịch</h5>
+                <h5 className='mb-0 font-semibold'>{t('transactionHistory.title')}</h5>
               </div>
             </div>
           </div>
@@ -207,7 +210,7 @@ export default function TransactionHistoryPage() {
                             <span></span>
                             <span></span>
                           </div>
-                          <p className='loading-text'>Đang tải dữ liệu...</p>
+                          <p className='loading-text'>{t('transactionHistory.table.loading')}</p>
                         </div>
                       </td>
                     </tr>
@@ -216,7 +219,7 @@ export default function TransactionHistoryPage() {
                       <td colSpan={columns.length} className='py-10 text-center'>
                         <div className='flex flex-col items-center justify-center'>
                           <Image src='/images/no-data.png' alt='No data' width={160} height={160} />
-                          <p className='mt-4 text-gray-500'>Không có dữ liệu</p>
+                          <p className='mt-4 text-gray-500'>{t('transactionHistory.table.noData')}</p>
                         </div>
                       </td>
                     </tr>
@@ -240,7 +243,7 @@ export default function TransactionHistoryPage() {
               <div className='pagination-wrapper'>
                 <div className='pagination-info'>
                   <div className='page-size-select'>
-                    <span className='text-sm text-gray'>Kích cỡ trang linh</span>
+                    <span className='text-sm text-gray'>{t('transactionHistory.table.pageSize')}</span>
                     <div className='page-size-select-wrapper'>
                       <select
                         value={table.getState().pagination.pageSize}
@@ -263,11 +266,9 @@ export default function TransactionHistoryPage() {
                   {/* --- Hiển thị số hàng trên trang hiện tại --- */}
                   <div>
                     {totalRows > 0 ? (
-                      <span>
-                        {startRow} - {endRow} của {totalRows} hàng
-                      </span>
+                      <span>{t('transactionHistory.table.rowsRange', { start: startRow, end: endRow, total: totalRows })}</span>
                     ) : (
-                      <span>Không có dữ liệu</span>
+                      <span>{t('transactionHistory.table.noData')}</span>
                     )}
                   </div>
                 </div>

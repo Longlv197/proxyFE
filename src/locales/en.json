@@ -1238,5 +1238,482 @@
     "rowsToExport": "{{n}} rows will be exported",
     "cancel": "Cancel",
     "export": "Export"
+  },
+  "recharge": {
+    "title": "Top up",
+    "methods": {
+      "bank_qr": "Bank transfer (QR)",
+      "binance_pay": "Binance Pay",
+      "usdt_bep20": "USDT / USDC (BEP20)",
+      "manual": "Contact admin to top up"
+    },
+    "noMethods": "Online top-up is not available yet. Please contact support to top up your balance.",
+    "transferName": {
+      "title": "Confirm your bank account name",
+      "intro": "Enter the full name of the bank account holder you will transfer from — <b>uppercase, without accents</b>. The system uses this name to confirm transactions automatically.",
+      "howTo": "How to find the account holder name:",
+      "step1": "Open your banking app (e.g. Vietcombank, MB Bank, Techcombank...)",
+      "step2": "Go to <b>Account</b> or <b>Personal information</b>",
+      "step3": "Find the <b>\"Account holder\"</b> line — usually in UPPERCASE without accents",
+      "step4": "Enter that exact name in the field below",
+      "exampleIntro": "Example: your banking app shows the account holder as",
+      "exampleEnter": "→ Enter in the field below: <b>NGUYEN VAN A</b> (full name, uppercase, no accents)",
+      "warning": "<b>Note:</b> The name must match the name shown when transferring. If it doesn't, the money won't be credited automatically. The name cannot be changed once saved.",
+      "placeholder": "Full name, e.g. NGUYEN VAN A",
+      "hint": "Enter your full name in uppercase without accents — the same as shown in your banking app when transferring.",
+      "confirm": "Confirm",
+      "saveError": "Failed to save transfer name."
+    },
+    "bank": {
+      "title": "Top up via bank transfer",
+      "step1Title": "Create QR code",
+      "step1Desc": "Enter the amount and create a QR below",
+      "step2Title": "Transfer",
+      "step2Desc": "Scan the QR or transfer using the details",
+      "step3Title": "Receive funds",
+      "step3Desc": "Funds are credited automatically in 1–5 minutes",
+      "important": "<b>Important:</b> Create the QR first, then transfer. Transfers not made via the QR won't be recognized automatically.",
+      "currentBalance": "Current balance",
+      "amountLabel": "Top-up amount",
+      "amountPlaceholder": "Enter amount",
+      "creatingQr": "Creating QR...",
+      "createQr": "Create payment QR code",
+      "verifyFirst": "Please complete the security check before creating a QR.",
+      "successToast": "Topped up {{amount}}đ successfully! Your balance has been updated.",
+      "successTitle": "Top-up successful!",
+      "successDesc": "Your balance has been updated. You can continue buying proxies.",
+      "timeLeft": "Time remaining",
+      "autoCheck": "Checking automatically every 5 seconds",
+      "bankName": "Bank",
+      "accountNumber": "Account number",
+      "accountName": "Account holder",
+      "transferContent": "Transfer content",
+      "noteExact": "Transfer the <b>exact amount</b> with the <b>exact content</b>.",
+      "noteWait": "Funds will be credited automatically in <b>1–5 minutes</b>. Please wait and don't leave this page.",
+      "noteSupport": "If funds aren't credited after 10 minutes, contact Admin or <link>create a support ticket</link>.",
+      "copyAll": "Copy all",
+      "cancel": "Cancel transaction",
+      "scanQr": "Scan to pay"
+    },
+    "tabs": {
+      "deposits": "Top-up history",
+      "transactions": "Transaction history"
+    },
+    "deposits": {
+      "colAmount": "Amount",
+      "colCode": "Txn code",
+      "colDesc": "Description",
+      "colStatus": "Status",
+      "colDate": "Date",
+      "success": "Success",
+      "pending": "Pending",
+      "failed": "Failed",
+      "delete": "Delete transaction"
+    },
+    "transactions": {
+      "colHistory": "Transaction history",
+      "colBefore": "Before",
+      "colAmount": "Amount",
+      "colAfter": "After",
+      "colTime": "Time",
+      "topup": "Top up",
+      "topupDone": "Top-up successful!",
+      "spend": "Spend",
+      "spendDone": "Deduction successful!",
+      "buy": "Buy",
+      "refund": "Refund"
+    },
+    "table": {
+      "loading": "Loading data...",
+      "noData": "No data",
+      "perPage": "Rows per page",
+      "rowsRange": "{{start}} - {{end}} of {{total}} rows"
+    },
+    "binance": {
+      "title": "Top up via Binance Pay",
+      "copy": "Copy",
+      "status": {
+        "open": "Awaiting transfer",
+        "expired": "Rate lock expired",
+        "mismatch": "Amount mismatch — transaction ID needed",
+        "completed": "Credited",
+        "cancelled": "Cancelled"
+      },
+      "credited": "Credited {{amount}}đ to your wallet.",
+      "requestReceived": "Request received, awaiting admin approval.",
+      "sendFailed": "Could not send request.",
+      "txGuide": "Open Binance → <b>Transaction history</b> → select the transfer → copy the <b>transaction ID</b>. We verify it directly with Binance and credit the exact amount you sent. Each bill can only be confirmed once.",
+      "txLabel": "Binance transaction ID",
+      "txPlaceholder": "e.g. M_P_71505104267788288",
+      "checking": "Checking…",
+      "confirm": "Confirm",
+      "wanted": "Requested",
+      "received": "Received",
+      "excess": "over",
+      "short": "short",
+      "credit": "Credited",
+      "txId": "Binance transaction ID:",
+      "creditedAt": " · credited at {{time}}",
+      "bill": "Bill {{code}}",
+      "createdAt": "created at {{time}}",
+      "close": "Close",
+      "step1": "1. Open the Binance app → <b>Pay</b> → <b>Send</b> to:",
+      "noPayId": "Contact support to get the receiving Pay ID.",
+      "receiverName": "Recipient name shown in the app: <b>{{name}}</b> — don't transfer if the name is different.",
+      "step2": "2. Send the EXACT amount:",
+      "amount": "Amount",
+      "rateInfo": "= {{vnd}}đ (rate {{rate}}đ/USDT). Only <b>USDT</b> is accepted.",
+      "step3": "3. In the <b>Note</b> field, enter exactly:",
+      "note": "Note",
+      "waiting": "Waiting for funds — this page updates automatically. Rate locked for <b>{{time}}</b>.",
+      "expired": "The rate lock for this bill has expired. If you already sent funds, payments arriving within 24 hours are still credited at the current rate. Otherwise, please create a new bill.",
+      "scanInApp": "Scan in the Binance app",
+      "mismatch": "Funds arrived but <b>differ from the bill amount</b>",
+      "mismatchDetail": " (bill {{wanted}} USDT, received {{received}} {{coin}})",
+      "mismatchAction": ". Paste the Binance transaction ID to confirm — we'll credit the exact amount you sent.",
+      "completed": "Credited to your wallet",
+      "completedAt": " at {{time}}",
+      "extraPayment": "Another payment with this bill code arrived — each bill is processed only once, so that payment is awaiting admin approval.",
+      "forgotNote": "Sent funds but forgot or mistyped the note?",
+      "cancelBill": "Cancel bill",
+      "createError": "Could not create bill.",
+      "createIntro": "Enter the USDT amount to create a bill. Each bill has its own code to use as the transfer note.",
+      "usdtLabel": "USDT amount",
+      "rateHelper": "Rate {{rate}}đ/USDT",
+      "minHelper": " · minimum {{min}} USDT",
+      "createBill": "Create top-up bill",
+      "yourBills": "Your bills",
+      "newBill": "New bill",
+      "receivedShort": "received {{amount}} {{coin}} → +{{vnd}}đ",
+      "noBill": "Sent funds without creating a bill?",
+      "enterTx": "Enter Binance transaction ID",
+      "noBillGuide": "Binance → <b>Transaction history</b> → select the transfer → copy the <b>transaction ID</b>. Only the sender has this ID.",
+      "txShortLabel": "Transaction ID",
+      "checkAndCredit": "Check and credit",
+      "yourRequests": "Your requests",
+      "reqCredited": "credited",
+      "reqRejected": "rejected",
+      "reqPending": "pending approval"
+    },
+    "manual": {
+      "title": "Contact admin to top up",
+      "defaultNote": "Message the admin via one of the channels below with your customer ID and the amount you want to top up. The admin will guide you through the transfer and credit your account.",
+      "customerId": "Your customer ID: <b>{{id}}</b>",
+      "phone": "Phone / Zalo: <b>{{phone}}</b>",
+      "email": "Email: <b>{{email}}</b>"
+    }
+  },
+  "transactionHistory": {
+    "title": "Transaction history",
+    "col": {
+      "history": "Transaction",
+      "before": "Before",
+      "amount": "Amount",
+      "after": "After",
+      "time": "Time"
+    },
+    "type": {
+      "topup": "Top up",
+      "spend": "Spend",
+      "buy": "Buy",
+      "renew": "Renew",
+      "refund": "Refund",
+      "refundPartial": "Partial refund",
+      "refundFull": "Full refund",
+      "refundRenewal": "Renewal refund",
+      "failed": "Failed",
+      "withdrawCommission": "Commission withdrawal"
+    },
+    "text": {
+      "topupDone": "Top-up successful!",
+      "topupAuto": "Automatic top-up",
+      "topupManual": "Manual top-up",
+      "spendDone": "Deduction successful!"
+    },
+    "table": {
+      "loading": "Loading data...",
+      "noData": "No data",
+      "pageSize": "Rows per page",
+      "rowsRange": "{{start}} - {{end}} of {{total}} rows"
+    }
+  },
+  "affiliate": {
+    "monthIncome": "Income this month",
+    "totalIncome": "Total income",
+    "affiliateBalance": "Affiliate balance",
+    "withdrawNotSupported": "Withdrawal not supported yet",
+    "referralCommission": "Referral commission",
+    "withdrawalHistory": "Withdrawal history",
+    "referralLink": "Referral link",
+    "yourReferralCode": "Your referral code",
+    "referralLinkPlaceholder": "Referral link",
+    "copied": "Copied!",
+    "commissionHistory": "Commission history",
+    "paid": "Paid",
+    "unpaid": "Unpaid",
+    "unknown": "Unknown",
+    "colDate": "Date",
+    "colEmail": "Email",
+    "colTotalDeposit": "Total deposits",
+    "colTotalTransactions": "Total transactions",
+    "colAmount": "Amount",
+    "loading": "Loading data...",
+    "noData": "No data"
+  },
+  "partnerPage": {
+    "title": "Partners",
+    "empty": "No partners yet.",
+    "visit": "Visit partner website"
+  },
+  "apiDocs": {
+    "copy": "Copy",
+    "copied": "Copied!",
+    "common": {
+      "name": "Name",
+      "type": "Type",
+      "desc": "Description",
+      "required": "Required",
+      "optional": "Optional",
+      "parameters": "Parameters",
+      "responses": "Responses",
+      "noData": "No data",
+      "response": "Response",
+      "error": "Error",
+      "notes": "Note"
+    },
+    "run": {
+      "calling": "Calling...",
+      "tryIt": "Try it",
+      "loginToTry": "Log in to try it"
+    },
+    "start": {
+      "title": "API Documentation",
+      "subtitle": "Buy and manage proxies through the REST API",
+      "auth": "Authentication",
+      "authDesc": "Send the <c>X-API-Key</c> header with every request.",
+      "getKey": "Log in and open <b>Profile</b> to get your API Key.",
+      "flow": "Workflow",
+      "step1": "Browse products",
+      "step2": "Buy proxies",
+      "step3": "Check the order",
+      "step4": "Use the proxy",
+      "pickEndpoint": "Pick an endpoint in the left sidebar to see details."
+    },
+    "sidebar": {
+      "start": "Getting started",
+      "buyProxy": "Buy Proxy"
+    },
+    "cat": {
+      "proxy": "Proxy",
+      "order": "Orders",
+      "account": "Account"
+    },
+    "statusLabel": {
+      "autoRotate": "200 AUTO-ROTATING"
+    },
+    "spec": {
+      "type": "Type",
+      "rotating": "Rotating",
+      "static": "Static",
+      "country": "Country",
+      "protocol": "Protocol",
+      "rotateEvery": "Rotates every",
+      "poolIps": "{{n}} IPs",
+      "quantity": "Quantity"
+    },
+    "buy": {
+      "title": "Buy Proxy",
+      "intro": "Create a proxy order. Call <c>GET /products</c> to get the product list and the matching <c>product_code</c>.",
+      "p": {
+        "product_code": "Product code — from GET /products",
+        "quantity": "Number of proxies (default: 1)",
+        "duration": "Number of days — depends on the product",
+        "protocol": "http or socks5 (default: http)",
+        "custom_fields": "Product-specific options (if any). See details below.",
+        "external_ref": "Reference code to prevent duplicate orders",
+        "ip_whitelist": "IP whitelist (max 10)"
+      },
+      "tryProduct": "Try a specific product",
+      "lookupHint": "Enter a <c>product_code</c> or <c>ID</c> to see detailed parameters and a sample request.",
+      "placeholder": "E.g. B-static-ipv4-vn-datacenter or 28",
+      "view": "View",
+      "quickPick": "or pick one:",
+      "choose": "— Select a product —",
+      "notFound": "Product <c>{{code}}</c> not found. Call <c>GET /products</c> to see the list.",
+      "customIntro": "This product has its own options — send them in <c>custom_fields</c>:",
+      "requiredMark": "(required)",
+      "values": "Values: {{list}}",
+      "empty": "Enter a product_code or pick a product to see a sample request"
+    },
+    "builder": {
+      "quantity": "Quantity",
+      "duration": "Duration",
+      "durationOption": "{{days}} days — {{price}}đ/proxy",
+      "protocol": "Protocol",
+      "total": "Total",
+      "itemsDesc": "<b>items[]</b> — the proxies in the order.",
+      "keyDesc": "<c>key</c>: internal ID used to manage the proxy (update IP whitelist, rotate IP).",
+      "statusDesc": "<c>status</c>: <b>0</b>=Active, <b>1</b>=Disabled, <b>2</b>=Expired, <b>3</b>=Waiting for supplier (no proxy yet).",
+      "proxyDesc": "<c>proxy</c>: <c>null</c> when status=3 (delivered later). Call <c>GET /orders/{order_code}</c> again after a few seconds to get it.",
+      "whitelistDesc": "<c>ip_whitelist</c>: IPs set at purchase. Update via <c>POST /update-ip-whitelist</c>."
+    },
+    "ep": {
+      "get-new-proxy": {
+        "title": "Get New Rotating Proxy",
+        "desc": "Get the current proxy from cache (READ-ONLY, does not rotate the IP). second = seconds until the next rotation (cooldown or auto interval). real_ip = the real exit IP. New orders not yet activated return NO_PROXY_DATA; call /proxies/rotate-ip to get the first proxy.",
+        "p": {
+          "key": "API Key of the rotating proxy order",
+          "with_exit_ip": "Set to 1 to check the real exit IP in use and return it in real_ip. Off by default because the check takes 1-3 seconds. The result is cached for 15 seconds; for proxies that change IP on every connection, it is only the IP at the time of the check. If the check fails, the proxy is still returned as normal without an error."
+        }
+      },
+      "get-current-proxy": {
+        "title": "Get Current Proxy",
+        "desc": "Get the current proxy (alias of /proxies/new, READ-ONLY). second = seconds until the next rotation. real_ip = the real exit IP. For auto-rotating products, this is how to get the exit IP: call it with with_exit_ip=1.",
+        "p": {
+          "key": "API Key of the rotating proxy order",
+          "with_exit_ip": "Set to 1 to check the real exit IP in use and return it in real_ip. Off by default because the check takes 1-3 seconds. The result is cached for 15 seconds; for proxies that change IP on every connection, it is only the IP at the time of the check. If the check fails, the proxy is still returned as normal without an error."
+        }
+      },
+      "rotate-ip": {
+        "title": "Rotate Proxy IP",
+        "desc": "Rotate now — switch to a new IP. There is a minimum cooldown per product (default 60 seconds); during the cooldown the CURRENT proxy is returned with second = seconds left (IP unchanged). Field real_ip = the real exit IP. ⚠️ AUTO-ROTATING products cannot rotate on demand: the rotation interval is fixed at purchase, so this endpoint returns HTTP 200 with rotatable=false + the current proxy, does NOT change the IP and does NOT start a cooldown. Check rotatable before treating the rotation as done; to see the exit IP use /proxies/current?with_exit_ip=1.",
+        "p": {
+          "key": "API Key (rotating proxy order key). Can be sent in the body or the query.",
+          "with_exit_ip": "Set to 1 to also return the exit IP in real_ip. Useful for auto-rotating products. See /proxies/current for details."
+        }
+      },
+      "update-ip-whitelist": {
+        "title": "Update IP Whitelist",
+        "desc": "Update the list of IPs allowed to use the proxy. Accepts both POST and PUT. The key is sent in the body (not exposed in server logs). For proxies with auth_type=ip_whitelist. The key comes from the /buy-proxy response items[].key.",
+        "notes": "The old endpoints PUT /reseller/order-items/{key}/ip-whitelist and PUT /proxies/{key}/ip-whitelist (key in the URL) still work with this same response format, but are not recommended — the key may be exposed in server logs.",
+        "p": {
+          "key": "Internal key of the proxy item (from the /buy-proxy response)",
+          "ip_whitelist": "List of IPs (max 10, each a valid IPv4/IPv6)"
+        }
+      },
+      "get-products": {
+        "title": "Product List",
+        "desc": "Get the list of proxy products available to buy, with prices. In price_by_duration: key = number of days, value = price (VND)."
+      },
+      "get-orders": {
+        "title": "Order List",
+        "desc": "Get your orders (paginated).",
+        "p": {
+          "status": "Filter by status: pending, processing, in_use, expired, failed",
+          "per_page": "Results per page (default 20)",
+          "page": "Page number"
+        }
+      },
+      "get-order-detail": {
+        "title": "Order Details",
+        "desc": "Get order details. When the order is in_use, the response includes the proxy list.",
+        "p": {
+          "order_code": "Order code (path param, passed in the URL)"
+        }
+      },
+      "check-balance": {
+        "title": "Check Balance",
+        "desc": "Get the current account balance."
+      },
+      "get-transactions": {
+        "title": "Transaction History",
+        "desc": "Get transaction history (top-ups, payments, refunds...).",
+        "p": {
+          "type": "Filter by transaction type",
+          "per_page": "Results per page (default 20)"
+        }
+      }
+    }
+  },
+  "supportTickets": {
+    "pageTitle": "Support",
+    "title": "Support Tickets",
+    "count": "{{n}} tickets",
+    "create": "New ticket",
+    "col": {
+      "code": "Ticket code",
+      "type": "Type",
+      "ref": "Reference",
+      "content": "Message",
+      "status": "Status",
+      "created": "Created",
+      "detail": "Details"
+    },
+    "viewDetail": "View details",
+    "depositRef": "Top-up #{{id}}",
+    "loading": "Loading data...",
+    "empty": "No tickets yet",
+    "status": {
+      "0": "Pending",
+      "1": "Processing",
+      "2": "Resolved",
+      "3": "Closed",
+      "4": "Rejected",
+      "unknown": "Unknown"
+    },
+    "type": {
+      "deposit": "Top-up",
+      "proxy": "Proxy",
+      "account": "Account",
+      "other": "Other",
+      "partial_proxy": "Missing proxies",
+      "proxy_issue": "Proxy issue",
+      "refund_request": "Refund request"
+    },
+    "form": {
+      "title": "Create a support request",
+      "typeLabel": "Request type",
+      "depositLabel": "Select top-up *",
+      "depositChoose": "— Select a top-up —",
+      "depositDone": "Successful",
+      "depositPending": "Pending",
+      "depositHint": "Select the failed top-up so the admin can verify it faster. Add details in the message below.",
+      "orderLabel": "Related order (optional)",
+      "orderNone": "— None —",
+      "qty": "Qty: {{n}}",
+      "messageLabel": "Detailed description *",
+      "placeholderDeposit": "E.g. I transferred 100,000đ at 10:30 on 21/03 but my balance has not been credited...",
+      "placeholder": "Describe the problem in detail...",
+      "imageLabel": "Attached image (optional)",
+      "chooseImage": "Choose image (max 2MB)",
+      "cancel": "Cancel",
+      "sending": "Sending...",
+      "submit": "Send request",
+      "success": "Ticket created!",
+      "errMessage": "Please enter a description",
+      "errDeposit": "Please select the related top-up",
+      "errGeneric": "Something went wrong"
+    },
+    "image": {
+      "errType": "Only PNG, JPG, GIF and WebP images are accepted",
+      "errSize": "Image must be 2MB or smaller"
+    },
+    "detail": {
+      "deposit": "Top-up:",
+      "order": "Order:",
+      "you": "You",
+      "admin": "Admin",
+      "user": "User",
+      "replyPlaceholder": "Write a reply...",
+      "attach": "Attach image",
+      "replyError": "Failed to send reply",
+      "closed": {
+        "2": "This ticket has been resolved — no more replies can be added.",
+        "3": "This ticket is closed — no more replies can be added.",
+        "4": "This ticket was rejected — no more replies can be added."
+      }
+    }
+  },
+  "contactPage": {
+    "workingHours": "Working hours",
+    "monToSat": "Monday - Saturday",
+    "sunday": "Sunday",
+    "techSupport": "Technical support",
+    "supportDefault": "24/7 support via Telegram & Zalo",
+    "responseTime": "Response within 5-10 minutes",
+    "contactInfo": "Contact information",
+    "phone": "Phone:",
+    "email": "Email:",
+    "address": "Address:"
   }
 }

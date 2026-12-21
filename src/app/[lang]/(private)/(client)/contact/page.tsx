@@ -2,9 +2,12 @@
 
 import Image from 'next/image'
 
+import { useTranslation } from 'react-i18next'
+
 import { useBranding } from '@/app/contexts/BrandingContext'
 
 export default function Contact() {
+  const { t } = useTranslation()
   const branding = useBranding()
 
   const phone = branding.organization_phone || ''
@@ -31,6 +34,8 @@ export default function Contact() {
     <div className='min-h-screen'>
       <div className='max-w-6xl mx-auto px-4 py-16 sm:px-6 lg:px-8'>
         {/* Social links */}
+        {/* Không có mạng xã hội nào → bỏ hẳn khối lưới (trước để lại khoảng trống) */}
+        {socialLinks.length > 0 && (
         <div className='grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-6 mb-12'>
           {socialLinks.map((link, i) => {
             const config = platformConfig[link.platform] || { image: '', displayValue: link.platform }
@@ -54,13 +59,14 @@ export default function Contact() {
             )
           })}
         </div>
+        )}
 
         {/* Giờ làm việc + Hỗ trợ */}
         <div className='grid grid-cols-1 md:grid-cols-2 gap-6 mb-12'>
           <div className='bg-white rounded-2xl p-6 shadow-md border border-gray-100'>
             <h3 className='text-xl font-bold text-gray-800 mb-4 flex items-center gap-2'>
               <div className='w-2 h-2 rounded-full bg-green-500' />
-              Giờ làm việc
+              {t('contactPage.workingHours')}
             </h3>
             <div className='space-y-3 text-gray-700'>
               {workingHours ? (
@@ -68,12 +74,12 @@ export default function Contact() {
               ) : (
                 <>
                   <div className='flex justify-between items-center'>
-                    <span>Thứ 2 - Thứ 7</span>
+                    <span>{t('contactPage.monToSat')}</span>
                     <span className='font-semibold' style={{ color: ph }}>8:00 - 22:00</span>
                   </div>
                   <div className='h-px bg-gray-200' />
                   <div className='flex justify-between items-center'>
-                    <span>Chủ nhật</span>
+                    <span>{t('contactPage.sunday')}</span>
                     <span className='font-semibold' style={{ color: ph }}>9:00 - 20:00</span>
                   </div>
                 </>
@@ -84,12 +90,12 @@ export default function Contact() {
           <div className='bg-white rounded-2xl p-6 shadow-md border border-gray-100'>
             <h3 className='text-xl font-bold text-gray-800 mb-4 flex items-center gap-2'>
               <div className='w-2 h-2 rounded-full bg-blue-500' />
-              Hỗ trợ kỹ thuật
+              {t('contactPage.techSupport')}
             </h3>
             <div className='space-y-3 text-gray-700'>
-              <p>{branding.support_contact || 'Hỗ trợ 24/7 qua Telegram & Zalo'}</p>
+              <p>{branding.support_contact || t('contactPage.supportDefault')}</p>
               <div className='h-px bg-gray-200' />
-              <p className='font-semibold text-green-600'>Phản hồi trong vòng 5-10 phút</p>
+              <p className='font-semibold text-green-600'>{t('contactPage.responseTime')}</p>
             </div>
           </div>
         </div>
@@ -99,12 +105,30 @@ export default function Contact() {
           <div className='bg-white rounded-2xl p-6 shadow-md border border-gray-100'>
             <h3 className='text-xl font-bold text-gray-800 mb-4 flex items-center gap-2'>
               <div className='w-2 h-2 rounded-full' style={{ background: ph }} />
-              Thông tin liên hệ
+              {t('contactPage.contactInfo')}
             </h3>
             <div className='space-y-2 text-gray-700'>
-              {phone && <p>Điện thoại: <strong>{phone}</strong></p>}
-              {email && <p>Email: <strong>{email}</strong></p>}
-              {address && <p>Địa chỉ: <strong>{address}</strong></p>}
+              {phone && (
+                <p>
+                  {t('contactPage.phone')}{' '}
+                  <a href={`tel:${phone.replace(/[^\d+]/g, '')}`}>
+                    <strong>{phone}</strong>
+                  </a>
+                </p>
+              )}
+              {email && (
+                <p>
+                  {t('contactPage.email')}{' '}
+                  <a href={`mailto:${email}`}>
+                    <strong>{email}</strong>
+                  </a>
+                </p>
+              )}
+              {address && (
+                <p>
+                  {t('contactPage.address')} <strong>{address}</strong>
+                </p>
+              )}
             </div>
           </div>
         )}

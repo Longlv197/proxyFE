@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 
 import { Alert, Box, Button, Chip, CircularProgress, TextField, Typography } from '@mui/material'
 import { CheckCircle2, Clock, Copy, HelpCircle, Plus, XCircle } from 'lucide-react'
+import { Trans, useTranslation } from 'react-i18next'
 
 import { useCopy } from '@/app/hooks/useCopy'
 import { useBinanceClaims, useXinNhanKhoan } from '@/hooks/apis/useBinanceClaims'
@@ -26,28 +27,36 @@ const khung = {
   padding: '20px'
 }
 
-/** Một dòng "nhãn: giá trị [sao chép]" — khách phải chép CHÍNH XÁC Pay ID, số tiền, ghi chú. */
-const DongSaoChep = ({ nhan, giaTri, onCopy }: { nhan: string; giaTri: string; onCopy: () => void }) => (
-  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
-    <Typography sx={{ fontSize: 13, color: 'text.secondary', minWidth: 110 }}>{nhan}</Typography>
-    <Box
-      component='code'
-      sx={{ px: 1, py: 0.25, borderRadius: '6px', fontWeight: 700, fontSize: 14, background: 'var(--mui-palette-action-hover, rgba(0,0,0,0.06))' }}
-    >
-      {giaTri}
-    </Box>
-    <Button size='small' startIcon={<Copy size={13} />} onClick={onCopy} sx={{ textTransform: 'none', minWidth: 0 }}>
-      Sao chép
-    </Button>
-  </Box>
-)
+// Thẻ <b> trong bản dịch → chữ đậm (dùng cho <Trans>)
+const BOLD = { b: <strong /> }
 
-const NHAN_TRANG_THAI: Record<BillNapBinance['trang_thai'], { nhan: string; mau: 'default' | 'info' | 'warning' | 'success' | 'error' }> = {
-  open: { nhan: 'Chờ chuyển tiền', mau: 'info' },
-  expired: { nhan: 'Quá hạn giữ tỷ giá', mau: 'default' },
-  mismatch: { nhan: 'Lệch số tiền — cần mã giao dịch', mau: 'warning' },
-  completed: { nhan: 'Đã cộng tiền', mau: 'success' },
-  cancelled: { nhan: 'Đã huỷ', mau: 'default' }
+/** Một dòng "nhãn: giá trị [sao chép]" — khách phải chép CHÍNH XÁC Pay ID, số tiền, ghi chú. */
+const DongSaoChep = ({ nhan, giaTri, onCopy }: { nhan: string; giaTri: string; onCopy: () => void }) => {
+  const { t } = useTranslation()
+
+  return (
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+      <Typography sx={{ fontSize: 13, color: 'text.secondary', minWidth: 110 }}>{nhan}</Typography>
+      <Box
+        component='code'
+        sx={{ px: 1, py: 0.25, borderRadius: '6px', fontWeight: 700, fontSize: 14, background: 'var(--mui-palette-action-hover, rgba(0,0,0,0.06))' }}
+      >
+        {giaTri}
+      </Box>
+      <Button size='small' startIcon={<Copy size={13} />} onClick={onCopy} sx={{ textTransform: 'none', minWidth: 0 }}>
+        {t('recharge.binance.copy')}
+      </Button>
+    </Box>
+  )
+}
+
+// Nhãn dịch qua i18n: recharge.binance.status.<trạng thái>
+const NHAN_TRANG_THAI: Record<BillNapBinance['trang_thai'], { mau: 'default' | 'info' | 'warning' | 'success' | 'error' }> = {
+  open: { mau: 'info' },
+  expired: { mau: 'default' },
+  mismatch: { mau: 'warning' },
+  completed: { mau: 'success' },
+  cancelled: { mau: 'default' }
 }
 
 const useDemNguoc = (hetHan: string | null, chay: boolean) => {
@@ -68,6 +77,7 @@ const useDemNguoc = (hetHan: string | null, chay: boolean) => {
 
 /** Ô dán mã giao dịch cho MỘT bill (lệch số tiền / quên ghi chú). */
 const ODanMa = ({ bill }: { bill: BillNapBinance }) => {
+  const { t } = useTranslation()
   const [ma, setMa] = useState('')
   const [kq, setKq] = useState<{ ok: boolean; loi?: boolean; text: string } | null>(null)
   const xacNhan = useXacNhanBill()
@@ -85,11 +95,11 @@ const ODanMa = ({ bill }: { bill: BillNapBinance }) => {
           setKq({
             ok: !!res?.da_cong,
             text: res?.da_cong
-              ? `Đã cộng ${vnd(res?.so_tien_vnd ?? 0)}đ vào ví của bạn.`
-              : res?.message ?? 'Đã nhận yêu cầu, chờ admin duyệt.'
+              ? t('recharge.binance.credited', { amount: vnd(res?.so_tien_vnd ?? 0) })
+              : res?.message ?? t('recharge.binance.requestReceived')
           })
         },
-        onError: (e: any) => setKq({ ok: false, loi: true, text: e?.response?.data?.message ?? 'Không gửi được yêu cầu.' })
+        onError: (e: any) => setKq({ ok: false, loi: true, text: e?.response?.data?.message ?? t('recharge.binance.sendFailed') })
       }
     )
   }
@@ -97,21 +107,20 @@ const ODanMa = ({ bill }: { bill: BillNapBinance }) => {
   return (
     <Box sx={{ mt: 1.5 }}>
       <Typography sx={{ fontSize: 12, color: 'text.secondary', mb: 1 }}>
-        Mở Binance → <strong>Lịch sử giao dịch</strong> → chọn lệnh chuyển tiền → sao chép <strong>mã giao dịch</strong>. Chúng tôi
-        đối chiếu trực tiếp với Binance và cộng đúng số tiền bạn đã chuyển. Mỗi bill chỉ xác nhận được một lần.
+        <Trans i18nKey='recharge.binance.txGuide' components={BOLD} />
       </Typography>
       <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
         <TextField
           size='small'
-          label='Mã giao dịch Binance'
-          placeholder='Ví dụ: M_P_71505104267788288'
+          label={t('recharge.binance.txLabel')}
+          placeholder={t('recharge.binance.txPlaceholder')}
           value={ma}
           onChange={e => setMa(e.target.value)}
           onKeyDown={e => e.key === 'Enter' && gui()}
           sx={{ flex: 1, minWidth: 220, '& input': { fontFamily: 'monospace' } }}
         />
         <Button variant='contained' disabled={!ma.trim() || xacNhan.isPending} onClick={gui} sx={{ textTransform: 'none' }}>
-          {xacNhan.isPending ? 'Đang kiểm tra…' : 'Xác nhận'}
+          {xacNhan.isPending ? t('recharge.binance.checking') : t('recharge.binance.confirm')}
         </Button>
       </Box>
       {kq && (
@@ -125,6 +134,7 @@ const ODanMa = ({ bill }: { bill: BillNapBinance }) => {
 
 /** Ba con số của bill: muốn nạp · coin thực nhận · thực cộng. */
 const BaConSo = ({ bill }: { bill: BillNapBinance }) => {
+  const { t } = useTranslation()
   const k = bill.da_cong
 
   if (!k) return null
@@ -133,30 +143,30 @@ const BaConSo = ({ bill }: { bill: BillNapBinance }) => {
   return (
     <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: 1.5, mt: 1, width: '100%', wordBreak: 'break-word' }}>
       <Box>
-        <Typography sx={{ fontSize: 12, color: 'text.secondary' }}>Muốn nạp</Typography>
+        <Typography sx={{ fontSize: 12, color: 'text.secondary' }}>{t('recharge.binance.wanted')}</Typography>
         <Typography sx={{ fontWeight: 700 }}>{bill.usdt_muon_nap} USDT</Typography>
       </Box>
       <Box>
-        <Typography sx={{ fontSize: 12, color: 'text.secondary' }}>Thực nhận</Typography>
+        <Typography sx={{ fontSize: 12, color: 'text.secondary' }}>{t('recharge.binance.received')}</Typography>
         <Typography sx={{ fontWeight: 700 }}>
           {k.so_coin_nhan} {k.coin}
           {chenh !== 0 && (
             <Typography component='span' sx={{ fontSize: 12, ml: 0.5, color: chenh > 0 ? 'success.main' : 'warning.main' }}>
-              ({chenh > 0 ? 'thừa' : 'thiếu'} {Math.abs(chenh)})
+              ({chenh > 0 ? t('recharge.binance.excess') : t('recharge.binance.short')} {Math.abs(chenh)})
             </Typography>
           )}
         </Typography>
       </Box>
       <Box>
-        <Typography sx={{ fontSize: 12, color: 'text.secondary' }}>Thực cộng</Typography>
+        <Typography sx={{ fontSize: 12, color: 'text.secondary' }}>{t('recharge.binance.credit')}</Typography>
         <Typography sx={{ fontWeight: 700 }}>
           {k.usdt_quy_doi} USDT × {vnd(k.ty_gia)} = {vnd(k.vnd_da_cong ?? 0)}đ
         </Typography>
       </Box>
       <Box sx={{ gridColumn: '1 / -1' }}>
         <Typography sx={{ fontSize: 12, color: 'text.secondary' }}>
-          Mã giao dịch Binance: <code>{k.transaction_id}</code>
-          {k.luc_cong && ` · cộng lúc ${k.luc_cong}`}
+          {t('recharge.binance.txId')} <code>{k.transaction_id}</code>
+          {k.luc_cong && t('recharge.binance.creditedAt', { time: k.luc_cong })}
         </Typography>
       </Box>
     </Box>
@@ -164,6 +174,7 @@ const BaConSo = ({ bill }: { bill: BillNapBinance }) => {
 }
 
 const TheBill = ({ bill, receiver, onDong }: { bill: BillNapBinance; receiver?: BinanceReceiver; onDong: () => void }) => {
+  const { t } = useTranslation()
   const [, copy] = useCopy()
   const huy = useHuyBill()
   const [moDanMa, setMoDanMa] = useState(false)
@@ -177,12 +188,12 @@ const TheBill = ({ bill, receiver, onDong }: { bill: BillNapBinance; receiver?: 
   return (
     <Box sx={{ border: '1px solid var(--mui-palette-divider)', borderRadius: '10px', p: 2, mb: 2 }}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap', mb: 1.5 }}>
-        <Typography sx={{ fontWeight: 700 }}>Bill {bill.code}</Typography>
-        <Chip size='small' label={tt.nhan} color={tt.mau} />
-        <Typography sx={{ fontSize: 12, color: 'text.secondary' }}>tạo lúc {bill.tao_luc}</Typography>
+        <Typography sx={{ fontWeight: 700 }}>{t('recharge.binance.bill', { code: bill.code })}</Typography>
+        <Chip size='small' label={t(`recharge.binance.status.${bill.trang_thai}`)} color={tt.mau} />
+        <Typography sx={{ fontSize: 12, color: 'text.secondary' }}>{t('recharge.binance.createdAt', { time: bill.tao_luc })}</Typography>
         <Box sx={{ flex: 1 }} />
         <Button size='small' onClick={onDong} sx={{ textTransform: 'none' }}>
-          Đóng
+          {t('recharge.binance.close')}
         </Button>
       </Box>
 
@@ -190,38 +201,41 @@ const TheBill = ({ bill, receiver, onDong }: { bill: BillNapBinance; receiver?: 
         <Box sx={{ display: 'flex', gap: 2.5, flexWrap: 'wrap', alignItems: 'flex-start' }}>
           <Box sx={{ flex: 1, minWidth: 260, display: 'flex', flexDirection: 'column', gap: 1.25 }}>
             <Typography sx={{ fontSize: 13, fontWeight: 600 }}>
-              1. Mở app Binance → <strong>Pay</strong> → <strong>Gửi</strong> tới:
+              <Trans i18nKey='recharge.binance.step1' components={BOLD} />
             </Typography>
             {receiver?.pay_id ? (
               <DongSaoChep nhan='Pay ID / Binance ID' giaTri={receiver.pay_id} onCopy={() => copy(receiver.pay_id)} />
             ) : (
-              <Typography sx={{ fontSize: 13, color: 'text.secondary' }}>Liên hệ hỗ trợ để nhận Pay ID tài khoản nhận tiền.</Typography>
+              <Typography sx={{ fontSize: 13, color: 'text.secondary' }}>{t('recharge.binance.noPayId')}</Typography>
             )}
             {receiver?.name && (
               <Typography sx={{ fontSize: 13 }}>
-                Tên người nhận hiện trên app: <strong>{receiver.name}</strong> — sai tên thì đừng chuyển.
+                <Trans i18nKey='recharge.binance.receiverName' values={{ name: receiver.name }} components={BOLD} />
               </Typography>
             )}
 
-            <Typography sx={{ fontSize: 13, fontWeight: 600, mt: 0.5 }}>2. Chuyển ĐÚNG số tiền:</Typography>
-            <DongSaoChep nhan='Số tiền' giaTri={`${bill.usdt_muon_nap} USDT`} onCopy={() => copy(bill.usdt_muon_nap)} />
+            <Typography sx={{ fontSize: 13, fontWeight: 600, mt: 0.5 }}>{t('recharge.binance.step2')}</Typography>
+            <DongSaoChep nhan={t('recharge.binance.amount')} giaTri={`${bill.usdt_muon_nap} USDT`} onCopy={() => copy(bill.usdt_muon_nap)} />
             <Typography sx={{ fontSize: 12, color: 'text.secondary' }}>
-              = {vnd(bill.vnd_du_kien)}đ (tỷ giá {vnd(bill.ty_gia)}đ/USDT). Chỉ nhận <strong>USDT</strong>.
+              <Trans
+                i18nKey='recharge.binance.rateInfo'
+                values={{ vnd: vnd(bill.vnd_du_kien), rate: vnd(bill.ty_gia) }}
+                components={BOLD}
+              />
             </Typography>
 
             <Typography sx={{ fontSize: 13, fontWeight: 600, mt: 0.5 }}>
-              3. Ở ô <strong>Ghi chú</strong>, điền chính xác:
+              <Trans i18nKey='recharge.binance.step3' components={BOLD} />
             </Typography>
-            <DongSaoChep nhan='Ghi chú' giaTri={bill.ghi_chu} onCopy={() => copy(bill.ghi_chu)} />
+            <DongSaoChep nhan={t('recharge.binance.note')} giaTri={bill.ghi_chu} onCopy={() => copy(bill.ghi_chu)} />
 
             {bill.trang_thai === 'open' ? (
               <Alert severity='info' icon={<Clock size={18} />} sx={{ fontSize: 13, mt: 0.5 }}>
-                Đang chờ tiền về — trang tự cập nhật. Giữ tỷ giá còn <strong>{demNguoc}</strong>.
+                <Trans i18nKey='recharge.binance.waiting' values={{ time: demNguoc }} components={BOLD} />
               </Alert>
             ) : (
               <Alert severity='warning' sx={{ fontSize: 13, mt: 0.5 }}>
-                Bill đã quá hạn giữ tỷ giá. Nếu bạn đã chuyển, tiền về trong 24 giờ vẫn được cộng theo tỷ giá hiện tại.
-                Chưa chuyển thì hãy tạo bill mới.
+                {t('recharge.binance.expired')}
               </Alert>
             )}
           </Box>
@@ -230,7 +244,7 @@ const TheBill = ({ bill, receiver, onDong }: { bill: BillNapBinance; receiver?: 
             <Box sx={{ textAlign: 'center' }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={qr} alt='QR Binance Pay' style={{ width: 180, maxWidth: '100%', borderRadius: 8, border: '1px solid var(--mui-palette-divider)' }} />
-              <Typography sx={{ fontSize: 12, color: 'text.secondary' }}>Quét trong app Binance</Typography>
+              <Typography sx={{ fontSize: 12, color: 'text.secondary' }}>{t('recharge.binance.scanInApp')}</Typography>
             </Box>
           )}
         </Box>
@@ -239,14 +253,14 @@ const TheBill = ({ bill, receiver, onDong }: { bill: BillNapBinance; receiver?: 
       {bill.trang_thai === 'mismatch' && (
         <>
           <Alert severity='warning' sx={{ fontSize: 13 }}>
-            Tiền đã về nhưng <strong>khác số trên bill</strong>
-            {bill.cac_khoan[0] && (
-              <>
-                {' '}
-                (bill {bill.usdt_muon_nap} USDT, nhận {bill.cac_khoan[0].so_coin_nhan} {bill.cac_khoan[0].coin})
-              </>
-            )}
-            . Dán mã giao dịch Binance để xác nhận — chúng tôi cộng đúng số bạn đã chuyển.
+            <Trans i18nKey='recharge.binance.mismatch' components={BOLD} />
+            {bill.cac_khoan[0] &&
+              t('recharge.binance.mismatchDetail', {
+                wanted: bill.usdt_muon_nap,
+                received: bill.cac_khoan[0].so_coin_nhan,
+                coin: bill.cac_khoan[0].coin
+              })}
+            {t('recharge.binance.mismatchAction')}
           </Alert>
           <ODanMa bill={bill} />
         </>
@@ -258,7 +272,8 @@ const TheBill = ({ bill, receiver, onDong }: { bill: BillNapBinance; receiver?: 
           icon={<CheckCircle2 size={18} />}
           sx={{ fontSize: 13, '& .MuiAlert-message': { flex: 1, minWidth: 0, overflow: 'visible' } }}
         >
-          Đã cộng tiền vào ví{bill.xong_luc ? ` lúc ${bill.xong_luc}` : ''}.
+          {t('recharge.binance.completed')}
+          {bill.xong_luc ? t('recharge.binance.completedAt', { time: bill.xong_luc }) : ''}.
           <BaConSo bill={bill} />
         </Alert>
       )}
@@ -267,7 +282,7 @@ const TheBill = ({ bill, receiver, onDong }: { bill: BillNapBinance; receiver?: 
       {bill.cac_khoan.filter(k => k.transaction_id !== bill.da_cong?.transaction_id && k.trang_thai === 'pending').length > 0 &&
         bill.trang_thai === 'completed' && (
           <Alert severity='info' sx={{ fontSize: 13, mt: 1 }}>
-            Có thêm khoản tiền mang mã bill này — mỗi bill chỉ xử lý một lần nên khoản đó đang chờ admin duyệt.
+            {t('recharge.binance.extraPayment')}
           </Alert>
         )}
 
@@ -275,12 +290,12 @@ const TheBill = ({ bill, receiver, onDong }: { bill: BillNapBinance; receiver?: 
         <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mt: 1.5 }}>
           {!moDanMa && (
             <Button size='small' startIcon={<HelpCircle size={15} />} onClick={() => setMoDanMa(true)} sx={{ textTransform: 'none' }}>
-              Đã chuyển nhưng quên hoặc ghi sai ghi chú?
+              {t('recharge.binance.forgotNote')}
             </Button>
           )}
           {bill.trang_thai === 'open' && (
             <Button size='small' color='inherit' disabled={huy.isPending} onClick={() => huy.mutate(bill.id)} sx={{ textTransform: 'none' }}>
-              Huỷ bill
+              {t('recharge.binance.cancelBill')}
             </Button>
           )}
         </Box>
@@ -299,6 +314,7 @@ const TheBill = ({ bill, receiver, onDong }: { bill: BillNapBinance; receiver?: 
  * ⚠ KHÔNG hiện danh sách khoản chưa có chủ — chỉ bill của chính khách (xem BinanceClaimService).
  */
 const BinancePayPanel = ({ receiver }: { receiver?: BinanceReceiver }) => {
+  const { t } = useTranslation()
   const { data: bills = [], isLoading } = useBinanceBills()
   const taoBill = useTaoBill()
   const lamMoiSoDu = useLamMoiSoDu()
@@ -339,7 +355,7 @@ const BinancePayPanel = ({ receiver }: { receiver?: BinanceReceiver }) => {
         setSoUsdt('')
         setDangXem(b?.id ?? null)
       },
-      onError: (e: any) => setLoiTao(e?.response?.data?.message ?? 'Không tạo được bill.')
+      onError: (e: any) => setLoiTao(e?.response?.data?.message ?? t('recharge.binance.createError'))
     })
   }
 
@@ -347,24 +363,24 @@ const BinancePayPanel = ({ receiver }: { receiver?: BinanceReceiver }) => {
 
   return (
     <Box sx={khung}>
-      <Typography sx={{ fontWeight: 700, fontSize: 14, mb: 1.5 }}>Nạp tiền qua Binance Pay</Typography>
+      <Typography sx={{ fontWeight: 700, fontSize: 14, mb: 1.5 }}>{t('recharge.binance.title')}</Typography>
 
       {billXem ? (
         <TheBill bill={billXem} receiver={receiver} onDong={() => setDangXem(-1)} />
       ) : (
         <Box sx={{ mb: 2 }}>
-          <Typography sx={{ fontSize: 13, mb: 1 }}>Nhập số USDT muốn nạp để tạo bill. Bill có mã riêng dùng làm ghi chú chuyển tiền.</Typography>
+          <Typography sx={{ fontSize: 13, mb: 1 }}>{t('recharge.binance.createIntro')}</Typography>
           <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'flex-start' }}>
             <TextField
               size='small'
-              label='Số USDT'
+              label={t('recharge.binance.usdtLabel')}
               value={soUsdt}
               onChange={e => setSoUsdt(e.target.value.replace(',', '.'))}
               onKeyDown={e => e.key === 'Enter' && soHopLe && tao()}
               inputProps={{ inputMode: 'decimal' }}
               helperText={
                 tyGia > 0
-                  ? `${soHopLe ? `≈ ${vnd(Number(soUsdt) * tyGia)}đ · ` : ''}Tỷ giá ${vnd(tyGia)}đ/USDT${toiThieu > 0 ? ` · tối thiểu ${toiThieu} USDT` : ''}`
+                  ? `${soHopLe ? `≈ ${vnd(Number(soUsdt) * tyGia)}đ · ` : ''}${t('recharge.binance.rateHelper', { rate: vnd(tyGia) })}${toiThieu > 0 ? t('recharge.binance.minHelper', { min: toiThieu }) : ''}`
                   : ' '
               }
               sx={{ width: 260, maxWidth: '100%' }}
@@ -376,7 +392,7 @@ const BinancePayPanel = ({ receiver }: { receiver?: BinanceReceiver }) => {
               onClick={tao}
               sx={{ textTransform: 'none', height: 40 }}
             >
-              Tạo bill nạp
+              {t('recharge.binance.createBill')}
             </Button>
           </Box>
           {loiTao && (
@@ -391,11 +407,11 @@ const BinancePayPanel = ({ receiver }: { receiver?: BinanceReceiver }) => {
       {!isLoading && bills.length > 0 && (
         <Box>
           <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
-            <Typography sx={{ fontWeight: 600, fontSize: 13 }}>Bill của bạn</Typography>
+            <Typography sx={{ fontWeight: 600, fontSize: 13 }}>{t('recharge.binance.yourBills')}</Typography>
             <Box sx={{ flex: 1 }} />
             {billXem && (
               <Button size='small' startIcon={<Plus size={14} />} onClick={() => setDangXem(-1)} sx={{ textTransform: 'none' }}>
-                Tạo bill mới
+                {t('recharge.binance.newBill')}
               </Button>
             )}
           </Box>
@@ -425,10 +441,14 @@ const BinancePayPanel = ({ receiver }: { receiver?: BinanceReceiver }) => {
                   {(b.trang_thai === 'cancelled' || b.trang_thai === 'expired') && <XCircle size={15} color='var(--mui-palette-text-disabled)' />}
                   <Typography sx={{ fontSize: 13, fontWeight: 600, fontFamily: 'monospace' }}>{b.code}</Typography>
                   <Typography sx={{ fontSize: 13 }}>{b.usdt_muon_nap} USDT</Typography>
-                  <Chip size='small' label={tt.nhan} color={tt.mau} variant='outlined' />
+                  <Chip size='small' label={t(`recharge.binance.status.${b.trang_thai}`)} color={tt.mau} variant='outlined' />
                   {b.da_cong && (
                     <Typography sx={{ fontSize: 12, color: 'text.secondary' }}>
-                      nhận {b.da_cong.so_coin_nhan} {b.da_cong.coin} → +{vnd(b.da_cong.vnd_da_cong ?? 0)}đ
+                      {t('recharge.binance.receivedShort', {
+                        amount: b.da_cong.so_coin_nhan,
+                        coin: b.da_cong.coin,
+                        vnd: vnd(b.da_cong.vnd_da_cong ?? 0)
+                      })}
                     </Typography>
                   )}
                   <Box sx={{ flex: 1 }} />
@@ -450,6 +470,7 @@ const BinancePayPanel = ({ receiver }: { receiver?: BinanceReceiver }) => {
  * hoặc chuyển mà chưa tạo bill): dán mã giao dịch để nhận.
  */
 const ChuyenKhongBill = () => {
+  const { t } = useTranslation()
   const [mo, setMo] = useState(false)
   const [ma, setMa] = useState('')
   const [kq, setKq] = useState<{ ok: boolean; loi?: boolean; text: string } | null>(null)
@@ -468,10 +489,12 @@ const ChuyenKhongBill = () => {
           setMa('')
           setKq({
             ok: !!res?.da_cong,
-            text: res?.da_cong ? `Đã cộng ${vnd(res?.so_tien_vnd ?? 0)}đ vào ví của bạn.` : res?.message ?? 'Đã nhận yêu cầu, chờ admin duyệt.'
+            text: res?.da_cong
+              ? t('recharge.binance.credited', { amount: vnd(res?.so_tien_vnd ?? 0) })
+              : res?.message ?? t('recharge.binance.requestReceived')
           })
         },
-        onError: (e: any) => setKq({ ok: false, loi: true, text: e?.response?.data?.message ?? 'Không gửi được yêu cầu.' })
+        onError: (e: any) => setKq({ ok: false, loi: true, text: e?.response?.data?.message ?? t('recharge.binance.sendFailed') })
       }
     )
   }
@@ -479,30 +502,29 @@ const ChuyenKhongBill = () => {
   if (!mo) {
     return (
       <Button variant='text' size='small' startIcon={<HelpCircle size={15} />} onClick={() => setMo(true)} sx={{ textTransform: 'none', fontSize: 13, p: 0, mt: 2 }}>
-        Đã chuyển tiền mà không tạo bill?
+        {t('recharge.binance.noBill')}
       </Button>
     )
   }
 
   return (
     <Box sx={{ mt: 2 }}>
-      <Typography sx={{ fontWeight: 600, fontSize: 13, mb: 0.5 }}>Điền mã giao dịch Binance</Typography>
+      <Typography sx={{ fontWeight: 600, fontSize: 13, mb: 0.5 }}>{t('recharge.binance.enterTx')}</Typography>
       <Typography sx={{ fontSize: 12, color: 'text.secondary', mb: 1 }}>
-        Binance → <strong>Lịch sử giao dịch</strong> → chọn lệnh chuyển → sao chép <strong>mã giao dịch</strong>. Chỉ người đã chuyển
-        tiền mới có mã này.
+        <Trans i18nKey='recharge.binance.noBillGuide' components={BOLD} />
       </Typography>
       <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
         <TextField
           size='small'
-          label='Mã giao dịch'
-          placeholder='Ví dụ: M_P_71505104267788288'
+          label={t('recharge.binance.txShortLabel')}
+          placeholder={t('recharge.binance.txPlaceholder')}
           value={ma}
           onChange={e => setMa(e.target.value)}
           onKeyDown={e => e.key === 'Enter' && gui()}
           sx={{ flex: 1, minWidth: 220, '& input': { fontFamily: 'monospace' } }}
         />
         <Button variant='contained' disabled={!ma.trim() || xinNhan.isPending} onClick={gui} sx={{ textTransform: 'none' }}>
-          {xinNhan.isPending ? 'Đang kiểm tra…' : 'Kiểm tra và cộng tiền'}
+          {xinNhan.isPending ? t('recharge.binance.checking') : t('recharge.binance.checkAndCredit')}
         </Button>
       </Box>
       {kq && (
@@ -512,11 +534,15 @@ const ChuyenKhongBill = () => {
       )}
       {(data?.donXinCuaToi?.length ?? 0) > 0 && (
         <Box sx={{ mt: 1.5 }}>
-          <Typography sx={{ fontWeight: 600, fontSize: 12, mb: 0.5 }}>Yêu cầu của bạn</Typography>
+          <Typography sx={{ fontWeight: 600, fontSize: 12, mb: 0.5 }}>{t('recharge.binance.yourRequests')}</Typography>
           {data!.donXinCuaToi.map(d => (
             <Typography key={d.id} sx={{ fontSize: 12, color: 'text.secondary' }}>
               {d.amount_usdt} USDT · {d.luc_xin} ·{' '}
-              {d.trang_thai === 'da_cong' ? 'đã cộng tiền' : d.trang_thai === 'tu_choi' ? 'không được chấp nhận' : 'đang chờ duyệt'}
+              {d.trang_thai === 'da_cong'
+                ? t('recharge.binance.reqCredited')
+                : d.trang_thai === 'tu_choi'
+                  ? t('recharge.binance.reqRejected')
+                  : t('recharge.binance.reqPending')}
             </Typography>
           ))}
         </Box>

@@ -1237,5 +1237,482 @@
     "rowsToExport": "将导出 {{n}} 行",
     "cancel": "取消",
     "export": "导出文件"
+  },
+  "recharge": {
+    "title": "充值",
+    "methods": {
+      "bank_qr": "银行转账（二维码）",
+      "binance_pay": "Binance Pay",
+      "usdt_bep20": "USDT / USDC (BEP20)",
+      "manual": "联系管理员充值"
+    },
+    "noMethods": "暂未开放在线充值。请联系客服进行充值。",
+    "transferName": {
+      "title": "确认银行账户名",
+      "intro": "请输入您用于转账充值的银行账户持有人全名 — <b>大写、不带声调</b>。系统将使用此名称自动确认交易。",
+      "howTo": "如何查找账户持有人姓名：",
+      "step1": "打开银行 App（如 Vietcombank、MB Bank、Techcombank...）",
+      "step2": "进入<b>账户</b>或<b>个人信息</b>",
+      "step3": "找到<b>“账户持有人”</b>一栏 — 通常为大写、不带声调",
+      "step4": "将该名称准确输入下方输入框",
+      "exampleIntro": "示例：银行 App 显示的账户持有人为",
+      "exampleEnter": "→ 在下方输入：<b>NGUYEN VAN A</b>（全名、大写、不带声调）",
+      "warning": "<b>注意：</b>名称必须与转账时显示的名称一致。否则款项无法自动入账。名称保存后无法更改。",
+      "placeholder": "全名，例如：NGUYEN VAN A",
+      "hint": "请输入大写、不带声调的全名 — 与转账时银行 App 显示的名称一致。",
+      "confirm": "确认",
+      "saveError": "保存转账名称出错。"
+    },
+    "bank": {
+      "title": "通过银行转账充值",
+      "step1Title": "生成二维码",
+      "step1Desc": "输入金额并在下方生成二维码",
+      "step2Title": "转账",
+      "step2Desc": "扫描二维码或按信息转账",
+      "step3Title": "到账",
+      "step3Desc": "1–5 分钟内自动到账",
+      "important": "<b>重要：</b>必须先生成二维码再转账。未通过二维码的转账将无法自动识别。",
+      "currentBalance": "当前余额",
+      "amountLabel": "充值金额",
+      "amountPlaceholder": "输入金额",
+      "creatingQr": "正在生成二维码...",
+      "createQr": "生成支付二维码",
+      "verifyFirst": "请先完成安全验证再生成二维码。",
+      "successToast": "成功充值 {{amount}}đ！余额已更新。",
+      "successTitle": "充值成功！",
+      "successDesc": "您的余额已更新。可以继续购买代理。",
+      "timeLeft": "剩余时间",
+      "autoCheck": "每 5 秒自动检查",
+      "bankName": "银行",
+      "accountNumber": "账号",
+      "accountName": "账户持有人",
+      "transferContent": "转账备注",
+      "noteExact": "请转入<b>准确金额</b>并填写<b>准确备注</b>。",
+      "noteWait": "款项将在<b>1–5 分钟</b>内自动到账。请等待系统处理，不要离开此页面。",
+      "noteSupport": "如超过 10 分钟仍未到账，请联系管理员或<link>提交工单</link>。",
+      "copyAll": "全部复制",
+      "cancel": "取消交易",
+      "scanQr": "扫码支付"
+    },
+    "tabs": {
+      "deposits": "充值记录",
+      "transactions": "交易记录"
+    },
+    "deposits": {
+      "colAmount": "金额",
+      "colCode": "交易号",
+      "colDesc": "描述",
+      "colStatus": "状态",
+      "colDate": "日期",
+      "success": "成功",
+      "pending": "等待中",
+      "failed": "失败",
+      "delete": "删除交易"
+    },
+    "transactions": {
+      "colHistory": "交易记录",
+      "colBefore": "变动前",
+      "colAmount": "金额",
+      "colAfter": "变动后",
+      "colTime": "时间",
+      "topup": "充值",
+      "topupDone": "充值成功！",
+      "spend": "消费",
+      "spendDone": "扣款成功！",
+      "buy": "购买",
+      "refund": "退款"
+    },
+    "table": {
+      "loading": "正在加载数据...",
+      "noData": "暂无数据",
+      "perPage": "每页显示",
+      "rowsRange": "第 {{start}} - {{end}} 行，共 {{total}} 行"
+    },
+    "binance": {
+      "title": "通过 Binance Pay 充值",
+      "copy": "复制",
+      "status": {
+        "open": "等待转账",
+        "expired": "汇率锁定已过期",
+        "mismatch": "金额不符 — 需要交易号",
+        "completed": "已入账",
+        "cancelled": "已取消"
+      },
+      "credited": "已将 {{amount}}đ 存入您的钱包。",
+      "requestReceived": "已收到请求，等待管理员审核。",
+      "sendFailed": "无法发送请求。",
+      "txGuide": "打开 Binance → <b>交易记录</b> → 选择该笔转账 → 复制<b>交易号</b>。我们会直接与 Binance 核对并按您实际转账金额入账。每张账单只能确认一次。",
+      "txLabel": "Binance 交易号",
+      "txPlaceholder": "例如：M_P_71505104267788288",
+      "checking": "检查中…",
+      "confirm": "确认",
+      "wanted": "申请充值",
+      "received": "实际收到",
+      "excess": "多",
+      "short": "少",
+      "credit": "实际入账",
+      "txId": "Binance 交易号：",
+      "creditedAt": " · 入账于 {{time}}",
+      "bill": "账单 {{code}}",
+      "createdAt": "创建于 {{time}}",
+      "close": "关闭",
+      "step1": "1. 打开 Binance App → <b>Pay</b> → <b>发送</b>至：",
+      "noPayId": "请联系客服获取收款 Pay ID。",
+      "receiverName": "App 中显示的收款人：<b>{{name}}</b> — 名称不符请勿转账。",
+      "step2": "2. 转入准确金额：",
+      "amount": "金额",
+      "rateInfo": "= {{vnd}}đ（汇率 {{rate}}đ/USDT）。仅接受 <b>USDT</b>。",
+      "step3": "3. 在<b>备注</b>中准确填写：",
+      "note": "备注",
+      "waiting": "等待到账 — 页面自动更新。汇率锁定剩余 <b>{{time}}</b>。",
+      "expired": "此账单的汇率锁定已过期。如您已转账，24 小时内到账的款项仍按当前汇率入账。尚未转账请创建新账单。",
+      "scanInApp": "在 Binance App 中扫码",
+      "mismatch": "款项已到账，但<b>与账单金额不符</b>",
+      "mismatchDetail": "（账单 {{wanted}} USDT，收到 {{received}} {{coin}}）",
+      "mismatchAction": "。粘贴 Binance 交易号以确认 — 我们将按您实际转账金额入账。",
+      "completed": "已存入钱包",
+      "completedAt": "，时间 {{time}}",
+      "extraPayment": "另有一笔带此账单号的款项 — 每张账单仅处理一次，该笔款项正在等待管理员审核。",
+      "forgotNote": "已转账但忘记或填错备注？",
+      "cancelBill": "取消账单",
+      "createError": "无法创建账单。",
+      "createIntro": "输入要充值的 USDT 数量以创建账单。每张账单有独立编码，用作转账备注。",
+      "usdtLabel": "USDT 数量",
+      "rateHelper": "汇率 {{rate}}đ/USDT",
+      "minHelper": " · 最低 {{min}} USDT",
+      "createBill": "创建充值账单",
+      "yourBills": "您的账单",
+      "newBill": "新建账单",
+      "receivedShort": "收到 {{amount}} {{coin}} → +{{vnd}}đ",
+      "noBill": "已转账但未创建账单？",
+      "enterTx": "填写 Binance 交易号",
+      "noBillGuide": "Binance → <b>交易记录</b> → 选择该笔转账 → 复制<b>交易号</b>。只有转账人才有此编号。",
+      "txShortLabel": "交易号",
+      "checkAndCredit": "检查并入账",
+      "yourRequests": "您的请求",
+      "reqCredited": "已入账",
+      "reqRejected": "未被接受",
+      "reqPending": "等待审核"
+    },
+    "manual": {
+      "title": "联系管理员充值",
+      "defaultNote": "请通过下方任一渠道联系管理员，并附上您的客户编号和充值金额。管理员将指导您转账并为您的账户入账。",
+      "customerId": "您的客户编号：<b>{{id}}</b>",
+      "phone": "电话 / Zalo：<b>{{phone}}</b>",
+      "email": "Email：<b>{{email}}</b>"
+    }
+  },
+  "transactionHistory": {
+    "title": "交易记录",
+    "col": {
+      "history": "交易",
+      "before": "变动前",
+      "amount": "金额",
+      "after": "变动后",
+      "time": "时间"
+    },
+    "type": {
+      "topup": "充值",
+      "spend": "消费",
+      "buy": "购买",
+      "renew": "续费",
+      "refund": "退款",
+      "refundPartial": "部分退款",
+      "refundFull": "全额退款",
+      "refundRenewal": "续费退款",
+      "failed": "失败",
+      "withdrawCommission": "提取佣金"
+    },
+    "text": {
+      "topupDone": "充值成功！",
+      "topupAuto": "自动充值",
+      "topupManual": "手动充值",
+      "spendDone": "扣款成功！"
+    },
+    "table": {
+      "loading": "正在加载数据...",
+      "noData": "暂无数据",
+      "pageSize": "每页行数",
+      "rowsRange": "第 {{start}} - {{end}} 行，共 {{total}} 行"
+    }
+  },
+  "affiliate": {
+    "monthIncome": "本月收入",
+    "totalIncome": "总收入",
+    "affiliateBalance": "推广余额",
+    "withdrawNotSupported": "暂不支持提现",
+    "referralCommission": "推荐佣金",
+    "withdrawalHistory": "提现记录",
+    "referralLink": "推荐链接",
+    "yourReferralCode": "您的推荐码",
+    "referralLinkPlaceholder": "推荐链接",
+    "copied": "已复制！",
+    "commissionHistory": "佣金记录",
+    "paid": "已支付",
+    "unpaid": "未支付",
+    "unknown": "未知",
+    "colDate": "日期",
+    "colEmail": "Email",
+    "colTotalDeposit": "充值总额",
+    "colTotalTransactions": "交易总数",
+    "colAmount": "金额",
+    "loading": "正在加载数据...",
+    "noData": "暂无数据"
+  },
+  "partnerPage": {
+    "title": "合作伙伴",
+    "empty": "暂无合作伙伴。",
+    "visit": "访问合作伙伴网站"
+  },
+  "apiDocs": {
+    "copy": "复制",
+    "copied": "已复制！",
+    "common": {
+      "name": "名称",
+      "type": "类型",
+      "desc": "说明",
+      "required": "必填",
+      "optional": "可选",
+      "parameters": "参数",
+      "responses": "响应",
+      "noData": "暂无数据",
+      "response": "响应",
+      "error": "错误",
+      "notes": "注意"
+    },
+    "run": {
+      "calling": "请求中...",
+      "tryIt": "试运行",
+      "loginToTry": "登录后试运行"
+    },
+    "start": {
+      "title": "API 文档",
+      "subtitle": "通过 REST API 购买和管理代理",
+      "auth": "认证",
+      "authDesc": "每个请求都需发送 <c>X-API-Key</c> 请求头。",
+      "getKey": "登录后进入 <b>Profile</b> 获取 API Key。",
+      "flow": "流程",
+      "step1": "查看产品",
+      "step2": "购买代理",
+      "step3": "查看订单",
+      "step4": "使用代理",
+      "pickEndpoint": "在左侧边栏选择接口查看详情。"
+    },
+    "sidebar": {
+      "start": "开始",
+      "buyProxy": "购买代理"
+    },
+    "cat": {
+      "proxy": "代理",
+      "order": "订单",
+      "account": "账户"
+    },
+    "statusLabel": {
+      "autoRotate": "200 自动换 IP"
+    },
+    "spec": {
+      "type": "类型",
+      "rotating": "轮换",
+      "static": "静态",
+      "country": "国家",
+      "protocol": "协议",
+      "rotateEvery": "轮换间隔",
+      "poolIps": "{{n}} 个 IP",
+      "quantity": "数量"
+    },
+    "buy": {
+      "title": "购买代理",
+      "intro": "创建代理订单。调用 <c>GET /products</c> 获取产品列表及对应的 <c>product_code</c>。",
+      "p": {
+        "product_code": "产品代码 — 从 GET /products 获取",
+        "quantity": "代理数量（默认：1）",
+        "duration": "使用天数 — 视产品而定",
+        "protocol": "http 或 socks5（默认：http）",
+        "custom_fields": "各产品的专属选项（如有）。详见下方。",
+        "external_ref": "用于防止重复下单的参考编号",
+        "ip_whitelist": "IP 白名单（最多 10 个）"
+      },
+      "tryProduct": "用具体产品试一试",
+      "lookupHint": "输入 <c>product_code</c> 或 <c>ID</c> 查看详细参数和示例请求。",
+      "placeholder": "例如：B-static-ipv4-vn-datacenter 或 28",
+      "view": "查看",
+      "quickPick": "或快速选择：",
+      "choose": "— 选择产品 —",
+      "notFound": "未找到产品 <c>{{code}}</c>。调用 <c>GET /products</c> 查看列表。",
+      "customIntro": "该产品有专属选项 — 在 <c>custom_fields</c> 中发送：",
+      "requiredMark": "（必填）",
+      "values": "可选值：{{list}}",
+      "empty": "输入 product_code 或选择产品以查看示例请求"
+    },
+    "builder": {
+      "quantity": "数量",
+      "duration": "时长",
+      "durationOption": "{{days}} 天 — {{price}}đ/个",
+      "protocol": "协议",
+      "total": "总金额",
+      "itemsDesc": "<b>items[]</b> — 订单中的代理列表。",
+      "keyDesc": "<c>key</c>：用于管理代理的内部 ID（更新 IP 白名单、换 IP）。",
+      "statusDesc": "<c>status</c>：<b>0</b>=使用中，<b>1</b>=已停用，<b>2</b>=已过期，<b>3</b>=等待供应商（尚无代理）。",
+      "proxyDesc": "<c>proxy</c>：status=3 时为 <c>null</c>（稍后交付）。几秒后再次调用 <c>GET /orders/{order_code}</c> 获取。",
+      "whitelistDesc": "<c>ip_whitelist</c>：购买时设置的 IP。通过 <c>POST /update-ip-whitelist</c> 更新。"
+    },
+    "ep": {
+      "get-new-proxy": {
+        "title": "获取新轮换代理",
+        "desc": "从缓存获取当前代理（只读，不换 IP）。second = 距下次轮换的秒数（冷却或自动间隔）。real_ip = 实际出口 IP。新订单尚未激活时返回 NO_PROXY_DATA；调用 /proxies/rotate-ip 获取首个代理。",
+        "p": {
+          "key": "轮换代理订单的 API Key",
+          "with_exit_ip": "设为 1 可检测实际使用的出口 IP，并在 real_ip 中返回。默认关闭，因为检测需要 1-3 秒。结果缓存 15 秒；对于每次连接都换 IP 的代理，这只是检测时的 IP。检测失败时仍正常返回代理，不报错。"
+        }
+      },
+      "get-current-proxy": {
+        "title": "获取当前代理",
+        "desc": "获取当前代理（/proxies/new 的别名，只读）。second = 距下次轮换的秒数。real_ip = 实际出口 IP。对于自动换 IP 的产品，这是获取出口 IP 的方式：带上 with_exit_ip=1 调用。",
+        "p": {
+          "key": "轮换代理订单的 API Key",
+          "with_exit_ip": "设为 1 可检测实际使用的出口 IP，并在 real_ip 中返回。默认关闭，因为检测需要 1-3 秒。结果缓存 15 秒；对于每次连接都换 IP 的代理，这只是检测时的 IP。检测失败时仍正常返回代理，不报错。"
+        }
+      },
+      "rotate-ip": {
+        "title": "轮换代理 IP",
+        "desc": "立即轮换 — 换成新 IP。每个产品有最短冷却时间（默认 60 秒）；冷却期间返回当前代理，并附 second = 剩余秒数（不换 IP）。real_ip 字段 = 实际出口 IP。⚠️ 自动换 IP 的产品不能按需轮换：换 IP 间隔在购买时已固定，因此该接口返回 HTTP 200，附 rotatable=false + 当前代理，不换 IP 也不计冷却。请先检查 rotatable 再视为已轮换；查看出口 IP 请用 /proxies/current?with_exit_ip=1。",
+        "p": {
+          "key": "API Key（轮换代理订单 key）。可通过 body 或 query 发送。",
+          "with_exit_ip": "设为 1 时在 real_ip 中附带出口 IP。适用于自动换 IP 的产品。详见 /proxies/current。"
+        }
+      },
+      "update-ip-whitelist": {
+        "title": "更新 IP 白名单",
+        "desc": "更新允许使用代理的 IP 列表。支持 POST 和 PUT。key 在 body 中发送（不会出现在服务器日志中）。用于 auth_type=ip_whitelist 的代理。key 来自 /buy-proxy 响应的 items[].key。",
+        "notes": "旧接口 PUT /reseller/order-items/{key}/ip-whitelist 和 PUT /proxies/{key}/ip-whitelist（key 在 URL 中）仍可用，响应格式相同，但不推荐 — key 可能出现在服务器日志中。",
+        "p": {
+          "key": "代理条目的内部 key（来自 /buy-proxy 响应）",
+          "ip_whitelist": "IP 列表（最多 10 个，每个须为有效的 IPv4/IPv6）"
+        }
+      },
+      "get-products": {
+        "title": "产品列表",
+        "desc": "获取可购买的代理产品及价格。price_by_duration 中：key = 使用天数，value = 售价（越南盾）。"
+      },
+      "get-orders": {
+        "title": "订单列表",
+        "desc": "获取您的订单（分页）。",
+        "p": {
+          "status": "按状态筛选：pending、processing、in_use、expired、failed",
+          "per_page": "每页结果数（默认 20）",
+          "page": "页码"
+        }
+      },
+      "get-order-detail": {
+        "title": "订单详情",
+        "desc": "获取订单详情。订单状态为 in_use 时，响应包含代理列表。",
+        "p": {
+          "order_code": "订单编号（路径参数，放在 URL 中）"
+        }
+      },
+      "check-balance": {
+        "title": "查询余额",
+        "desc": "获取当前账户余额。"
+      },
+      "get-transactions": {
+        "title": "交易记录",
+        "desc": "获取交易记录（充值、付款、退款等）。",
+        "p": {
+          "type": "按交易类型筛选",
+          "per_page": "每页结果数（默认 20）"
+        }
+      }
+    }
+  },
+  "supportTickets": {
+    "pageTitle": "支持",
+    "title": "支持工单",
+    "count": "{{n}} 个工单",
+    "create": "创建工单",
+    "col": {
+      "code": "工单编号",
+      "type": "类型",
+      "ref": "关联",
+      "content": "内容",
+      "status": "状态",
+      "created": "创建时间",
+      "detail": "详情"
+    },
+    "viewDetail": "查看详情",
+    "depositRef": "充值 #{{id}}",
+    "loading": "正在加载数据...",
+    "empty": "暂无工单",
+    "status": {
+      "0": "待处理",
+      "1": "处理中",
+      "2": "已解决",
+      "3": "已关闭",
+      "4": "已拒绝",
+      "unknown": "未知"
+    },
+    "type": {
+      "deposit": "充值",
+      "proxy": "代理",
+      "account": "账户",
+      "other": "其他",
+      "partial_proxy": "代理缺少",
+      "proxy_issue": "代理故障",
+      "refund_request": "退款申请"
+    },
+    "form": {
+      "title": "创建支持请求",
+      "typeLabel": "请求类型",
+      "depositLabel": "选择充值记录 *",
+      "depositChoose": "— 选择充值记录 —",
+      "depositDone": "成功",
+      "depositPending": "等待",
+      "depositHint": "选择出错的充值记录，管理员可更快核实。请在下方内容中补充说明。",
+      "orderLabel": "相关订单（可选）",
+      "orderNone": "— 不选择 —",
+      "qty": "数量：{{n}}",
+      "messageLabel": "详细描述 *",
+      "placeholderDeposit": "例如：我于 21/03 10:30 转账 100,000đ，但余额尚未到账...",
+      "placeholder": "请详细描述您遇到的问题...",
+      "imageLabel": "附加图片（可选）",
+      "chooseImage": "选择图片（最大 2MB）",
+      "cancel": "取消",
+      "sending": "发送中...",
+      "submit": "提交请求",
+      "success": "工单创建成功！",
+      "errMessage": "请输入描述内容",
+      "errDeposit": "请选择相关的充值记录",
+      "errGeneric": "发生错误"
+    },
+    "image": {
+      "errType": "仅支持 PNG、JPG、GIF、WebP 图片",
+      "errSize": "图片最大 2MB"
+    },
+    "detail": {
+      "deposit": "充值：",
+      "order": "订单：",
+      "you": "您",
+      "admin": "管理员",
+      "user": "用户",
+      "replyPlaceholder": "输入回复...",
+      "attach": "附加图片",
+      "replyError": "回复发送失败",
+      "closed": {
+        "2": "工单已解决 — 无法继续回复。",
+        "3": "工单已关闭 — 无法继续回复。",
+        "4": "工单已被拒绝 — 无法继续回复。"
+      }
+    }
+  },
+  "contactPage": {
+    "workingHours": "工作时间",
+    "monToSat": "周一 - 周六",
+    "sunday": "周日",
+    "techSupport": "技术支持",
+    "supportDefault": "通过 Telegram 和 Zalo 提供 24/7 支持",
+    "responseTime": "5-10 分钟内回复",
+    "contactInfo": "联系方式",
+    "phone": "电话：",
+    "email": "邮箱：",
+    "address": "地址："
   }
 }

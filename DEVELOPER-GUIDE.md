@@ -5176,3 +5176,64 @@ So sánh 5 đối thủ (Proxyv6, TMProxy, 9Proxy, Decodo, IPRoyal) → thêm ph
 - Ngày hết hạn format theo ngôn ngữ (vi-VN/en-US/zh-CN/ko-KR/ja-JP) thay vì luôn vi-VN.
 - `ExportModal` (dùng chung, cả admin Nạp tiền / Giao dịch ngân hàng) → `exportModal.*`.
 **Files:** `src/app/[lang]/(private)/(client)/order-items/page.tsx`, `src/components/UI/ExportModal.tsx`, `src/locales/{vi,en,cn,ko,ja}.json`
+
+#### 13.N+50 Trang Nạp tiền (/[lang]/recharge): đa ngôn ngữ i18n (21/12/2026)
+
+**Sửa:**
+- `RechargePage`: tiêu đề, thanh chọn cách nạp, form xác nhận tên chuyển khoản (hướng dẫn + ví dụ + lưu ý), form nạp bank (3 bước, số dư, số tiền, tạo QR), màn chờ thanh toán (đếm ngược, thông tin ngân hàng, lưu ý, link ticket), banner thành công, 2 tab lịch sử nạp/giao dịch + bảng → `t()` (`recharge.*`).
+- Nhãn cách nạp dịch theo mã (`recharge.methods.<code>`: bank_qr/binance_pay/usdt_bep20/manual); mã lạ thì hiện nhãn server trả về.
+- `BinancePayPanel`: tạo bill, các bước chuyển tiền, trạng thái bill, dán mã giao dịch, khoản chuyển không qua bill → `recharge.binance.*`.
+- `ManualDepositPanel` → `recharge.manual.*` (ghi chú admin nhập vẫn hiện nguyên).
+- Câu có chữ đậm/link giữa dòng dùng `<Trans components={{ b: <strong /> }}>` với thẻ `<b>`/`<link>` trong bản dịch.
+- Còn lại: `message` lỗi từ BE (tạo bill, xác nhận mã…) vẫn theo ngôn ngữ BE; số tiền vẫn hiện VNĐ.
+**Files:** `src/views/Client/Recharge/{RechargePage,BinancePayPanel,ManualDepositPanel}.tsx`, `src/locales/{vi,en,cn,ko,ja}.json`
+
+#### 13.N+51 Trang Lịch sử giao dịch (/[lang]/transaction-history): đa ngôn ngữ i18n (21/12/2026)
+
+**Sửa:**
+- `TransactionHistoryPage`: tiêu đề, cột, nhãn loại giao dịch (Nạp/Mua/Gia hạn/Hoàn…), câu mô tả cố định, đang tải/không có dữ liệu, phân trang → `t()` (`transactionHistory.*`). Sửa chữ sai "Kích cỡ trang linh".
+- Còn lại: nội dung `noidung` do BE ghi (VD "Thanh toán đơn hàng #…") vẫn hiện nguyên văn.
+**Files:** `src/views/Client/ TransactionHistory/TransactionHistoryPage.tsx`, `src/locales/{vi,en,cn,ko,ja}.json`
+
+#### 13.N+52 Trang Affiliate (/[lang]/affiliate): đa ngôn ngữ i18n (21/12/2026)
+
+**Sửa:**
+- `affiliate/page.tsx` (4 ô thống kê, tiêu đề lịch sử rút tiền), `AffiliatePage` (link giới thiệu, toast sao chép), `UserWithdrawalTable` (lịch sử hoa hồng: cột, trạng thái thanh toán) và `WithdrawalTable` (lịch sử rút tiền) → `t()` (`affiliate.*`).
+**Files:** `src/app/[lang]/(private)/(client)/affiliate/page.tsx`, `src/views/Client/Affiliate/{AffiliatePage,UserWithdrawalTable,WithdrawalTable}.tsx`, `src/locales/{vi,en,cn,ko,ja}.json`
+
+#### 13.N+53 Trang Đối tác (/[lang]/partner): i18n + sửa lỗi thẻ đối tác (21/12/2026)
+
+**Sửa:**
+- i18n (server component, đọc thẳng file locale): câu "chưa có đối tác", thêm `generateMetadata` cho title (`partnerPage.*`).
+- `PartnerCard`: đối tác chưa có logo (BE trả `logo_url = null`) → hiện chữ cái đầu thay vì `<Image src=''>` gây lỗi vỡ trang.
+- `PartnerCard`: bỏ `console.log` sót; thẻ có `link` → bấm mở site đối tác tab mới (giống landing) + icon ↗.
+- `description` không phải mảng (dữ liệu cũ) → chuẩn hoá về mảng, tránh lỗi `.map`.
+**Files:** `src/app/[lang]/(public)/partner/page.tsx`, `src/components/UI/PartnerCard.tsx`, `src/locales/{vi,en,cn,ko,ja}.json`
+
+#### 13.N+54 Trang Tài liệu API (/[lang]/docs-api): i18n + sửa lỗi (21/12/2026)
+
+**Sửa:**
+- i18n `ApiDocsPage` (sidebar, Bắt đầu, xem endpoint, Mua Proxy, thông số SP) + `BuyProxyBuilder` (form, ghi chú response) → `apiDocs.*`. Câu có `<code>`/chữ đậm giữa dòng dùng `<Trans>` với thẻ `<c>`/`<b>`.
+- `apiDocsConfig`: thêm `localizeEndpoint(t, ep)` dịch tiêu đề/mô tả/ghi chú/mô tả tham số theo id (`apiDocs.ep.<id>.*`), thiếu bản dịch thì giữ chữ gốc. JSON response mẫu không dịch (đúng như API trả).
+- Lỗi: đổi endpoint vẫn giữ tab response / tham số đã nhập / kết quả chạy thử của endpoint trước (thêm `key` cho `StaticEndpointView`).
+- Lỗi: ghi chú `notes` của `update-ip-whitelist` (cảnh báo endpoint cũ lộ key) không hiện + thiếu trong kiểu `ApiEndpoint` (lỗi tsc) → thêm field, hiện khung lưu ý.
+- Lỗi: ghi chú response Mua Proxy chỉ tới `GET /order-items/{key}` (không tồn tại) và `PUT /order-items/{key}/ip-whitelist` (route JWT, X-API-Key không gọi được) → đổi thành `GET /orders/{order_code}` và `POST /update-ip-whitelist`.
+**Files:** `src/views/Client/ApiDocs/{ApiDocsPage,BuyProxyBuilder}.tsx`, `src/configs/apiDocsConfig.ts`, `src/locales/{vi,en,cn,ko,ja}.json`
+
+#### 13.N+55 Trang Ticket hỗ trợ (/[lang]/support-tickets): i18n + sửa lỗi (21/12/2026)
+
+**Sửa:**
+- i18n `TicketsPage`, `CreateTicketDialog`, `TicketDetailDialog` + title trang (`generateMetadata`) → `supportTickets.*`. Trạng thái/loại ticket dịch theo mã (`supportTickets.status.<số>`, `supportTickets.type.<code>`); hằng số `ticketStatus.ts` giữ nguyên cho admin. Trạng thái đơn trong dialog dùng lại `historyOrder.status.*`.
+- Lỗi: dialog chi tiết giữ bản chụp ticket lúc bấm → trạng thái / phản hồi admin mới không cập nhật khi danh sách tải lại. Nay lưu `selectedId`, lấy ticket từ danh sách mới nhất.
+- Lỗi: đổi sang ticket khác vẫn giữ chữ đang gõ dở + ảnh đính kèm → dễ gửi nhầm ticket. Nay reset cùng lúc với phản hồi tạm.
+- Câu "Ticket đã … — không thể phản hồi thêm" ghép bằng `toLowerCase()` → câu riêng theo từng trạng thái (đúng ngữ pháp mọi ngôn ngữ).
+- `toast.success` khi tạo ticket → `toast.info` (theo quy tắc dự án). Thêm icon cho trạng thái Từ chối.
+- Trang Nạp tiền: link "tạo ticket hỗ trợ" trỏ `/[lang]/tickets` (route không tồn tại, 404) → `/[lang]/support-tickets`.
+**Files:** `src/app/[lang]/(private)/(client)/support-tickets/page.tsx`, `src/views/Client/SupportTickets/{TicketsPage,CreateTicketDialog,TicketDetailDialog}.tsx`, `src/views/Client/Recharge/RechargePage.tsx`, `src/locales/{vi,en,cn,ko,ja}.json`
+
+#### 13.N+56 Trang Liên hệ (/[lang]/contact): đa ngôn ngữ i18n (21/12/2026)
+
+**Sửa:**
+- i18n giờ làm việc, hỗ trợ kỹ thuật, thông tin liên hệ → `contactPage.*` (nội dung admin nhập trong branding vẫn hiện nguyên văn).
+- Không có mạng xã hội → bỏ khối lưới rỗng. Số điện thoại / email bấm được (`tel:` / `mailto:`).
+**Files:** `src/app/[lang]/(private)/(client)/contact/page.tsx`, `src/locales/{vi,en,cn,ko,ja}.json`

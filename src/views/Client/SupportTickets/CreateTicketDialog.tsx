@@ -13,6 +13,7 @@ import IconButton from '@mui/material/IconButton'
 import Chip from '@mui/material/Chip'
 import { X, Loader2, Upload, Trash2 } from 'lucide-react'
 import { toast } from 'react-toastify'
+import { useTranslation } from 'react-i18next'
 
 import CustomTextField from '@/@core/components/mui/TextField'
 import { TICKET_TYPES, CREATE_TICKET_TYPES } from '@/constants/ticketStatus'
@@ -27,6 +28,7 @@ interface Props {
 }
 
 export default function CreateTicketDialog({ open, onClose }: Props) {
+  const { t } = useTranslation()
   const [type, setType] = useState<string>(TICKET_TYPES.OTHER)
   const [orderId, setOrderId] = useState<string>('')
   const [depositId, setDepositId] = useState<string>('')
@@ -59,14 +61,14 @@ export default function CreateTicketDialog({ open, onClose }: Props) {
 
     if (file) {
       if (!allowedTypes.includes(file.type)) {
-        toast.error('Chỉ chấp nhận ảnh PNG, JPG, GIF, WebP')
+        toast.error(t('supportTickets.image.errType'))
         e.target.value = ''
 
         return
       }
 
       if (file.size > 2 * 1024 * 1024) {
-        toast.error('Ảnh tối đa 2MB')
+        toast.error(t('supportTickets.image.errSize'))
         e.target.value = ''
 
         return
@@ -86,13 +88,13 @@ export default function CreateTicketDialog({ open, onClose }: Props) {
 
   const handleSubmit = () => {
     if (!message.trim()) {
-      toast.error('Vui lòng nhập nội dung mô tả')
+      toast.error(t('supportTickets.form.errMessage'))
 
       return
     }
 
     if (isDeposit && !depositId) {
-      toast.error('Vui lòng chọn lệnh nạp tiền liên quan')
+      toast.error(t('supportTickets.form.errDeposit'))
 
       return
     }
@@ -108,12 +110,12 @@ export default function CreateTicketDialog({ open, onClose }: Props) {
 
     createTicket.mutate(formData, {
       onSuccess: () => {
-        toast.success('Tạo ticket thành công!')
+        toast.info(t('supportTickets.form.success'))
         resetForm()
         onClose()
       },
       onError: (error: any) => {
-        toast.error(error?.response?.data?.message || 'Có lỗi xảy ra')
+        toast.error(error?.response?.data?.message || t('supportTickets.form.errGeneric'))
       }
     })
   }
@@ -134,19 +136,21 @@ export default function CreateTicketDialog({ open, onClose }: Props) {
   return (
     <Dialog open={open} onClose={handleClose} maxWidth='sm' fullWidth>
       <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', pb: 1 }}>
-        Tạo yêu cầu hỗ trợ
+        {t('supportTickets.form.title')}
         <IconButton size='small' onClick={handleClose}><X size={18} /></IconButton>
       </DialogTitle>
       <DialogContent dividers sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 2 }}>
         {/* Loại yêu cầu */}
         <CustomTextField
           select fullWidth size='small'
-          label='Loại yêu cầu'
+          label={t('supportTickets.form.typeLabel')}
           value={type}
           onChange={e => handleTypeChange(e.target.value)}
         >
-          {CREATE_TICKET_TYPES.map(t => (
-            <MenuItem key={t.value} value={t.value}>{t.label}</MenuItem>
+          {CREATE_TICKET_TYPES.map(ct => (
+            <MenuItem key={ct.value} value={ct.value}>
+              {t(`supportTickets.type.${ct.value}`, { defaultValue: ct.label })}
+            </MenuItem>
           ))}
         </CustomTextField>
 
@@ -155,12 +159,12 @@ export default function CreateTicketDialog({ open, onClose }: Props) {
           <>
             <CustomTextField
               select fullWidth size='small'
-              label='Chọn lệnh nạp tiền *'
+              label={t('supportTickets.form.depositLabel')}
               value={depositId}
               onChange={e => setDepositId(e.target.value)}
               slotProps={{ select: { displayEmpty: true } }}
             >
-              <MenuItem value=''><em>— Chọn lệnh nạp —</em></MenuItem>
+              <MenuItem value=''><em>{t('supportTickets.form.depositChoose')}</em></MenuItem>
               {(deposits as any[]).map((d: any) => (
                 <MenuItem key={d.id} value={String(d.id)}>
                   <ListItemText
@@ -170,7 +174,7 @@ export default function CreateTicketDialog({ open, onClose }: Props) {
                     secondaryTypographyProps={{ fontSize: '12px' }}
                   />
                   <Chip
-                    label={d.status === 'completed' ? 'Thành công' : d.status === 'pending' ? 'Chờ' : d.status}
+                    label={d.status === 'completed' ? t('supportTickets.form.depositDone') : d.status === 'pending' ? t('supportTickets.form.depositPending') : d.status}
                     color={d.status === 'completed' ? 'success' : d.status === 'pending' ? 'warning' : 'default'}
                     size='small'
                     sx={{ ml: 1, height: '22px', fontSize: '11px' }}
@@ -179,7 +183,7 @@ export default function CreateTicketDialog({ open, onClose }: Props) {
               ))}
             </CustomTextField>
             <div style={{ fontSize: '11.5px', color: '#64748b', background: '#eff6ff', padding: '8px 10px', borderRadius: 8, border: '1px solid #bfdbfe' }}>
-              Chọn lệnh nạp bị lỗi để admin xác minh nhanh hơn. Mô tả thêm ở nội dung bên dưới.
+              {t('supportTickets.form.depositHint')}
             </div>
           </>
         )}
@@ -188,22 +192,22 @@ export default function CreateTicketDialog({ open, onClose }: Props) {
         {isProxy && (
           <CustomTextField
             select fullWidth size='small'
-            label='Đơn hàng liên quan (tùy chọn)'
+            label={t('supportTickets.form.orderLabel')}
             value={orderId}
             onChange={e => setOrderId(e.target.value)}
             slotProps={{ select: { displayEmpty: true } }}
           >
-            <MenuItem value=''><em>— Không chọn —</em></MenuItem>
+            <MenuItem value=''><em>{t('supportTickets.form.orderNone')}</em></MenuItem>
             {(orders as any[]).map((order: any) => (
               <MenuItem key={order.id} value={String(order.id)}>
                 <ListItemText
                   primary={order.order_code}
-                  secondary={`SL: ${order.quantity} · ${formatDateTimeLocal(order.buy_at)}`}
+                  secondary={`${t('supportTickets.form.qty', { n: order.quantity })} · ${formatDateTimeLocal(order.buy_at)}`}
                   primaryTypographyProps={{ fontSize: '13px', fontWeight: 600 }}
                   secondaryTypographyProps={{ fontSize: '12px' }}
                 />
                 <Chip
-                  label={ORDER_STATUS_LABELS[order.status] || '?'}
+                  label={t(`historyOrder.status.${order.status}`, { defaultValue: ORDER_STATUS_LABELS[order.status] || '?' })}
                   color={(ORDER_STATUS_COLORS[order.status] || 'default') as any}
                   size='small'
                   sx={{ ml: 1, height: '22px', fontSize: '11px' }}
@@ -216,10 +220,8 @@ export default function CreateTicketDialog({ open, onClose }: Props) {
         {/* Nội dung */}
         <CustomTextField
           fullWidth multiline rows={4} size='small'
-          label='Mô tả chi tiết *'
-          placeholder={isDeposit
-            ? 'VD: Tôi đã chuyển khoản 100,000đ lúc 10:30 ngày 21/03 nhưng chưa được cộng tiền...'
-            : 'Mô tả chi tiết vấn đề bạn gặp phải...'}
+          label={t('supportTickets.form.messageLabel')}
+          placeholder={isDeposit ? t('supportTickets.form.placeholderDeposit') : t('supportTickets.form.placeholder')}
           value={message}
           onChange={e => setMessage(e.target.value)}
           inputProps={{ maxLength: 2000 }}
@@ -228,7 +230,7 @@ export default function CreateTicketDialog({ open, onClose }: Props) {
 
         {/* Upload ảnh */}
         <div>
-          <div style={{ fontSize: '12px', fontWeight: 600, color: '#475569', marginBottom: 6 }}>Ảnh đính kèm (tùy chọn)</div>
+          <div style={{ fontSize: '12px', fontWeight: 600, color: '#475569', marginBottom: 6 }}>{t('supportTickets.form.imageLabel')}</div>
           {imagePreview ? (
             <div style={{ position: 'relative', display: 'inline-block' }}>
               <img src={imagePreview} alt='' style={{ maxHeight: 120, maxWidth: '100%', borderRadius: 8, border: '1px solid #e2e8f0' }} />
@@ -247,14 +249,14 @@ export default function CreateTicketDialog({ open, onClose }: Props) {
               onClick={() => fileInputRef.current?.click()}
               sx={{ textTransform: 'none', fontSize: '12px' }}
             >
-              Chọn ảnh (tối đa 2MB)
+              {t('supportTickets.form.chooseImage')}
             </Button>
           )}
           <input ref={fileInputRef} type='file' hidden accept='image/png,image/jpeg,image/jpg,image/gif,image/webp' onChange={handleImageSelect} />
         </div>
       </DialogContent>
       <DialogActions sx={{ px: 3, py: 2 }}>
-        <Button onClick={handleClose} color='inherit' disabled={createTicket.isPending}>Hủy</Button>
+        <Button onClick={handleClose} color='inherit' disabled={createTicket.isPending}>{t('supportTickets.form.cancel')}</Button>
         <Button
           onClick={handleSubmit}
           variant='contained'
@@ -262,7 +264,7 @@ export default function CreateTicketDialog({ open, onClose }: Props) {
           startIcon={createTicket.isPending ? <Loader2 size={16} style={{ animation: 'spin 1s linear infinite' }} /> : null}
           sx={{ color: '#fff' }}
         >
-          {createTicket.isPending ? 'Đang gửi...' : 'Gửi yêu cầu'}
+          {createTicket.isPending ? t('supportTickets.form.sending') : t('supportTickets.form.submit')}
         </Button>
       </DialogActions>
     </Dialog>

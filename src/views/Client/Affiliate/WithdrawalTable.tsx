@@ -20,12 +20,14 @@ import {
 } from '@tanstack/react-table'
 import Pagination from '@mui/material/Pagination'
 import { useQuery } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
 
 import { formatDateTimeLocal } from '@/utils/formatDate'
 
 import useAxiosAuth from '@/hocs/useAxiosAuth'
 
 export default function WithdrawalTable() {
+  const { t, i18n } = useTranslation()
   const [columnFilters, setColumnFilters] = useState([])
   const [rowSelection, setRowSelection] = useState({}) // State để lưu các hàng được chọn
   const [sorting, setSorting] = useState([])
@@ -50,7 +52,7 @@ export default function WithdrawalTable() {
     () => [
       {
         accessorKey: 'created_at',
-        header: 'Ngày',
+        header: t('affiliate.colDate'),
         cell: ({ row }) => {
           return (
             <>
@@ -65,14 +67,15 @@ export default function WithdrawalTable() {
       },
       {
         accessorKey: 'amount',
-        header: 'Số tiền',
+        header: t('affiliate.colAmount'),
         cell: ({ row }) => {
           return <span className='text-red'>{new Intl.NumberFormat('vi-VN').format(row.original.amount) + ' đ'}</span>
         },
         size: 10
       }
     ],
-    []
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [i18n.language]
   )
 
   const table = useReactTable({
@@ -129,7 +132,7 @@ export default function WithdrawalTable() {
                       <span></span>
                       <span></span>
                     </div>
-                    <p className='loading-text'>Đang tải dữ liệu...</p>
+                    <p className='loading-text'>{t('affiliate.loading')}</p>
                   </div>
                 </td>
               </tr>
@@ -138,7 +141,7 @@ export default function WithdrawalTable() {
                 <td colSpan={columns.length} className='py-10 text-center'>
                   <div className='flex flex-col items-center justify-center'>
                     <Image src='/images/no-data.png' alt='No data' width={160} height={160} />
-                    <p className='mt-4 text-gray-500'>Không có dữ liệu</p>
+                    <p className='mt-4 text-gray-500'>{t('affiliate.noData')}</p>
                   </div>
                 </td>
               </tr>

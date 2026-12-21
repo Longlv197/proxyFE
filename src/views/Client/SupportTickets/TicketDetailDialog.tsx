@@ -10,11 +10,12 @@ import Chip from '@mui/material/Chip'
 import IconButton from '@mui/material/IconButton'
 import { X, Clock3, MessageSquare, ShieldCheck, UserCheck, Send, Upload, Trash2, Image as ImageIcon } from 'lucide-react'
 import { toast } from 'react-toastify'
+import { useTranslation } from 'react-i18next'
 
 import { useSession } from 'next-auth/react'
 
 import { formatDateTimeLocal } from '@/utils/formatDate'
-import { TICKET_STATUS, TICKET_STATUS_LABELS, TICKET_STATUS_COLORS, TICKET_TYPE_LABELS } from '@/constants/ticketStatus'
+import { TICKET_STATUS, TICKET_STATUS_COLORS, TICKET_TYPE_LABELS } from '@/constants/ticketStatus'
 import { ORDER_STATUS_LABELS, ORDER_STATUS_COLORS } from '@/constants/orderStatus'
 import { useUserReply } from '@/hooks/apis/useTickets'
 import { useComposingInput } from '@/hooks/useComposingInput'
@@ -35,6 +36,7 @@ interface Props {
 }
 
 export default function TicketDetailDialog({ open, onClose, ticket }: Props) {
+  const { t } = useTranslation()
   const [replyText, setReplyText] = useState('')
   const [replyImage, setReplyImage] = useState<File | null>(null)
   const [replyPreview, setReplyPreview] = useState('')
@@ -46,18 +48,21 @@ export default function TicketDetailDialog({ open, onClose, ticket }: Props) {
   const currentUserId = Number((session?.data?.user as any)?.id) || 0
   const replyBind = useComposingInput(setReplyText)
 
-  // Reset local replies khi ticket đổi
+  // Reset khi đổi ticket: phản hồi tạm + chữ đang gõ dở + ảnh đính kèm (tránh gửi nhầm sang ticket khác)
   const ticketId = ticket?.id
   const [prevTicketId, setPrevTicketId] = useState<number | null>(null)
 
   if (ticketId && ticketId !== prevTicketId) {
     setPrevTicketId(ticketId)
     setLocalReplies([])
+    setReplyText('')
+    setReplyImage(null)
+    setReplyPreview('')
   }
 
   if (!ticket) return null
 
-  const statusLabel = TICKET_STATUS_LABELS[ticket.status] || 'Không xác định'
+  const statusLabel = t(`supportTickets.status.${ticket.status}`, { defaultValue: t('supportTickets.status.unknown') })
   const statusColor = TICKET_STATUS_COLORS[ticket.status] || 'default'
   const isClosed = [TICKET_STATUS.RESOLVED, TICKET_STATUS.CLOSED, TICKET_STATUS.REJECTED].includes(ticket.status)
 
@@ -82,7 +87,7 @@ export default function TicketDetailDialog({ open, onClose, ticket }: Props) {
         setReplyImage(null)
         setReplyPreview('')
       },
-      onError: (err: any) => toast.error(err?.response?.data?.message || 'Lỗi')
+      onError: (err: any) => toast.error(err?.response?.data?.message || t('supportTickets.detail.replyError'))
     })
   }
 
@@ -100,13 +105,13 @@ export default function TicketDetailDialog({ open, onClose, ticket }: Props) {
           {/* Ticket info */}
           <div style={{ padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 10, borderBottom: '1px solid #f1f5f9' }}>
             <div style={{ fontSize: '12px', color: '#94a3b8' }}>
-              {TICKET_TYPE_LABELS[ticket.type] || ticket.type} · {formatDateTimeLocal(ticket.created_at)}
+              {t(`supportTickets.type.${ticket.type}`, { defaultValue: TICKET_TYPE_LABELS[ticket.type] || ticket.type })} · {formatDateTimeLocal(ticket.created_at)}
             </div>
 
             {/* Deposit info */}
             {ticket.deposit && (
               <div style={{ padding: '8px 10px', background: '#eff6ff', borderRadius: 8, border: '1px solid #bfdbfe', fontSize: '13px' }}>
-                Lệnh nạp: <strong>{Number(ticket.deposit.amount).toLocaleString('vi-VN')}đ</strong>
+                {t('supportTickets.detail.deposit')} <strong>{Number(ticket.deposit.amount).toLocaleString('vi-VN')}đ</strong>
                 {ticket.deposit.transaction_code && ` — ${ticket.deposit.transaction_code}`}
                 {' · '}{formatDateTimeLocal(ticket.deposit.created_at)}
               </div>
@@ -115,9 +120,11 @@ export default function TicketDetailDialog({ open, onClose, ticket }: Props) {
             {/* Order info */}
             {ticket.order && (
               <div style={{ padding: '8px 10px', background: '#f8fafc', borderRadius: 8, border: '1px solid #e2e8f0', fontSize: '13px' }}>
-                Đơn hàng: <strong>{ticket.order.order_code}</strong>
+                {t('supportTickets.detail.order')} <strong>{ticket.order.order_code}</strong>
                 <Chip
-                  label={ORDER_STATUS_LABELS[ticket.order.status] || '?'}
+                  label={t(`historyOrder.status.${ticket.order.status}`, {
+                    defaultValue: ORDER_STATUS_LABELS[ticket.order.status] || '?'
+                  })}
                   color={(ORDER_STATUS_COLORS[ticket.order.status] || 'default') as any}
                   size='small' sx={{ ml: 1, height: 20, fontSize: '10px' }}
                 />
@@ -137,7 +144,7 @@ export default function TicketDetailDialog({ open, onClose, ticket }: Props) {
           {ticket.admin_note && replies.length === 0 && (
             <div style={{ padding: '12px 16px', background: '#f0fdf4', borderBottom: '1px solid #f1f5f9' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginBottom: 4, fontSize: '12px', color: '#16a34a', fontWeight: 600 }}>
-                <ShieldCheck size={13} /> Admin
+                <ShieldCheck size={13} /> {t('supportTickets.detail.admin')}
                 {ticket.resolved_by_user && ` · ${ticket.resolved_by_user.name}`}
                 {ticket.resolved_at && ` · ${formatDateTimeLocal(ticket.resolved_at)}`}
               </div>
@@ -151,7 +158,7 @@ export default function TicketDetailDialog({ open, onClose, ticket }: Props) {
               {replies.map((r: any) => {
                 const isMe = Number(r.user_id) === currentUserId && currentUserId > 0
                 const isAdminReply = !r.user_id
-                const displayName = isMe ? 'Bạn' : (isAdminReply ? 'Admin' : (r.user?.name || 'User'))
+                const displayName = isMe ? t('supportTickets.detail.you') : (isAdminReply ? t('supportTickets.detail.admin') : (r.user?.name || t('supportTickets.detail.user')))
 
                 return (
                 <div key={r.id} style={{ display: 'flex', justifyContent: isMe ? 'flex-end' : 'flex-start' }}>
@@ -190,7 +197,7 @@ export default function TicketDetailDialog({ open, onClose, ticket }: Props) {
                   rows={2}
                   value={replyText}
                   {...replyBind}
-                  placeholder='Nhập phản hồi...'
+                  placeholder={t('supportTickets.detail.replyPlaceholder')}
                   maxLength={2000}
                   style={{
                     flex: 1, padding: '8px 10px', borderRadius: 8, border: '1px solid #e2e8f0',
@@ -202,7 +209,7 @@ export default function TicketDetailDialog({ open, onClose, ticket }: Props) {
                     size='small'
                     onClick={() => fileRef.current?.click()}
                     sx={{ border: '1px solid #e2e8f0', borderRadius: 2 }}
-                    title='Đính kèm ảnh'
+                    title={t('supportTickets.detail.attach')}
                   >
                     <ImageIcon size={16} />
                   </IconButton>
@@ -234,8 +241,8 @@ export default function TicketDetailDialog({ open, onClose, ticket }: Props) {
                 if (f) {
                   const allowed = ['image/png', 'image/jpeg', 'image/jpg', 'image/gif', 'image/webp']
 
-                  if (!allowed.includes(f.type)) { toast.error('Chỉ chấp nhận ảnh PNG, JPG, GIF, WebP'); e.target.value = ''; return }
-                  if (f.size > 2 * 1024 * 1024) { toast.error('Ảnh tối đa 2MB'); e.target.value = ''; return }
+                  if (!allowed.includes(f.type)) { toast.error(t('supportTickets.image.errType')); e.target.value = ''; return }
+                  if (f.size > 2 * 1024 * 1024) { toast.error(t('supportTickets.image.errSize')); e.target.value = ''; return }
                   setReplyImage(f); setReplyPreview(URL.createObjectURL(f))
                 }
 
@@ -244,7 +251,7 @@ export default function TicketDetailDialog({ open, onClose, ticket }: Props) {
             </div>
           ) : (
             <div style={{ padding: '12px 16px', textAlign: 'center', fontSize: '13px', color: '#94a3b8', background: '#fafbfc', borderTop: '1px solid #e2e8f0' }}>
-              Ticket đã {statusLabel.toLowerCase()} — không thể phản hồi thêm.
+              {t(`supportTickets.detail.closed.${ticket.status}`, { defaultValue: t('supportTickets.detail.closed.3') })}
             </div>
           )}
         </div>

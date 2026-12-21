@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useEffect } from 'react'
 
 import { Copy, Check } from 'lucide-react'
+import { Trans, useTranslation } from 'react-i18next'
 
 import type { Product } from '@/hooks/apis/usePublicProducts'
 
@@ -13,7 +14,11 @@ const LANGS = ['cURL', 'PHP', 'Node.js', 'Python', 'Go'] as const
 const getFieldKey = (field: { key?: string; label?: string }) =>
   field.key || (field.label || 'field').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '')
 
+// Thẻ trong bản dịch: <c> = đoạn code, <b> = chữ đậm
+const NOTE_TAGS = { c: <code className='text-blue-300' />, b: <strong className='text-gray-300' /> }
+
 function CopyBtn({ text }: { text: string }) {
+  const { t } = useTranslation()
   const [ok, setOk] = useState(false)
 
   const copy = () => {
@@ -28,7 +33,7 @@ function CopyBtn({ text }: { text: string }) {
       className='flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-gray-700 hover:bg-gray-600 text-gray-300 hover:text-white transition-colors text-xs font-medium'
     >
       {ok ? <Check size={13} /> : <Copy size={13} />}
-      <span>{ok ? 'Copied!' : 'Copy'}</span>
+      <span>{ok ? t('apiDocs.copied') : t('apiDocs.copy')}</span>
     </button>
   )
 }
@@ -165,6 +170,7 @@ interface BuyProxyBuilderProps {
 }
 
 export default function BuyProxyBuilder({ product, apiKey = '' }: BuyProxyBuilderProps) {
+  const { t } = useTranslation()
   const [lang, setLang] = useState<string>('cURL')
   const [params, setParams] = useState<Record<string, string>>({})
 
@@ -229,7 +235,7 @@ export default function BuyProxyBuilder({ product, apiKey = '' }: BuyProxyBuilde
         {/* Quantity */}
         <div>
           <label className='text-xs font-medium text-gray-600 mb-1 block'>
-            Số lượng
+            {t('apiDocs.builder.quantity')}
             <span className='text-gray-400 font-normal'> ({product.min_quantity}–{product.max_quantity})</span>
           </label>
           <input
@@ -245,7 +251,7 @@ export default function BuyProxyBuilder({ product, apiKey = '' }: BuyProxyBuilde
         {/* Duration — chỉ hiện khi có price_by_duration */}
         {product.price_by_duration?.length > 0 && (
           <div>
-            <label className='text-xs font-medium text-gray-600 mb-1 block'>Thời hạn</label>
+            <label className='text-xs font-medium text-gray-600 mb-1 block'>{t('apiDocs.builder.duration')}</label>
             <select
               value={params.duration ?? ''}
               onChange={e => setParam('duration', e.target.value)}
@@ -253,7 +259,7 @@ export default function BuyProxyBuilder({ product, apiKey = '' }: BuyProxyBuilde
             >
               {product.price_by_duration.map(d => (
                 <option key={d.key} value={d.key}>
-                  {d.key} ngày — {Number(d.value).toLocaleString('vi-VN')}đ/proxy
+                  {t('apiDocs.builder.durationOption', { days: d.key, price: Number(d.value).toLocaleString('vi-VN') })}
                 </option>
               ))}
             </select>
@@ -263,7 +269,7 @@ export default function BuyProxyBuilder({ product, apiKey = '' }: BuyProxyBuilde
         {/* Protocol — chỉ hiện khi > 1 protocol */}
         {product.protocols?.length > 1 && (
           <div>
-            <label className='text-xs font-medium text-gray-600 mb-1 block'>Giao thức</label>
+            <label className='text-xs font-medium text-gray-600 mb-1 block'>{t('apiDocs.builder.protocol')}</label>
             <div className='flex gap-1.5'>
               {product.protocols.map(p => (
                 <button
@@ -320,7 +326,7 @@ export default function BuyProxyBuilder({ product, apiKey = '' }: BuyProxyBuilde
         {/* Price summary */}
         <div className='pt-2 border-t border-gray-100'>
           <div className='flex justify-between text-sm'>
-            <span className='text-gray-500'>Tổng tiền</span>
+            <span className='text-gray-500'>{t('apiDocs.builder.total')}</span>
             <span className='font-bold text-gray-900'>{currentPrice.toLocaleString('vi-VN')}đ</span>
           </div>
         </div>
@@ -403,11 +409,12 @@ export default function BuyProxyBuilder({ product, apiKey = '' }: BuyProxyBuilde
               </code>
             </pre>
             <div className='px-4 py-2 bg-gray-800 border-t border-gray-700 text-[11px] text-gray-400 leading-relaxed'>
-              <strong className='text-gray-300'>items[]</strong> — danh sách proxy của đơn hàng.
-              <br />• <code className='text-blue-300'>key</code>: ID nội bộ để quản lý proxy (update IP whitelist, xoay, polling status).
-              <br />• <code className='text-blue-300'>status</code>: <strong>0</strong>=Đang hoạt động, <strong>1</strong>=Đã tắt, <strong>2</strong>=Hết hạn, <strong>3</strong>=Chờ NCC (proxy chưa có).
-              <br />• <code className='text-blue-300'>proxy</code>: <code>null</code> khi status=3 (proxy xoay deferred). Polling <code>GET /order-items/{'{key}'}</code> sau vài giây để nhận.
-              <br />• <code className='text-blue-300'>ip_whitelist</code>: IP đã set khi mua. Update qua <code>PUT /order-items/{'{key}'}/ip-whitelist</code>.
+              {/* Endpoint trỏ tới phải gọi được bằng X-API-Key: GET /orders/{order_code} và POST /update-ip-whitelist */}
+              <Trans i18nKey='apiDocs.builder.itemsDesc' components={NOTE_TAGS} />
+              <br />• <Trans i18nKey='apiDocs.builder.keyDesc' components={NOTE_TAGS} />
+              <br />• <Trans i18nKey='apiDocs.builder.statusDesc' components={NOTE_TAGS} />
+              <br />• <Trans i18nKey='apiDocs.builder.proxyDesc' components={NOTE_TAGS} />
+              <br />• <Trans i18nKey='apiDocs.builder.whitelistDesc' components={NOTE_TAGS} />
             </div>
           </div>
         </div>

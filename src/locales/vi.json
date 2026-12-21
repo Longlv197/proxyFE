@@ -1239,5 +1239,482 @@
     "rowsToExport": "{{n}} dòng sẽ được xuất",
     "cancel": "Hủy",
     "export": "Xuất file"
+  },
+  "recharge": {
+    "title": "Nạp tiền",
+    "methods": {
+      "bank_qr": "Chuyển khoản ngân hàng (QR)",
+      "binance_pay": "Binance Pay",
+      "usdt_bep20": "USDT / USDC (BEP20)",
+      "manual": "Liên hệ admin để nạp"
+    },
+    "noMethods": "Hiện chưa mở nạp tiền trực tuyến. Vui lòng liên hệ bộ phận hỗ trợ để được nạp tiền.",
+    "transferName": {
+      "title": "Xác nhận tên tài khoản ngân hàng",
+      "intro": "Nhập họ tên đầy đủ của chủ tài khoản ngân hàng bạn sẽ dùng để chuyển khoản nạp tiền — <b>viết hoa, không dấu</b>. Hệ thống dùng tên này để tự động xác nhận giao dịch.",
+      "howTo": "Cách tìm tên chủ tài khoản:",
+      "step1": "Mở app ngân hàng (VD: Vietcombank, MB Bank, Techcombank...)",
+      "step2": "Vào phần <b>Tài khoản</b> hoặc <b>Thông tin cá nhân</b>",
+      "step3": "Tìm dòng <b>\"Chủ tài khoản\"</b> — thường viết IN HOA, không dấu",
+      "step4": "Nhập chính xác tên đó vào ô bên dưới",
+      "exampleIntro": "Ví dụ: Trên app ngân hàng hiển thị chủ tài khoản là",
+      "exampleEnter": "→ Nhập vào ô bên dưới: <b>NGUYEN VAN A</b> (họ tên đầy đủ, viết hoa, không dấu)",
+      "warning": "<b>Lưu ý:</b> Tên phải khớp với tên hiển thị khi chuyển khoản. Nếu sai, tiền sẽ không được cộng tự động. Tên sau khi lưu không thể thay đổi.",
+      "placeholder": "Họ tên đầy đủ, VD: NGUYEN VAN A",
+      "hint": "Nhập họ tên đầy đủ, viết hoa, không dấu — giống tên hiển thị trên app ngân hàng khi chuyển khoản.",
+      "confirm": "Xác nhận",
+      "saveError": "Lỗi khi lưu tên chuyển tiền."
+    },
+    "bank": {
+      "title": "Nạp tiền qua chuyển khoản ngân hàng",
+      "step1Title": "Tạo mã QR",
+      "step1Desc": "Nhập số tiền và bấm tạo QR bên dưới",
+      "step2Title": "Chuyển khoản",
+      "step2Desc": "Quét QR hoặc chuyển khoản theo thông tin",
+      "step3Title": "Nhận tiền",
+      "step3Desc": "Tiền tự động cộng sau 1–5 phút",
+      "important": "<b>Quan trọng:</b> Phải tạo QR trước rồi mới chuyển khoản. Chuyển khoản không qua QR sẽ không được ghi nhận tự động.",
+      "currentBalance": "Số dư hiện tại",
+      "amountLabel": "Số tiền nạp",
+      "amountPlaceholder": "Nhập số tiền",
+      "creatingQr": "Đang tạo QR...",
+      "createQr": "Tạo mã QR thanh toán",
+      "verifyFirst": "Vui lòng xác minh bảo mật trước khi tạo QR.",
+      "successToast": "Nạp {{amount}}đ thành công! Số dư đã được cập nhật.",
+      "successTitle": "Nạp tiền thành công!",
+      "successDesc": "Số dư của bạn đã được cập nhật. Bạn có thể tiếp tục mua proxy.",
+      "timeLeft": "Thời gian còn lại",
+      "autoCheck": "Tự động kiểm tra mỗi 5 giây",
+      "bankName": "Ngân hàng",
+      "accountNumber": "Số tài khoản",
+      "accountName": "Chủ tài khoản",
+      "transferContent": "Nội dung chuyển khoản",
+      "noteExact": "Chuyển <b>đúng số tiền</b> và <b>đúng nội dung</b> chuyển khoản.",
+      "noteWait": "Tiền sẽ tự động cộng sau <b>1–5 phút</b>. Vui lòng chờ hệ thống xử lý, không rời khỏi trang.",
+      "noteSupport": "Nếu quá 10 phút chưa được cộng tiền, hãy liên hệ Admin hoặc <link>tạo ticket hỗ trợ</link>.",
+      "copyAll": "Sao chép tất cả",
+      "cancel": "Hủy giao dịch",
+      "scanQr": "Quét mã để thanh toán"
+    },
+    "tabs": {
+      "deposits": "Lịch sử nạp tiền",
+      "transactions": "Lịch sử giao dịch"
+    },
+    "deposits": {
+      "colAmount": "Số tiền",
+      "colCode": "Mã GD",
+      "colDesc": "Mô tả",
+      "colStatus": "Trạng thái",
+      "colDate": "Ngày",
+      "success": "Thành công",
+      "pending": "Đang chờ",
+      "failed": "Thất bại",
+      "delete": "Xóa giao dịch"
+    },
+    "transactions": {
+      "colHistory": "Lịch sử giao dịch",
+      "colBefore": "Số trước",
+      "colAmount": "Số tiền",
+      "colAfter": "Số tiền sau",
+      "colTime": "Thời gian",
+      "topup": "Nạp",
+      "topupDone": "Nạp tiền thành công!",
+      "spend": "Tiêu",
+      "spendDone": "Trừ tiền thành công!",
+      "buy": "Mua",
+      "refund": "Hoàn"
+    },
+    "table": {
+      "loading": "Đang tải dữ liệu...",
+      "noData": "Không có dữ liệu",
+      "perPage": "Hiển thị mỗi trang",
+      "rowsRange": "{{start}} - {{end}} của {{total}} hàng"
+    },
+    "binance": {
+      "title": "Nạp tiền qua Binance Pay",
+      "copy": "Sao chép",
+      "status": {
+        "open": "Chờ chuyển tiền",
+        "expired": "Quá hạn giữ tỷ giá",
+        "mismatch": "Lệch số tiền — cần mã giao dịch",
+        "completed": "Đã cộng tiền",
+        "cancelled": "Đã huỷ"
+      },
+      "credited": "Đã cộng {{amount}}đ vào ví của bạn.",
+      "requestReceived": "Đã nhận yêu cầu, chờ admin duyệt.",
+      "sendFailed": "Không gửi được yêu cầu.",
+      "txGuide": "Mở Binance → <b>Lịch sử giao dịch</b> → chọn lệnh chuyển tiền → sao chép <b>mã giao dịch</b>. Chúng tôi đối chiếu trực tiếp với Binance và cộng đúng số tiền bạn đã chuyển. Mỗi bill chỉ xác nhận được một lần.",
+      "txLabel": "Mã giao dịch Binance",
+      "txPlaceholder": "Ví dụ: M_P_71505104267788288",
+      "checking": "Đang kiểm tra…",
+      "confirm": "Xác nhận",
+      "wanted": "Muốn nạp",
+      "received": "Thực nhận",
+      "excess": "thừa",
+      "short": "thiếu",
+      "credit": "Thực cộng",
+      "txId": "Mã giao dịch Binance:",
+      "creditedAt": " · cộng lúc {{time}}",
+      "bill": "Bill {{code}}",
+      "createdAt": "tạo lúc {{time}}",
+      "close": "Đóng",
+      "step1": "1. Mở app Binance → <b>Pay</b> → <b>Gửi</b> tới:",
+      "noPayId": "Liên hệ hỗ trợ để nhận Pay ID tài khoản nhận tiền.",
+      "receiverName": "Tên người nhận hiện trên app: <b>{{name}}</b> — sai tên thì đừng chuyển.",
+      "step2": "2. Chuyển ĐÚNG số tiền:",
+      "amount": "Số tiền",
+      "rateInfo": "= {{vnd}}đ (tỷ giá {{rate}}đ/USDT). Chỉ nhận <b>USDT</b>.",
+      "step3": "3. Ở ô <b>Ghi chú</b>, điền chính xác:",
+      "note": "Ghi chú",
+      "waiting": "Đang chờ tiền về — trang tự cập nhật. Giữ tỷ giá còn <b>{{time}}</b>.",
+      "expired": "Bill đã quá hạn giữ tỷ giá. Nếu bạn đã chuyển, tiền về trong 24 giờ vẫn được cộng theo tỷ giá hiện tại. Chưa chuyển thì hãy tạo bill mới.",
+      "scanInApp": "Quét trong app Binance",
+      "mismatch": "Tiền đã về nhưng <b>khác số trên bill</b>",
+      "mismatchDetail": " (bill {{wanted}} USDT, nhận {{received}} {{coin}})",
+      "mismatchAction": ". Dán mã giao dịch Binance để xác nhận — chúng tôi cộng đúng số bạn đã chuyển.",
+      "completed": "Đã cộng tiền vào ví",
+      "completedAt": " lúc {{time}}",
+      "extraPayment": "Có thêm khoản tiền mang mã bill này — mỗi bill chỉ xử lý một lần nên khoản đó đang chờ admin duyệt.",
+      "forgotNote": "Đã chuyển nhưng quên hoặc ghi sai ghi chú?",
+      "cancelBill": "Huỷ bill",
+      "createError": "Không tạo được bill.",
+      "createIntro": "Nhập số USDT muốn nạp để tạo bill. Bill có mã riêng dùng làm ghi chú chuyển tiền.",
+      "usdtLabel": "Số USDT",
+      "rateHelper": "Tỷ giá {{rate}}đ/USDT",
+      "minHelper": " · tối thiểu {{min}} USDT",
+      "createBill": "Tạo bill nạp",
+      "yourBills": "Bill của bạn",
+      "newBill": "Tạo bill mới",
+      "receivedShort": "nhận {{amount}} {{coin}} → +{{vnd}}đ",
+      "noBill": "Đã chuyển tiền mà không tạo bill?",
+      "enterTx": "Điền mã giao dịch Binance",
+      "noBillGuide": "Binance → <b>Lịch sử giao dịch</b> → chọn lệnh chuyển → sao chép <b>mã giao dịch</b>. Chỉ người đã chuyển tiền mới có mã này.",
+      "txShortLabel": "Mã giao dịch",
+      "checkAndCredit": "Kiểm tra và cộng tiền",
+      "yourRequests": "Yêu cầu của bạn",
+      "reqCredited": "đã cộng tiền",
+      "reqRejected": "không được chấp nhận",
+      "reqPending": "đang chờ duyệt"
+    },
+    "manual": {
+      "title": "Liên hệ admin để nạp tiền",
+      "defaultNote": "Nhắn cho admin qua một trong các kênh bên dưới, gửi kèm mã khách và số tiền muốn nạp. Admin sẽ hướng dẫn chuyển tiền và cộng vào tài khoản cho bạn.",
+      "customerId": "Mã khách của bạn: <b>{{id}}</b>",
+      "phone": "Điện thoại / Zalo: <b>{{phone}}</b>",
+      "email": "Email: <b>{{email}}</b>"
+    }
+  },
+  "transactionHistory": {
+    "title": "Lịch sử giao dịch",
+    "col": {
+      "history": "Lịch sử giao dịch",
+      "before": "Số trước",
+      "amount": "Số tiền",
+      "after": "Số tiền sau",
+      "time": "Thời gian"
+    },
+    "type": {
+      "topup": "Nạp",
+      "spend": "Tiêu",
+      "buy": "Mua",
+      "renew": "Gia hạn",
+      "refund": "Hoàn",
+      "refundPartial": "Hoàn 1 phần",
+      "refundFull": "Hoàn tiền",
+      "refundRenewal": "Hoàn GH",
+      "failed": "Lỗi",
+      "withdrawCommission": "Rút HH"
+    },
+    "text": {
+      "topupDone": "Nạp tiền thành công!",
+      "topupAuto": "Nạp tiền tự động",
+      "topupManual": "Nạp tiền thủ công",
+      "spendDone": "Trừ tiền thành công!"
+    },
+    "table": {
+      "loading": "Đang tải dữ liệu...",
+      "noData": "Không có dữ liệu",
+      "pageSize": "Kích cỡ trang",
+      "rowsRange": "{{start}} - {{end}} của {{total}} hàng"
+    }
+  },
+  "affiliate": {
+    "monthIncome": "Thu nhập tháng này",
+    "totalIncome": "Thu nhập tổng",
+    "affiliateBalance": "Số dư affiliate",
+    "withdrawNotSupported": "Chưa hỗ trợ rút",
+    "referralCommission": "Hoa Hồng Giới Thiệu",
+    "withdrawalHistory": "Lịch sử rút tiền",
+    "referralLink": "Link Giới Thiệu",
+    "yourReferralCode": "Mã giới thiệu của bạn",
+    "referralLinkPlaceholder": "Link giới thiệu",
+    "copied": "Đã sao chép!",
+    "commissionHistory": "Lịch sử hoa hồng",
+    "paid": "Đã thanh toán",
+    "unpaid": "Chưa thanh toán",
+    "unknown": "Không xác định",
+    "colDate": "Ngày",
+    "colEmail": "Email",
+    "colTotalDeposit": "Tổng số tiền nạp",
+    "colTotalTransactions": "Tổng số giao dịch",
+    "colAmount": "Số tiền",
+    "loading": "Đang tải dữ liệu...",
+    "noData": "Không có dữ liệu"
+  },
+  "partnerPage": {
+    "title": "Đối tác",
+    "empty": "Chưa có đối tác nào.",
+    "visit": "Truy cập trang đối tác"
+  },
+  "apiDocs": {
+    "copy": "Copy",
+    "copied": "Đã chép!",
+    "common": {
+      "name": "Tên",
+      "type": "Kiểu",
+      "desc": "Mô tả",
+      "required": "Bắt buộc",
+      "optional": "Tuỳ chọn",
+      "parameters": "Tham số",
+      "responses": "Responses",
+      "noData": "Không có dữ liệu",
+      "response": "Response",
+      "error": "Lỗi",
+      "notes": "Lưu ý"
+    },
+    "run": {
+      "calling": "Đang gọi...",
+      "tryIt": "Chạy thử",
+      "loginToTry": "Đăng nhập để chạy thử"
+    },
+    "start": {
+      "title": "Tài liệu API",
+      "subtitle": "Tích hợp mua và quản lý proxy qua REST API",
+      "auth": "Xác thực",
+      "authDesc": "Gửi header <c>X-API-Key</c> trong mỗi request.",
+      "getKey": "Đăng nhập và vào <b>Profile</b> để lấy API Key.",
+      "flow": "Quy trình",
+      "step1": "Xem sản phẩm",
+      "step2": "Mua proxy",
+      "step3": "Kiểm tra đơn",
+      "step4": "Sử dụng proxy",
+      "pickEndpoint": "Chọn endpoint ở sidebar bên trái để xem chi tiết."
+    },
+    "sidebar": {
+      "start": "Bắt đầu",
+      "buyProxy": "Mua Proxy"
+    },
+    "cat": {
+      "proxy": "Proxy",
+      "order": "Đơn hàng",
+      "account": "Tài khoản"
+    },
+    "statusLabel": {
+      "autoRotate": "200 TỰ ĐỔI IP"
+    },
+    "spec": {
+      "type": "Loại",
+      "rotating": "Xoay",
+      "static": "Tĩnh",
+      "country": "Quốc gia",
+      "protocol": "Giao thức",
+      "rotateEvery": "Xoay mỗi",
+      "poolIps": "{{n}} IP",
+      "quantity": "Số lượng"
+    },
+    "buy": {
+      "title": "Mua Proxy",
+      "intro": "Tạo đơn mua proxy. Gọi <c>GET /products</c> để lấy danh sách sản phẩm và <c>product_code</c> tương ứng.",
+      "p": {
+        "product_code": "Mã sản phẩm — lấy từ GET /products",
+        "quantity": "Số lượng proxy (mặc định: 1)",
+        "duration": "Số ngày sử dụng — tuỳ sản phẩm",
+        "protocol": "http hoặc socks5 (mặc định: http)",
+        "custom_fields": "Tuỳ chọn riêng từng sản phẩm (nếu có). Xem chi tiết bên dưới.",
+        "external_ref": "Mã tham chiếu để chống trùng đơn",
+        "ip_whitelist": "Danh sách IP whitelist (tối đa 10)"
+      },
+      "tryProduct": "Thử với sản phẩm cụ thể",
+      "lookupHint": "Nhập <c>product_code</c> hoặc <c>ID</c> để xem tham số chi tiết và request mẫu.",
+      "placeholder": "VD: B-static-ipv4-vn-datacenter hoặc 28",
+      "view": "Xem",
+      "quickPick": "hoặc chọn nhanh:",
+      "choose": "— Chọn sản phẩm —",
+      "notFound": "Không tìm thấy sản phẩm <c>{{code}}</c>. Gọi <c>GET /products</c> để xem danh sách.",
+      "customIntro": "Sản phẩm này có tuỳ chọn riêng — gửi trong <c>custom_fields</c>:",
+      "requiredMark": "(bắt buộc)",
+      "values": "Giá trị: {{list}}",
+      "empty": "Nhập product_code hoặc chọn sản phẩm để xem request mẫu"
+    },
+    "builder": {
+      "quantity": "Số lượng",
+      "duration": "Thời hạn",
+      "durationOption": "{{days}} ngày — {{price}}đ/proxy",
+      "protocol": "Giao thức",
+      "total": "Tổng tiền",
+      "itemsDesc": "<b>items[]</b> — danh sách proxy của đơn hàng.",
+      "keyDesc": "<c>key</c>: ID nội bộ để quản lý proxy (cập nhật IP whitelist, xoay IP).",
+      "statusDesc": "<c>status</c>: <b>0</b>=Đang hoạt động, <b>1</b>=Đã tắt, <b>2</b>=Hết hạn, <b>3</b>=Chờ NCC (proxy chưa có).",
+      "proxyDesc": "<c>proxy</c>: <c>null</c> khi status=3 (proxy giao sau). Gọi lại <c>GET /orders/{order_code}</c> sau vài giây để nhận.",
+      "whitelistDesc": "<c>ip_whitelist</c>: IP đã đặt khi mua. Cập nhật qua <c>POST /update-ip-whitelist</c>."
+    },
+    "ep": {
+      "get-new-proxy": {
+        "title": "Lấy Proxy Xoay Mới",
+        "desc": "Lấy proxy hiện tại từ cache (CHỈ ĐỌC, không xoay IP). second = số giây tới lần xoay kế (cooldown hoặc nhịp auto). real_ip = IP gốc (IP thoát thực tế). Đơn mới chưa kích hoạt → trả NO_PROXY_DATA; gọi /proxies/rotate-ip để lấy proxy lần đầu.",
+        "p": {
+          "key": "API Key của đơn hàng proxy xoay",
+          "with_exit_ip": "Đặt 1 để kiểm tra IP gốc (IP thoát) đang dùng thật và trả kèm ở real_ip. Mặc định tắt vì thao tác này mất 1-3 giây. Kết quả được đệm 15 giây; với proxy đổi IP mỗi lần kết nối thì đây chỉ là IP tại thời điểm kiểm tra. Kiểm tra không thành công thì vẫn trả proxy như thường, không báo lỗi."
+        }
+      },
+      "get-current-proxy": {
+        "title": "Lấy Proxy Hiện Tại",
+        "desc": "Lấy proxy hiện tại (alias của /proxies/new, CHỈ ĐỌC). second = số giây tới lần xoay kế. real_ip = IP gốc (IP thoát thực tế). Với sản phẩm tự đổi IP, đây là cách lấy IP gốc: gọi kèm with_exit_ip=1.",
+        "p": {
+          "key": "API Key của đơn hàng proxy xoay",
+          "with_exit_ip": "Đặt 1 để kiểm tra IP gốc (IP thoát) đang dùng thật và trả kèm ở real_ip. Mặc định tắt vì thao tác này mất 1-3 giây. Kết quả được đệm 15 giây; với proxy đổi IP mỗi lần kết nối thì đây chỉ là IP tại thời điểm kiểm tra. Kiểm tra không thành công thì vẫn trả proxy như thường, không báo lỗi."
+        }
+      },
+      "rotate-ip": {
+        "title": "Xoay IP Proxy",
+        "desc": "Xoay IP ngay — đổi sang IP mới. Có cooldown tối thiểu theo sản phẩm (mặc định 60 giây); trong cooldown trả về proxy HIỆN TẠI kèm second = số giây còn lại (không đổi IP). Field real_ip = IP gốc (IP thoát thực tế). ⚠️ Sản phẩm TỰ ĐỔI IP không xoay theo yêu cầu được: nhịp đổi IP đã chốt lúc mua nên endpoint này trả HTTP 200 kèm rotatable=false + proxy hiện tại, KHÔNG đổi IP và KHÔNG tính cooldown. Kiểm tra rotatable trước khi coi là đã xoay xong; muốn xem IP gốc thì dùng /proxies/current?with_exit_ip=1.",
+        "p": {
+          "key": "API Key (key đơn hàng proxy xoay). Có thể gửi qua body hoặc query.",
+          "with_exit_ip": "Đặt 1 để trả kèm IP gốc (IP thoát) ở real_ip. Hữu ích với sản phẩm tự đổi IP. Xem chi tiết ở /proxies/current."
+        }
+      },
+      "update-ip-whitelist": {
+        "title": "Cập Nhật IP Whitelist",
+        "desc": "Cập nhật danh sách IP được phép truy cập proxy. Chấp nhận cả POST và PUT. Key gửi trong body (không lộ trong server log). Dùng cho proxy có auth_type=ip_whitelist. Key nhận từ response /buy-proxy items[].key.",
+        "notes": "Endpoint cũ PUT /reseller/order-items/{key}/ip-whitelist và PUT /proxies/{key}/ip-whitelist (key trong URL) vẫn hoạt động với cùng format response chuẩn này, nhưng không khuyến nghị — key có thể lộ trong log server.",
+        "p": {
+          "key": "Key nội bộ của proxy item (nhận từ /buy-proxy response)",
+          "ip_whitelist": "Danh sách IP (tối đa 10, mỗi IP phải hợp lệ IPv4/IPv6)"
+        }
+      },
+      "get-products": {
+        "title": "Danh Sách Sản Phẩm",
+        "desc": "Lấy danh sách sản phẩm proxy có thể mua kèm giá. Trong price_by_duration: key = số ngày sử dụng, value = giá bán (VNĐ)."
+      },
+      "get-orders": {
+        "title": "Danh Sách Đơn Hàng",
+        "desc": "Lấy danh sách đơn hàng của bạn (phân trang).",
+        "p": {
+          "status": "Lọc theo trạng thái: pending, processing, in_use, expired, failed",
+          "per_page": "Số kết quả mỗi trang (mặc định 20)",
+          "page": "Số trang"
+        }
+      },
+      "get-order-detail": {
+        "title": "Chi Tiết Đơn Hàng",
+        "desc": "Lấy chi tiết đơn hàng. Khi đơn ở trạng thái in_use, response kèm danh sách proxy.",
+        "p": {
+          "order_code": "Mã đơn hàng (path param, truyền trên URL)"
+        }
+      },
+      "check-balance": {
+        "title": "Kiểm Tra Số Dư",
+        "desc": "Lấy số dư tài khoản hiện tại."
+      },
+      "get-transactions": {
+        "title": "Lịch Sử Giao Dịch",
+        "desc": "Lấy lịch sử giao dịch (nạp tiền, thanh toán, hoàn tiền...).",
+        "p": {
+          "type": "Lọc theo loại giao dịch",
+          "per_page": "Số kết quả mỗi trang (mặc định 20)"
+        }
+      }
+    }
+  },
+  "supportTickets": {
+    "pageTitle": "Hỗ trợ",
+    "title": "Ticket Hỗ trợ",
+    "count": "{{n}} ticket",
+    "create": "Tạo ticket",
+    "col": {
+      "code": "Mã ticket",
+      "type": "Loại",
+      "ref": "Tham chiếu",
+      "content": "Nội dung",
+      "status": "Trạng thái",
+      "created": "Ngày tạo",
+      "detail": "Chi tiết"
+    },
+    "viewDetail": "Xem chi tiết",
+    "depositRef": "Nạp tiền #{{id}}",
+    "loading": "Đang tải dữ liệu...",
+    "empty": "Chưa có ticket nào",
+    "status": {
+      "0": "Chờ xử lý",
+      "1": "Đang xử lý",
+      "2": "Đã giải quyết",
+      "3": "Đã đóng",
+      "4": "Từ chối",
+      "unknown": "Không xác định"
+    },
+    "type": {
+      "deposit": "Nạp tiền",
+      "proxy": "Proxy",
+      "account": "Tài khoản",
+      "other": "Khác",
+      "partial_proxy": "Thiếu proxy",
+      "proxy_issue": "Lỗi proxy",
+      "refund_request": "Yêu cầu hoàn tiền"
+    },
+    "form": {
+      "title": "Tạo yêu cầu hỗ trợ",
+      "typeLabel": "Loại yêu cầu",
+      "depositLabel": "Chọn lệnh nạp tiền *",
+      "depositChoose": "— Chọn lệnh nạp —",
+      "depositDone": "Thành công",
+      "depositPending": "Chờ",
+      "depositHint": "Chọn lệnh nạp bị lỗi để admin xác minh nhanh hơn. Mô tả thêm ở nội dung bên dưới.",
+      "orderLabel": "Đơn hàng liên quan (tùy chọn)",
+      "orderNone": "— Không chọn —",
+      "qty": "SL: {{n}}",
+      "messageLabel": "Mô tả chi tiết *",
+      "placeholderDeposit": "VD: Tôi đã chuyển khoản 100,000đ lúc 10:30 ngày 21/03 nhưng chưa được cộng tiền...",
+      "placeholder": "Mô tả chi tiết vấn đề bạn gặp phải...",
+      "imageLabel": "Ảnh đính kèm (tùy chọn)",
+      "chooseImage": "Chọn ảnh (tối đa 2MB)",
+      "cancel": "Hủy",
+      "sending": "Đang gửi...",
+      "submit": "Gửi yêu cầu",
+      "success": "Tạo ticket thành công!",
+      "errMessage": "Vui lòng nhập nội dung mô tả",
+      "errDeposit": "Vui lòng chọn lệnh nạp tiền liên quan",
+      "errGeneric": "Có lỗi xảy ra"
+    },
+    "image": {
+      "errType": "Chỉ chấp nhận ảnh PNG, JPG, GIF, WebP",
+      "errSize": "Ảnh tối đa 2MB"
+    },
+    "detail": {
+      "deposit": "Lệnh nạp:",
+      "order": "Đơn hàng:",
+      "you": "Bạn",
+      "admin": "Admin",
+      "user": "Người dùng",
+      "replyPlaceholder": "Nhập phản hồi...",
+      "attach": "Đính kèm ảnh",
+      "replyError": "Gửi phản hồi thất bại",
+      "closed": {
+        "2": "Ticket đã được giải quyết — không thể phản hồi thêm.",
+        "3": "Ticket đã đóng — không thể phản hồi thêm.",
+        "4": "Ticket đã bị từ chối — không thể phản hồi thêm."
+      }
+    }
+  },
+  "contactPage": {
+    "workingHours": "Giờ làm việc",
+    "monToSat": "Thứ 2 - Thứ 7",
+    "sunday": "Chủ nhật",
+    "techSupport": "Hỗ trợ kỹ thuật",
+    "supportDefault": "Hỗ trợ 24/7 qua Telegram & Zalo",
+    "responseTime": "Phản hồi trong vòng 5-10 phút",
+    "contactInfo": "Thông tin liên hệ",
+    "phone": "Điện thoại:",
+    "email": "Email:",
+    "address": "Địa chỉ:"
   }
 }

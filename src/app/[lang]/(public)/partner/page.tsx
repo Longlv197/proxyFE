@@ -1,6 +1,24 @@
+import type { Metadata } from 'next'
+
 import { PartnerCard } from '@components/UI/PartnerCard'
 
 import axiosInstance from '@/libs/axios'
+
+// Server component → không dùng được useTranslation, lấy chuỗi thẳng từ file locale
+const LOCALES: Record<string, () => Promise<any>> = {
+  vi: () => import('@/locales/vi.json'),
+  en: () => import('@/locales/en.json'),
+  cn: () => import('@/locales/cn.json'),
+  ko: () => import('@/locales/ko.json'),
+  ja: () => import('@/locales/ja.json')
+}
+
+async function getDict(lang: string) {
+  const mod = await (LOCALES[lang] ?? LOCALES.vi)()
+  const dict = mod.default ?? mod
+
+  return dict.partnerPage ?? {}
+}
 
 async function getPartners() {
   try {
@@ -12,8 +30,16 @@ async function getPartners() {
   }
 }
 
-export default async function Partner() {
-  const partners = await getPartners()
+export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
+  const { lang } = await params
+  const t = await getDict(lang)
+
+  return { title: t.title ?? 'Đối tác' }
+}
+
+export default async function Partner({ params }: { params: Promise<{ lang: string }> }) {
+  const { lang } = await params
+  const [partners, t] = await Promise.all([getPartners(), getDict(lang)])
 
   return (
     <>
@@ -21,21 +47,25 @@ export default async function Partner() {
         {partners.map((partner: any) => (
           <PartnerCard
             key={partner.id}
+            visitLabel={t.visit}
             partner={{
               id: partner.id,
               name: partner.name,
               subtitle: partner.subtitle || '',
-              description: partner.description || [],
+
+              // Dữ liệu cũ có thể lưu description dạng chuỗi → chuẩn hoá về mảng
+              description: Array.isArray(partner.description)
+                ? partner.description
+                : partner.description
+                  ? [String(partner.description)]
+                  : [],
               logoUrl: partner.logo_url || '',
+              link: partner.link || '',
               title: partner.name
             }}
           />
         ))}
-        {partners.length === 0 && (
-          <div className='col-span-3 text-center text-gray-500 py-10'>
-            Chưa có đối tác nào.
-          </div>
-        )}
+        {partners.length === 0 && <div className='col-span-3 text-center text-gray-500 py-10'>{t.empty}</div>}
       </div>
     </>
   )
