@@ -25,6 +25,12 @@ import CustomTextField from '@core/components/mui/TextField'
 
 import { useCreatePartner, useUpdatePartner, usePartners } from '@/hooks/apis/usePartners'
 
+import PartnerTranslationFields, {
+  appendTranslations,
+  draftsFromI18n,
+  type PartnerTranslationDrafts
+} from './PartnerTranslationFields'
+
 // ═══ Chuẩn ảnh ═══
 // Banner inline: container ~420×58px, retina 2x → khuyến nghị 840×116px
 const BANNER_SPECS = {
@@ -90,8 +96,10 @@ export default function PartnerFormModal({ open, onClose, type, partnerData }: P
   const [landingLogo, setLandingLogo] = useState<LogoState>(initialLogoState)
 
   const [bannerFilename, setBannerFilename] = useState('')
-  const [internationalBannerUrl, setInternationalBannerUrl] = useState('')
   const [landingFilename, setLandingFilename] = useState('')
+
+  // Bản dịch en/cn/ko/ja (chữ + ảnh riêng) — thay ô "banner URL cho ngôn ngữ khác" cũ
+  const [translations, setTranslations] = useState<PartnerTranslationDrafts>(() => draftsFromI18n())
 
   const {
     control,
@@ -130,7 +138,7 @@ export default function PartnerFormModal({ open, onClose, type, partnerData }: P
     }
 
     if (open) {
-      setInternationalBannerUrl(type === 'edit' ? partnerData?.logo_non_vi_url || '' : '')
+      setTranslations(draftsFromI18n(type === 'edit' ? partnerData?.i18n : null))
       setBannerLogo(initialLogoState)
       setLandingLogo(initialLogoState)
       setBannerFilename('')
@@ -208,7 +216,7 @@ export default function PartnerFormModal({ open, onClose, type, partnerData }: P
     formData.append('order', data.order || '0')
     formData.append('status', data.status)
     formData.append('display_duration', data.display_duration || '2')
-    formData.append('logo_non_vi_url', internationalBannerUrl.trim())
+    appendTranslations(formData, translations)
 
     const filteredDescs = descriptions.filter(d => d.trim())
 
@@ -387,16 +395,6 @@ export default function PartnerFormModal({ open, onClose, type, partnerData }: P
             </Grid2>
 
             {/* ═══ LOGO BANNER (HEADER) ═══ */}
-            <Grid2 size={{ xs: 12 }}>
-              <CustomTextField
-                fullWidth
-                label='Banner cho ngôn ngữ khác tiếng Việt (URL)'
-                value={internationalBannerUrl}
-                onChange={event => setInternationalBannerUrl(event.target.value)}
-                placeholder='https://.../banner-en.png'
-                helperText='Để trống sẽ sử dụng banner mặc định.'
-              />
-            </Grid2>
             <Grid2 size={{ xs: 12, md: 6 }}>
               <LogoUploadSection
                 title={BANNER_SPECS.label}
@@ -506,6 +504,18 @@ export default function PartnerFormModal({ open, onClose, type, partnerData }: P
                   )}
                 </Box>
               </Box>
+            </Grid2>
+
+            {/* ═══ BẢN DỊCH THEO NGÔN NGỮ ═══ */}
+            <Grid2 size={{ xs: 12 }}>
+              <Divider sx={{ my: 1 }} />
+            </Grid2>
+            <Grid2 size={{ xs: 12 }}>
+              <PartnerTranslationFields
+                value={translations}
+                onChange={setTranslations}
+                current={type === 'edit' ? partnerData?.i18n : null}
+              />
             </Grid2>
 
           </Grid2>

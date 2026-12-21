@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next'
 
 import { useBranding } from '@/app/contexts/BrandingContext'
 import { usePublicPartners } from '@/hooks/apis/usePartners'
+import { localizePartner } from '@/utils/partnerI18n'
 
 const trustItems = [
   { icon: Star, number: '50+', labelKey: 'partners' },
@@ -15,9 +16,15 @@ const trustItems = [
 ]
 
 const PartnersSection = () => {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { name: appName } = useBranding()
-  const { data: partners } = usePublicPartners()
+  const { data: rawPartners } = usePublicPartners()
+
+  // Tên + logo theo ngôn ngữ đang xem (bản dịch → bản tiếng Việt)
+  const partners = React.useMemo(
+    () => rawPartners?.map(partner => localizePartner(partner, i18n.language)),
+    [rawPartners, i18n.language]
+  )
 
   return (
     <section style={{ padding: '60px 24px', background: '#f8fafc' }}>

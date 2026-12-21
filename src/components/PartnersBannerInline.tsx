@@ -6,6 +6,7 @@ import { useParams } from 'next/navigation'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 
 import { usePublicPartners } from '@/hooks/apis/usePartners'
+import { localizePartner } from '@/utils/partnerI18n'
 
 const DEFAULT_DURATION = 2 // 2s mặc định
 
@@ -15,10 +16,11 @@ const PartnersBannerInline = () => {
   const [currentIndex, setCurrentIndex] = useState(0)
   const [hovered, setHovered] = useState(false)
 
-  const activePartners = React.useMemo(() => (partners ?? []).map(partner => ({
-    ...partner,
-    logo_url: locale === 'vi' ? partner.logo_url : partner.logo_non_vi_url || partner.logo_url
-  })).filter(partner => partner.logo_url), [partners, locale])
+  // Banner + tên theo ngôn ngữ (bản dịch → bản tiếng Việt)
+  const activePartners = React.useMemo(
+    () => (partners ?? []).map(partner => localizePartner(partner, locale)).filter(partner => partner.logo_url),
+    [partners, locale]
+  )
 
   const len = activePartners.length
 

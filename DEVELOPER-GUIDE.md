@@ -5253,3 +5253,12 @@ So sánh 5 đối thủ (Proxyv6, TMProxy, 9Proxy, Decodo, IPRoyal) → thêm ph
 - Nhãn không nằm trong bảng (tên tuỳ chỉnh site con đặt trong `menu_labels`) vẫn qua `purchaseText` như cũ.
 - 7 mục admin viết cứng `locale === 'vi' ? … : …` (Quản lý nạp tiền, Khoản nạp Binance, Người dùng, Tickets hỗ trợ, Thông báo, Cài đặt chung, Lịch sử cấu hình) → dùng `tr()`.
 **Files:** `src/components/layout/vertical/VerticalMenu.tsx`, `src/locales/{vi,en,cn,ko,ja}.json`
+
+#### 13.N+59 Admin đối tác: bản dịch + ảnh riêng theo ngôn ngữ, hiển thị đổi theo i18n (21/12/2026)
+
+**Thêm:**
+- Form đối tác (`PartnerFormModal`): phần trên giữ là bản tiếng Việt (mặc định); bên dưới khối `PartnerTranslationFields` có ô chọn ngôn ngữ (English/한국어/日本語/中文, ✓ = đã có dữ liệu) → nhập tên, tiêu đề phụ, mô tả nhiều dòng, banner header + logo landing riêng (xem trước, xoá ảnh). Trường để trống = dùng bản tiếng Việt. Bỏ ô "Banner cho ngôn ngữ khác tiếng Việt (URL)" cũ (BE đã chép URL đó vào bản dịch cả 4 ngôn ngữ).
+- `utils/partnerI18n.ts` `localizePartner(partner, locale)`: lấy bản dịch theo ngôn ngữ, thiếu thì bản tiếng Việt; banner: bản dịch → `logo_non_vi_url` → banner mặc định.
+- Hiển thị đổi theo ngôn ngữ: banner header (`PartnersBannerInline`), khối đối tác landing (`PartnersSection`), trang `/[lang]/partner`.
+**Cần BE:** 15.N+108 (cột `translations` + API `i18n`). BE chưa deploy → form vẫn lưu được phần tiếng Việt, bản dịch bị bỏ qua; hiển thị như cũ.
+**Files:** `src/utils/partnerI18n.ts` (mới), `src/views/Client/Admin/Partner/{PartnerTranslationFields (mới),PartnerFormModal}.tsx`, `src/hooks/apis/usePartners.ts`, `src/components/PartnersBannerInline.tsx`, `src/app/[lang]/(landing-page)/components/PartnersSection.tsx`, `src/app/[lang]/(public)/partner/page.tsx`

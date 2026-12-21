@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 
 import useAxiosAuth from '@/hocs/useAxiosAuth'
+import type { PartnerI18nEntry } from '@/utils/partnerI18n'
 
 export interface Partner {
   id: number
@@ -10,6 +11,9 @@ export interface Partner {
   logo: string | null
   logo_url: string | null
   logo_non_vi_url?: string | null
+
+  // Bản dịch theo ngôn ngữ (en/cn/ko/ja) — xem utils/partnerI18n
+  i18n?: Record<string, PartnerI18nEntry> | null
   logo_landing: string | null
   logo_landing_url: string | null
   link: string | null

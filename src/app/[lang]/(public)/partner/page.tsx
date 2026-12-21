@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import { PartnerCard } from '@components/UI/PartnerCard'
 
 import axiosInstance from '@/libs/axios'
+import { localizePartner } from '@/utils/partnerI18n'
 
 // Server component → không dùng được useTranslation, lấy chuỗi thẳng từ file locale
 const LOCALES: Record<string, () => Promise<any>> = {
@@ -39,7 +40,10 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
 
 export default async function Partner({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params
-  const [partners, t] = await Promise.all([getPartners(), getDict(lang)])
+  const [rawPartners, t] = await Promise.all([getPartners(), getDict(lang)])
+
+  // Tên, tiêu đề phụ, mô tả, banner theo ngôn ngữ trang (bản dịch → bản tiếng Việt)
+  const partners = rawPartners.map((partner: any) => localizePartner(partner, lang))
 
   return (
     <>
