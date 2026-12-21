@@ -7,6 +7,7 @@ import { createPortal } from 'react-dom'
 import classnames from 'classnames'
 
 import { useSession } from 'next-auth/react'
+import { useTranslation } from 'react-i18next'
 
 import Button from '@mui/material/Button'
 
@@ -32,7 +33,11 @@ import { verticalLayoutClasses } from '@layouts/utils/layoutClasses'
 import LanguageDropdown from '@components/layout/shared/LanguageDropdown'
 import { usePendingBankQr } from '@/hooks/apis/useBankQr'
 
+// Ngôn ngữ trang → locale định dạng ngày
+const DATE_LOCALE_MAP: Record<string, string> = { vi: 'vi-VN', en: 'en-US', cn: 'zh-CN', ko: 'ko-KR', ja: 'ja-JP' }
+
 const NavbarContent = () => {
+  const { t } = useTranslation()
   const session = useSession()
   const router = useRouter()
   const params = useParams()
@@ -102,10 +107,10 @@ const NavbarContent = () => {
             {/* Desktop: đầy đủ */}
             <Box sx={{ display: { xs: 'none', md: 'flex' }, flexDirection: 'column', gap: '1px', lineHeight: 1.3 }}>
               <Typography sx={{ fontWeight: 700, fontSize: '0.8rem', color: '#92400e' }}>
-                Chờ thanh toán: {Number(pendingRecord!.amount).toLocaleString('vi-VN')}đ
+                {t('appNav.pendingPayment', { amount: Number(pendingRecord!.amount).toLocaleString('vi-VN') })}
               </Typography>
               <Typography sx={{ fontSize: '0.7rem', color: '#b45309' }}>
-                {pendingRecord!.transaction_code} • {new Date(pendingRecord!.created_at).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                {pendingRecord!.transaction_code} • {new Date(pendingRecord!.created_at).toLocaleString(DATE_LOCALE_MAP[String(locale)] ?? 'vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
               </Typography>
             </Box>
           </Box>
@@ -135,7 +140,7 @@ const NavbarContent = () => {
           }}
         >
           <Wallet size={16} />
-          <span>Nạp Tiền</span>
+          <span>{t('appNav.topupButton')}</span>
         </Button>
 
         <LanguageDropdown />
@@ -158,7 +163,7 @@ const NavbarContent = () => {
             }
           }}
         >
-          Đăng nhập
+          {t('appNav.login')}
         </Button>
       </div>
 

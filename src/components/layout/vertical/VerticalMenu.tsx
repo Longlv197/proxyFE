@@ -2,6 +2,8 @@ import { useState, useEffect, useMemo, useCallback } from 'react'
 
 import { useParams, usePathname } from 'next/navigation'
 
+import { useTranslation } from 'react-i18next'
+
 import {
   ChartColumn,
   RotateCw,
@@ -58,6 +60,40 @@ import { useRole } from '@/hooks/useRole'
 import { useBranding } from '@/app/contexts/BrandingContext'
 import BalanceCard from '@/app/[lang]/(private)/(client)/components/wallet/BalanceCard'
 import { TransactionHistory } from '@/components/icons'
+
+// Nhãn menu mặc định (tiếng Việt) → key i18n `sidebarMenu.<key>` (đủ 5 ngôn ngữ).
+// Nhãn không có ở đây (VD tên tuỳ chỉnh site con đặt trong menu_labels) → purchaseText như cũ.
+const MENU_KEYS: Record<string, string> = {
+  'Trang chủ': 'home',
+  'Sản phẩm': 'products',
+  'Proxy Tĩnh': 'staticProxy',
+  'Proxy Xoay': 'rotatingProxy',
+  'Đơn hàng': 'orders',
+  'Đơn hàng của tôi': 'myOrders',
+  'Danh sách proxy': 'proxyList',
+  'Tài chính': 'finance',
+  'Nạp tiền': 'topup',
+  'Lịch sử giao dịch': 'transactionHistory',
+  'Kiếm tiền': 'earn',
+  'Tiếp thị liên kết': 'affiliate',
+  'Đối tác': 'partners',
+  'Hỗ trợ': 'support',
+  'Ticket Hỗ trợ': 'supportTicket',
+  'Liên hệ': 'contact',
+  'Quản trị': 'admin',
+  'Quản lý sản phẩm': 'productManagement',
+  'Nhà cung cấp': 'providers',
+  'Quản lý Reseller': 'resellers',
+  'Quản lý đơn hàng': 'orderManagement',
+  'Quản lý nạp tiền': 'topupManagement',
+  'Khoản nạp Binance': 'binanceDeposits',
+  'Người dùng': 'users',
+  'Tickets hỗ trợ': 'adminTickets',
+  'Thông báo': 'notifications',
+  'Mã giảm giá': 'coupons',
+  'Cài đặt chung': 'generalSettings',
+  'Lịch sử cấu hình': 'configHistory'
+}
 
 type RenderExpandIconProps = {
   open?: boolean
@@ -171,7 +207,11 @@ const VerticalMenu = ({ scrollMenu }: Props) => {
   const pathname = usePathname()
   const params = useParams()
   const { lang: locale } = params
-  const tr = (text: string) => purchaseText(String(locale || 'vi'), text)
+  const { t } = useTranslation()
+
+  const tr = (text: string) =>
+    MENU_KEYS[text] ? t(`sidebarMenu.${MENU_KEYS[text]}`, { defaultValue: text }) : purchaseText(String(locale || 'vi'), text)
+
   const { isAdmin, isLoading: isAdminLoading, hasPermission } = useRole()
   const { isChild, menu_labels } = useBranding()
   const ml = (menu_labels || {}) as Record<string, string>
@@ -497,7 +537,7 @@ const VerticalMenu = ({ scrollMenu }: Props) => {
                 {...nav('admin/transaction-bank')}
                 href={`/${locale}/admin/transaction-bank`}
               >
-                {String(locale) === 'vi' ? "Quản lý nạp tiền" : "Top-up management"}
+                {tr("Quản lý nạp tiền")}
               </MenuItem>
             )}
             {/* Khoản nạp Binance máy không tự khớp được (khách quên ghi chú) — admin gán tay ở đây.
@@ -508,7 +548,7 @@ const VerticalMenu = ({ scrollMenu }: Props) => {
                 {...nav('admin/binance-deposits')}
                 href={`/${locale}/admin/binance-deposits`}
               >
-                {String(locale) === 'vi' ? "Khoản nạp Binance" : "Binance deposits"}
+                {tr("Khoản nạp Binance")}
               </MenuItem>
             )}
 
@@ -519,7 +559,7 @@ const VerticalMenu = ({ scrollMenu }: Props) => {
                 {...nav('admin/users')}
                 href={`/${locale}/admin/users`}
               >
-                {String(locale) === 'vi' ? "Người dùng" : "Users"}
+                {tr("Người dùng")}
               </MenuItem>
             )}
             {hasPermission('admin.transactionHistory') && (
@@ -528,7 +568,7 @@ const VerticalMenu = ({ scrollMenu }: Props) => {
                 {...nav('admin/support-tickets')}
                 href={`/${locale}/admin/support-tickets`}
               >
-                {String(locale) === 'vi' ? "Tickets hỗ trợ" : "Support tickets"}
+                {tr("Tickets hỗ trợ")}
               </MenuItem>
             )}
 
@@ -539,7 +579,7 @@ const VerticalMenu = ({ scrollMenu }: Props) => {
                 {...nav('admin/announcements')}
                 href={`/${locale}/admin/announcements`}
               >
-                {String(locale) === 'vi' ? "Thông báo" : "Notifications"}
+                {tr("Thông báo")}
               </MenuItem>
             )}
             {hasPermission('admin.vouchers') && (
@@ -557,7 +597,7 @@ const VerticalMenu = ({ scrollMenu }: Props) => {
                 {...nav('admin/site-settings')}
                 href={`/${locale}/admin/site-settings`}
               >
-                {String(locale) === 'vi' ? "Cài đặt chung" : "General settings"}
+                {tr("Cài đặt chung")}
               </MenuItem>
             )}
             {hasPermission('admin.announcements') && (
@@ -566,7 +606,7 @@ const VerticalMenu = ({ scrollMenu }: Props) => {
                 {...nav('admin/config-versions')}
                 href={`/${locale}/admin/config-versions`}
               >
-                {String(locale) === 'vi' ? "Lịch sử cấu hình" : "Configuration history"}
+                {tr("Lịch sử cấu hình")}
               </MenuItem>
             )}
           </MenuSection>

@@ -22,6 +22,7 @@ import { signOut, useSession } from 'next-auth/react'
 import { ChevronDown, User, LogOut, Wallet, Settings, CreditCard } from 'lucide-react'
 
 import { useDispatch, useSelector } from 'react-redux'
+import { useTranslation } from 'react-i18next'
 
 import { useSettings } from '@core/hooks/useSettings'
 import { clearUser } from '@/store/userSlice'
@@ -35,6 +36,7 @@ import ConfirmDialog from '@components/confirm-modal/ConfirmDialog'
 import UserProfileModal from '@/components/modals/UserProfileModal'
 
 const UserDropdown = () => {
+  const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const [openConfirm, setOpenConfirm] = useState(false)
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false)
@@ -313,7 +315,7 @@ const UserDropdown = () => {
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                           <Wallet size={16} color='#fff' />
                           <Typography sx={{ fontSize: '0.75rem', color: 'rgba(255,255,255,0.8)', fontWeight: 500 }}>
-                            Số dư
+                            {t('appNav.balance')}
                           </Typography>
                         </Box>
                         <Typography sx={{ fontWeight: 700, fontSize: '0.9rem', color: '#fff' }}>
@@ -353,10 +355,10 @@ const UserDropdown = () => {
                       </Box>
                       <Box>
                         <Typography sx={{ fontSize: '0.8125rem', fontWeight: 500, color: 'text.primary' }}>
-                          Tài khoản
+                          {t('appNav.account')}
                         </Typography>
                         <Typography sx={{ fontSize: '0.6875rem', color: 'text.disabled' }}>
-                          Thông tin cá nhân
+                          {t('appNav.accountDesc')}
                         </Typography>
                       </Box>
                     </MenuItem>
@@ -389,10 +391,10 @@ const UserDropdown = () => {
                       </Box>
                       <Box>
                         <Typography sx={{ fontSize: '0.8125rem', fontWeight: 500, color: 'text.primary' }}>
-                          Nạp tiền
+                          {t('appNav.topup')}
                         </Typography>
                         <Typography sx={{ fontSize: '0.6875rem', color: 'text.disabled' }}>
-                          Nạp số dư tài khoản
+                          {t('appNav.topupDesc')}
                         </Typography>
                       </Box>
                     </MenuItem>
@@ -419,7 +421,7 @@ const UserDropdown = () => {
                           },
                         }}
                       >
-                        Đăng xuất
+                        {t('appNav.logout')}
                       </Button>
                     </Box>
                   </Box>
@@ -434,11 +436,11 @@ const UserDropdown = () => {
         open={openConfirm}
         onClose={() => setOpenConfirm(false)}
         onConfirm={handleConfirmLogout}
-        title='Xác nhận đăng xuất'
-        confirmText='Đăng xuất'
-        cancelText='Hủy bỏ'
+        title={t('appNav.logoutTitle')}
+        confirmText={t('appNav.logout')}
+        cancelText={t('appNav.cancel')}
       >
-        Bạn có chắc chắn muốn kết thúc phiên làm việc và đăng xuất khỏi tài khoản này không?
+        {t('appNav.logoutConfirm')}
       </ConfirmDialog>
 
       <UserProfileModal isOpen={isProfileModalOpen} onClose={() => setIsProfileModalOpen(false)} />

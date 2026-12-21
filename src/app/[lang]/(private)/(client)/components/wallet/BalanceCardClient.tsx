@@ -4,6 +4,7 @@ import { useSelector } from 'react-redux'
 import { useSession } from 'next-auth/react'
 import { Wallet } from 'lucide-react'
 import { AnimatePresence, motion } from 'framer-motion'
+import { useTranslation } from 'react-i18next'
 
 import type { RootState } from '@/store'
 import { useTienTe } from '@/app/contexts/TienTeContext'
@@ -15,6 +16,7 @@ interface BalanceCardClientProps {
 }
 
 export default function BalanceCardClient({ isWalletVisible, isInitialLoad }: BalanceCardClientProps) {
+  const { t } = useTranslation()
   const { status } = useSession()
   const { sodu } = useSelector((state: RootState) => state.user)
   const { tienTe, hien } = useTienTe()
@@ -40,14 +42,14 @@ export default function BalanceCardClient({ isWalletVisible, isInitialLoad }: Ba
               {/* Icon with brand accent */}
               <div
                 className='w-9 h-9 rounded-xl flex items-center justify-center shrink-0'
-                style={{ background: 'rgba(252, 67, 54, 0.08)' }}
+                style={{ background: 'color-mix(in srgb, var(--primary-color) 8%, transparent)' }}
               >
-                <Wallet className='w-[18px] h-[18px]' style={{ color: '#FC4336' }} />
+                <Wallet className='w-[18px] h-[18px]' style={{ color: 'var(--primary-color)' }} />
               </div>
 
               {/* Label + Amount */}
               <div className='min-w-0'>
-                <div className='text-[11px] font-medium text-slate-400 leading-none mb-1'>Số dư</div>
+                <div className='text-[11px] font-medium text-slate-400 leading-none mb-1'>{t('appNav.balance')}</div>
                 <div className='text-[15px] font-bold text-slate-700 tracking-tight leading-none'>
                   {formatted}
                   {tienTe === 'VND' && <span className='text-[11px] font-semibold text-slate-400 ml-0.5'>đ</span>}

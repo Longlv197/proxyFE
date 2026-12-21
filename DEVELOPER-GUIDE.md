@@ -5237,3 +5237,19 @@ So sánh 5 đối thủ (Proxyv6, TMProxy, 9Proxy, Decodo, IPRoyal) → thêm ph
 - i18n giờ làm việc, hỗ trợ kỹ thuật, thông tin liên hệ → `contactPage.*` (nội dung admin nhập trong branding vẫn hiện nguyên văn).
 - Không có mạng xã hội → bỏ khối lưới rỗng. Số điện thoại / email bấm được (`tel:` / `mailto:`).
 **Files:** `src/app/[lang]/(private)/(client)/contact/page.tsx`, `src/locales/{vi,en,cn,ko,ja}.json`
+
+#### 13.N+57 Số dư sidebar + navbar + menu tài khoản: đa ngôn ngữ i18n (21/12/2026)
+
+**Sửa:**
+- `BalanceCardClient` (số dư sidebar), `NavbarContent` (nút Nạp tiền, Đăng nhập, ô chờ thanh toán), `UserDropdown` (thẻ số dư, Tài khoản, Nạp tiền, Đăng xuất + hộp xác nhận) → `appNav.*`.
+- Ngày giờ ô chờ thanh toán định dạng theo ngôn ngữ trang (trước luôn `vi-VN`).
+- `BalanceCardClient`: icon dùng màu cứng `#FC4336` → `var(--primary-color)` (theo màu thương hiệu site con).
+**Files:** `src/app/[lang]/(private)/(client)/components/wallet/BalanceCardClient.tsx`, `src/components/layout/vertical/NavbarContent.tsx`, `src/components/layout/shared/UserDropdown.tsx`, `src/locales/{vi,en,cn,ko,ja}.json`
+
+#### 13.N+58 Menu sidebar: đủ 5 ngôn ngữ (21/12/2026)
+
+**Sửa:**
+- `VerticalMenu`: hàm `tr()` tra bảng `MENU_KEYS` (nhãn mặc định tiếng Việt → `sidebarMenu.<key>`) → dịch đủ vi/en/cn/ko/ja. Trước dùng `purchaseText` chỉ có vi/en → cn/ko/ja thấy menu tiếng Anh.
+- Nhãn không nằm trong bảng (tên tuỳ chỉnh site con đặt trong `menu_labels`) vẫn qua `purchaseText` như cũ.
+- 7 mục admin viết cứng `locale === 'vi' ? … : …` (Quản lý nạp tiền, Khoản nạp Binance, Người dùng, Tickets hỗ trợ, Thông báo, Cài đặt chung, Lịch sử cấu hình) → dùng `tr()`.
+**Files:** `src/components/layout/vertical/VerticalMenu.tsx`, `src/locales/{vi,en,cn,ko,ja}.json`
