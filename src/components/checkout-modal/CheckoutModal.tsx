@@ -7,6 +7,7 @@ import { X, ShoppingCart, Loader, AlertTriangle, Tag, Clock, CheckCircle } from 
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'react-toastify'
 import { useDispatch, useSelector } from 'react-redux'
+import { purchaseText, purchaseFieldLabel } from '@/utils/purchaseI18n'
 import { useParams, useRouter } from 'next/navigation'
 
 import { resolveCountryLabel } from '@/utils/countryI18n'
@@ -41,7 +42,21 @@ const UNIT_LABELS: Record<string, string> = {
   year: 'năm',
 }
 
-export function formatDurationLabel(opt: PriceOption): string {
+export function formatDurationLabel(opt: PriceOption, locale = 'vi'): string {
+  if (locale !== 'vi') {
+    if (opt.unit && UNIT_LABELS[opt.unit] && opt.qty) {
+      const unit = opt.unit === 'half_day' ? 'half day' : opt.unit
+      return `${opt.qty} ${unit}${opt.qty === 1 ? '' : 's'}`
+    }
+    if (opt.label) {
+      const translated = purchaseText(locale, opt.label)
+      if (translated !== opt.label) return translated
+      return opt.label.replace(/^(\d+) (ngày|tháng)$/, (_, qty, unit) =>
+        `${qty} ${unit === 'tháng' ? 'month' : 'day'}${Number(qty) === 1 ? '' : 's'}`
+      )
+    }
+    return `${opt.key} days`
+  }
   if (opt.unit && UNIT_LABELS[opt.unit] && opt.qty) {
     return `${opt.qty} ${UNIT_LABELS[opt.unit]}`
   }
@@ -129,14 +144,17 @@ const soHopLe = (f: CheckoutField, v: any): number | null => {
   return Math.abs(k - Math.round(k)) > 1e-6 ? null : n
 }
 
-const loiONhapSo = (f: CheckoutField) => {
+const loiONhapSo = (f: CheckoutField, locale = 'vi') => {
   const { step, min, max } = khoangONhapSo(f)
+
+  if (locale !== 'vi') return `${purchaseFieldLabel(locale, f)} must be ${max !== null ? `between ${min} and ${max}` : `at least ${min}`}${step !== 1 ? ` (step ${step})` : ''} ${f.unit || ''}`.trim() + '.'
 
   return `${f.label} phải ${max !== null ? `từ ${min} đến ${max}` : `từ ${min} trở lên`}${step !== 1 ? `, bước ${step}` : ''} ${f.unit || ''}`.trim() + '.'
 }
 
 // Dropdown tuỳ biến cho combo nhiều gói (hiển thị cờ + tên trong list, cuộn được, đóng khi click ngoài)
-function ComboDropdown({ options, value, onSelect }: {
+function ComboDropdown({ options, value, onSelect, locale }: {
+  locale: string
   options: Array<{ key?: string; label: string; flag?: string }>
   value: string
   onSelect: (key: string) => void
@@ -148,7 +166,7 @@ function ComboDropdown({ options, value, onSelect }: {
       <div onClick={() => setOpen(o => !o)}
         style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', border: '1px solid #cbd5e1', borderRadius: 8, padding: '9px 12px', background: '#fff' }}>
         {sel?.flag && <img src={`https://flagcdn.com/w20/${sel.flag}.png`} alt='' style={{ width: 20, height: 14, objectFit: 'cover', borderRadius: 2, flexShrink: 0 }} />}
-        <span style={{ fontSize: 13, color: sel ? '#1e293b' : '#94a3b8' }}>{sel?.label || 'Chọn...'}</span>
+        <span style={{ fontSize: 13, color: sel ? '#1e293b' : '#94a3b8' }}>{sel?.label || purchaseText(locale, 'Chọn...')}</span>
         <span style={{ marginLeft: 'auto', color: '#94a3b8', fontSize: 12 }}>▾</span>
       </div>
       {open && (
@@ -249,20 +267,21 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
   // Locale từ Next.js [lang] dynamic segment (vi/en/ko/ja/cn). Default 'vi'.
   const params = useParams<{ lang?: string }>()
   const locale = (params?.lang as string) || 'vi'
+  const tr = (text: string) => purchaseText(locale, text)
 
   // Resolve label theo locale: nếu opt là country (có flag/key match ISO) → dùng dictionary.
   // Else fallback opt.label_i18n[locale] (Phase 1b) → opt.label gốc.
   const resolveLabel = React.useCallback((opt: any, isCountry: boolean): string => {
     if (isCountry) {
-      const code = (opt.flag || opt.key || opt.value || '').toString()
+      const code = (opt.flag || opt.values?.country || opt.key || opt.value || '').toString()
 
       return resolveCountryLabel(code, locale, opt.label)
     }
     if (opt.label_i18n && typeof opt.label_i18n === 'object') {
-      return opt.label_i18n[locale] || opt.label_i18n.en || opt.label
+      return opt.label_i18n[locale] || (locale !== 'vi' && opt.label_i18n.en) || purchaseText(locale, opt.label)
     }
 
-    return opt.label
+    return purchaseText(locale, opt.label)
   }, [locale])
 
   // Hiện auth options nếu sản phẩm hỗ trợ
@@ -434,7 +453,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
       isSubmitting.current = false
 
       if (data.data.success === false) {
-        toast.error('Lỗi hệ thống, xin vui lòng liên hệ Admin.')
+        toast.error(tr('Lỗi hệ thống, xin vui lòng liên hệ Admin.'))
       } else {
         setPurchaseSuccess(true)
         setApiError('')
@@ -454,7 +473,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
     },
     onError: (error: any) => {
       isSubmitting.current = false
-      setApiError(error.response?.data?.message || 'Lỗi không xác định, vui lòng thử lại.')
+      setApiError(error.response?.data?.message || tr('Lỗi không xác định, vui lòng thử lại.'))
       setShowTopBanner(true)
     }
   })
@@ -475,12 +494,12 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
     // Validate user:pass pair
     if (customUser && !customPass) {
-      toast.error('Đã nhập username thì phải nhập password.')
+      toast.error(tr('Đã nhập username thì phải nhập password.'))
       isSubmitting.current = false
       return
     }
     if (!customUser && customPass) {
-      toast.error('Đã nhập password thì phải nhập username.')
+      toast.error(tr('Đã nhập password thì phải nhập username.'))
       isSubmitting.current = false
       return
     }
@@ -491,19 +510,19 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
         .map((ip: string) => ip.trim())
         .filter(Boolean)
       if (ips.length === 0) {
-        toast.error('Vui lòng nhập IP whitelist.')
+        toast.error(tr('Vui lòng nhập IP whitelist.'))
         isSubmitting.current = false
         return
       }
       const ipRegex = /^(\d{1,3}\.){3}\d{1,3}$/
       const invalidIp = ips.find((ip: string) => !ipRegex.test(ip))
       if (invalidIp) {
-        toast.error(`IP không hợp lệ: ${invalidIp}`)
+        toast.error(locale === 'vi' ? `IP không hợp lệ: ${invalidIp}` : `Invalid IP: ${invalidIp}`)
         isSubmitting.current = false
         return
       }
       if (maxIps > 0 && ips.length > maxIps) {
-        toast.error(`Tối đa ${maxIps} IP`)
+        toast.error(locale === 'vi' ? `Tối đa ${maxIps} IP` : `Maximum ${maxIps} IP addresses`)
         isSubmitting.current = false
         return
       }
@@ -513,7 +532,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
       field => field.required && !customFieldValues[field.key || field.param || '']
     )
     if (missingField) {
-      toast.error(`Vui lòng chọn ${missingField.label}.`)
+      toast.error(locale === 'vi' ? `Vui lòng chọn ${missingField.label}.` : `Please select ${purchaseFieldLabel(locale, missingField)}.`)
       isSubmitting.current = false
       return
     }
@@ -521,7 +540,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
     const oSoSai = customFields?.find(f => laONhapSo(f) && soHopLe(f, customFieldValues[f.key || f.param || '']) === null)
 
     if (oSoSai) {
-      toast.error(loiONhapSo(oSoSai))
+      toast.error(loiONhapSo(oSoSai, locale))
       isSubmitting.current = false
 
       return
@@ -565,7 +584,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
     const code = discountCode.trim()
 
     if (!code) {
-      setVoucherFeedback({ type: 'error', text: 'Vui lòng nhập mã giảm giá.' })
+      setVoucherFeedback({ type: 'error', text: tr('Vui lòng nhập mã giảm giá.') })
 
       return
     }
@@ -579,18 +598,18 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
             setDiscountAmount(res.discount ?? 0)
             setVoucherFeedback({
               type: 'success',
-              text: `Áp dụng thành công — giảm ${hien(res.discount ?? 0)}`
+              text: locale === 'vi' ? `Áp dụng thành công — giảm ${hien(res.discount ?? 0)}` : `Applied successfully — save ${hien(res.discount ?? 0)}`
             })
           } else {
             setDiscountAmount(0)
-            setVoucherFeedback({ type: 'error', text: res.message || 'Mã giảm giá không hợp lệ.' })
+            setVoucherFeedback({ type: 'error', text: res.message || tr('Mã giảm giá không hợp lệ.') })
           }
         },
         onError: (err: any) => {
           setDiscountAmount(0)
           setVoucherFeedback({
             type: 'error',
-            text: err?.response?.data?.message || 'Không kiểm tra được mã, vui lòng thử lại.'
+            text: err?.response?.data?.message || tr('Không kiểm tra được mã, vui lòng thử lại.')
           })
         }
       }
@@ -606,7 +625,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
         <div className='checkout-header'>
           <h2 className='checkout-title'>
             <ShoppingCart size={20} />
-            Thanh Toán
+            {tr("Thanh Toán")}
           </h2>
           <button type='button' className='checkout-close' onClick={onClose} disabled={isPending}>
             <X size={20} />
@@ -638,7 +657,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
               ) : (
                 <AlertTriangle size={16} style={{ flexShrink: 0 }} />
               )}
-              <span style={{ flex: 1 }}>{purchaseSuccess ? 'Mua proxy thành công!' : apiError}</span>
+              <span style={{ flex: 1 }}>{purchaseSuccess ? tr('Mua proxy thành công!') : apiError}</span>
               <button
                 type='button'
                 onClick={() => setShowTopBanner(false)}
@@ -658,7 +677,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
             <div className='checkout-section'>
               <label className='checkout-section-label'>
                 <Clock size={16} />
-                {timeUnit === 'month' ? 'CHỌN SỐ THÁNG' : 'CHỌN SỐ NGÀY'}
+                {timeUnit === 'month' ? tr('CHỌN SỐ THÁNG') : tr('CHỌN SỐ NGÀY')}
               </label>
 
               {/* Mốc nhanh theo discount tiers */}
@@ -668,7 +687,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   {(() => {
                     // Lấy ra 5 tier đầu để hiển thị, nếu nhiều hơn 5 thì user có thể tự nhập ở input bên dưới
                     const limit5Tiers = discountTiers.slice(0, 5)
-                    const unitLabel = timeUnit === 'month' ? 'tháng' : 'ngày'
+                    const unitLabel = timeUnit === 'month' ? tr('tháng') : tr('ngày')
                     return (
                       <>
                         <button
@@ -711,7 +730,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
               {/* Input tự nhập + tổng giá */}
               <div className='perunit-input-row'>
-                <span className='perunit-input-label'>Hoặc nhập:</span>
+                <span className='perunit-input-label'>{tr("Hoặc nhập:")}</span>
                 <div className='perunit-input-wrap'>
                   <input
                     type='number'
@@ -727,7 +746,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                     onBlur={() => { if (!customDuration || customDuration < 1) setCustomDuration(1) }}
                     className='perunit-input'
                   />
-                  <span className='perunit-input-unit'>{timeUnit === 'month' ? 'tháng' : 'ngày'}</span>
+                  <span className='perunit-input-unit'>{timeUnit === 'month' ? tr('tháng') : tr('ngày')}</span>
                 </div>
                 <span className='perunit-calc'>
                   = <strong>{hien(unitPrice)}</strong>
@@ -739,7 +758,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                 <div className='perunit-saving'>
                   <span className='perunit-saving-pct'>-{discountPct}%</span>
                   <span className='perunit-saving-detail'>
-                    <s>{hien(fullPriceTotal)}</s> tiết kiệm{' '}
+                    <s>{hien(fullPriceTotal)}</s> {locale === 'vi' ? 'tiết kiệm' : 'save'}{' '}
                     <strong>{hien(fullPriceTotal - unitPrice)}</strong>
                   </span>
                 </div>
@@ -752,7 +771,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
             <div className='checkout-section'>
               <label className='checkout-section-label'>
                 <Clock size={16} />
-                THỜI GIAN
+                {tr("THỜI GIAN")}
               </label>
               <div className='checkout-duration-options'>
                 {priceOptions.map(option => {
@@ -769,7 +788,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                         checked={selectedDuration === option.key}
                         onChange={() => setSelectedDuration(option.key)}
                       />
-                      <span>{formatDurationLabel(option)}</span>
+                      <span>{formatDurationLabel(option, locale)}</span>
                       {discount !== null && discount > 0 && <span className='duration-discount'>-{discount}%</span>}
                     </label>
                   )
@@ -785,7 +804,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                 protocols={protocols}
                 selectedProtocol={selectedProtocol}
                 onProtocolChange={setSelectedProtocol}
-                label='GIAO THỨC'
+                label={tr("GIAO THỨC")}
               />
             </div>
           )}
@@ -809,7 +828,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
               : (field.options || [])
             const isLoading = false  // Không còn fetch live — snapshot mode
             const isLocked = isDependent && !parentValue
-            const parentLabel = customFields?.find(f => (f.key || f.param) === parentKey)?.label || parentKey
+            const parentLabel = purchaseFieldLabel(locale, customFields?.find(f => (f.key || f.param) === parentKey) || { key: parentKey })
             const stepNum = ['①', '②', '③', '④', '⑤', '⑥'][fieldIdx] || `${fieldIdx + 1}.`
             const selectedValue = customFieldValues[fieldKey] || field.default
             const selectedOpt = fieldOptions.find((o: any) => (o.key || o.value) === selectedValue)
@@ -825,27 +844,27 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                     background: selectedOpt ? '#10b981' : (isLocked ? '#cbd5e1' : '#6366f1'),
                     color: '#fff', fontSize: 11, fontWeight: 700
                   }}>{selectedOpt ? '✓' : stepNum}</span>
-                  {field.label.toUpperCase()}
+                  {purchaseFieldLabel(locale, field).toUpperCase()}
                   {field.required && <span style={{ color: '#ef4444' }}>*</span>}
-                  {isLoading && <span style={{ fontSize: 11, color: '#64748b', fontWeight: 400 }}>Đang tải…</span>}
+                  {isLoading && <span style={{ fontSize: 11, color: '#64748b', fontWeight: 400 }}>{tr("Đang tải…")}</span>}
                 </label>
 
                 {isLocked ? (
                   <div style={{ padding: '12px', background: '#f8fafc', border: '1px dashed #cbd5e1', borderRadius: 8, fontSize: 12.5, color: '#64748b', textAlign: 'center' }}>
-                    Chọn <strong style={{ color: '#475569' }}>{parentLabel}</strong> ở bước trên để hiện danh sách
+                    {locale === 'vi' ? 'Chọn' : 'Choose'} <strong style={{ color: '#475569' }}>{parentLabel}</strong> {locale === 'vi' ? 'ở bước trên để hiện danh sách' : 'above to show options'}
                   </div>
                 ) : isLoading ? (
                   <div style={{ padding: '12px', background: '#f1f5f9', borderRadius: 8, fontSize: 12, color: '#64748b', textAlign: 'center' }}>
-                    ⏳ Đang tải danh sách từ NCC…
+                    {tr("⏳ Đang tải danh sách từ NCC…")}
                   </div>
                 ) : isDependent && fieldOptions.length === 0 ? (
                   <div style={{ padding: '10px 12px', background: '#fef2f2', border: '1px solid #fecaca', borderRadius: 8, fontSize: 12, color: '#991b1b' }}>
-                    NCC không có {field.label.toLowerCase()} cho lựa chọn này. {!field.required ? 'Có thể bỏ qua.' : 'Chọn lại field trên.'}
+                    {locale === 'vi' ? 'Không có lựa chọn phù hợp.' : 'No matching options.'} {!field.required ? (locale === 'vi' ? 'Có thể bỏ qua.' : 'Optional.') : (locale === 'vi' ? 'Chọn lại field trên.' : 'Change the selection above.')}
                   </div>
                 ) : field.type === FIELD_TYPE_COMBO ? (
                   (field as any).display_type === 'dropdown' ? (
                     // Combo nhiều gói → dropdown gọn (cờ + tên trong list)
-                    <ComboDropdown options={field.options || []} value={selectedValue} onSelect={(k) => setFieldValue(fieldKey, k)} />
+                    <ComboDropdown locale={locale} options={(field.options || []).map(option => ({ ...option, label: resolveLabel(option, false) }))} value={selectedValue || ''} onSelect={(k) => setFieldValue(fieldKey, k)} />
                   ) : (
                   // Combo gói vị trí — lưới thẻ cờ, mỗi gói = cờ + tên, click chọn key (bên trong tự bung country/region/city)
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(190px, 1fr))', gap: 8 }}>
@@ -861,7 +880,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                             display: 'flex', alignItems: 'center', gap: 8, transition: 'all .15s'
                           }}>
                           {opt.flag && <img src={`https://flagcdn.com/w20/${opt.flag}.png`} alt='' style={{ width: 20, height: 14, objectFit: 'cover', borderRadius: 2, flexShrink: 0 }} />}
-                          <span style={{ fontSize: 13, fontWeight: selected ? 600 : 400 }}>{opt.label}</span>
+                          <span style={{ fontSize: 13, fontWeight: selected ? 600 : 400 }}>{resolveLabel(opt, false)}</span>
                         </div>
                       )
                     })}
@@ -873,7 +892,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   // thì mọi nhánh đều bung hết ra (thẻ cờ / lưới pill / radio) → admin đặt gì cũng vô
                   // tác dụng. Dùng lại ComboDropdown, KHÔNG dựng dropdown thứ hai.
                   (field as any).display_type === 'dropdown' ? (
-                    <ComboDropdown
+                    <ComboDropdown locale={locale}
                       options={fieldOptions.map((o: any) => ({
                         key: o.key || o.value,
                         label: resolveLabel(o, isCountryFlag),
@@ -890,8 +909,9 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                       {fieldOptions.map((opt: any) => {
                         const optId = opt.key || opt.value
                         const active = selectedValue === optId
-                        const parts = String(opt.label || '').split('—').map(s => s.trim())
-                        const name = parts[0] || opt.label
+                        const label = resolveLabel(opt, false)
+                        const parts = String(label || '').split('—').map(s => s.trim())
+                        const name = parts[0] || label
                         const detail = parts[1] || ''
                         return (
                           <label key={optId}
@@ -966,7 +986,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                               <input
                                 type='text'
                                 className='discount-input'
-                                placeholder={`🔍 Tìm ${field.label.toLowerCase()} trong ${fieldOptions.length} lựa chọn...`}
+                                placeholder={locale === 'vi' ? `Tìm trong ${fieldOptions.length} lựa chọn...` : `Search ${fieldOptions.length} options...`}
                                 value={fieldSearch[searchKey] || ''}
                                 onChange={e => setFieldSearch(prev => ({ ...prev, [searchKey]: e.target.value }))}
                                 style={{ width: '100%', fontSize: 12.5, padding: '8px 12px' }}
@@ -980,14 +1000,14 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                                     border: 'none', background: 'transparent', cursor: 'pointer',
                                     color: '#94a3b8', fontSize: 16, padding: 4, lineHeight: 1
                                   }}
-                                  title='Xoá tìm'
+                                  title={tr("Xoá tìm")}
                                 >×</button>
                               )}
                             </div>
                           )}
                           {filtered.length === 0 ? (
                             <div style={{ padding: '14px', textAlign: 'center', fontSize: 12, color: '#64748b', background: '#f8fafc', borderRadius: 8 }}>
-                              Không có {field.label.toLowerCase()} nào khớp "{query}"
+                              {locale === 'vi' ? 'Không có kết quả' : 'No matching results'}: {query}
                             </div>
                           ) : (
                             <div style={{
@@ -1045,7 +1065,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                               display: 'flex', alignItems: 'center', gap: 6
                             }}>
                               <span style={{ fontSize: 14 }}>✓</span>
-                              <span>Đã chọn:</span>
+                              <span>{tr("Đã chọn:")}</span>
                               <strong style={{ color: '#047857' }}>{resolveLabel(selectedOpt, isCountryFlag)}</strong>
                               <button
                                 type='button'
@@ -1055,7 +1075,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                                   color: '#059669', cursor: 'pointer', fontSize: 11.5, fontWeight: 500,
                                   textDecoration: 'underline'
                                 }}
-                              >Bỏ chọn</button>
+                              >{tr("Bỏ chọn")}</button>
                             </div>
                           )}
                         </div>
@@ -1095,7 +1115,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                       <div>
                         <div className='gb-row'>
                           <div className={`gb-stepper ${n === null ? 'is-error' : ''}`}>
-                            <button type='button' className='gb-btn' onClick={() => dat(cur - step)} disabled={cur <= min} aria-label='Giảm'>−</button>
+                            <button type='button' className='gb-btn' onClick={() => dat(cur - step)} disabled={cur <= min} aria-label={tr("Giảm")}>−</button>
                             <input
                               type='number'
                               className='gb-input'
@@ -1107,7 +1127,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                               onBlur={() => { if (raw === '' || cur < min) dat(min) }}
                             />
                             {field.unit && <span className='gb-unit'>{field.unit}</span>}
-                            <button type='button' className='gb-btn' onClick={() => dat(cur + step)} disabled={max !== null && cur >= max} aria-label='Tăng'>+</button>
+                            <button type='button' className='gb-btn' onClick={() => dat(cur + step)} disabled={max !== null && cur >= max} aria-label={tr("Tăng")}>+</button>
                           </div>
                           {n !== null && (
                             <div className='gb-calc'>
@@ -1119,8 +1139,8 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                         </div>
                         <div className={`gb-hint ${n === null ? 'is-error' : ''}`}>
                           {n === null
-                            ? loiONhapSo(field)
-                            : `Từ ${min} đến ${max ?? '∞'} ${field.unit || ''} · dung lượng dùng chung cho mọi proxy trong đơn`}
+                            ? loiONhapSo(field, locale)
+                            : (locale === 'vi' ? `Từ ${min} đến ${max ?? '∞'} ${field.unit || ''} · dung lượng dùng chung cho mọi proxy trong đơn` : `From ${min} to ${max ?? '∞'} ${field.unit || ''} · shared traffic across the order`)}
                         </div>
                       </div>
                     )
@@ -1142,7 +1162,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
           {/* Auth section */}
           {(authType === 'userpass' || authType === 'ip_whitelist' || authType === 'both') && (
             <div className='checkout-section'>
-              <label className='checkout-section-label'>CÁCH KẾT NỐI PROXY</label>
+              <label className='checkout-section-label'>{tr("CÁCH KẾT NỐI PROXY")}</label>
 
               {/* Giải thích chung */}
               <div
@@ -1157,10 +1177,10 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                 }}
               >
                 {authType === 'both'
-                  ? 'Chọn cách xác thực proxy. Bạn có thể đổi sau khi mua.'
+                  ? tr('Chọn cách xác thực proxy. Bạn có thể đổi sau khi mua.')
                   : authType === 'userpass'
-                    ? 'Proxy sử dụng User:Pass để xác thực kết nối.'
-                    : 'Proxy sử dụng IP Whitelist — chỉ IP bạn đăng ký mới dùng được.'}
+                    ? tr('Proxy sử dụng User:Pass để xác thực kết nối.')
+                    : tr('Proxy sử dụng IP Whitelist — chỉ IP bạn đăng ký mới dùng được.')}
               </div>
 
               {/* Radio chọn mode — chỉ khi both */}
@@ -1193,10 +1213,10 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   {allowCustomAuth ? (
                     <>
                       <div style={{ fontSize: '12px', fontWeight: 600, color: '#334155', marginBottom: 4 }}>
-                        Tài khoản proxy
+                        {tr("Tài khoản proxy")}
                       </div>
                       <div style={{ fontSize: '11px', color: '#94a3b8', marginBottom: 8 }}>
-                        Tự đặt username/password hoặc bỏ trống để hệ thống tạo ngẫu nhiên.
+                        {tr("Tự đặt username/password hoặc bỏ trống để hệ thống tạo ngẫu nhiên.")}
                       </div>
                       <div style={{ display: 'flex', gap: 8 }}>
                         <div style={{ flex: 1 }}>
@@ -1258,9 +1278,9 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                         <span style={{ fontSize: '14px' }}>~</span>
                       </div>
                       <div>
-                        <div style={{ fontSize: '12px', fontWeight: 600, color: '#334155' }}>Tự động tạo tài khoản</div>
+                        <div style={{ fontSize: '12px', fontWeight: 600, color: '#334155' }}>{tr("Tự động tạo tài khoản")}</div>
                         <div style={{ fontSize: '11px', color: '#94a3b8' }}>
-                          Username và password sẽ được tạo ngẫu nhiên sau khi mua thành công.
+                          {tr("Username và password sẽ được tạo ngẫu nhiên sau khi mua thành công.")}
                         </div>
                       </div>
                     </div>
@@ -1272,15 +1292,15 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
               {(authType === 'ip_whitelist' || (authType === 'both' && authMethod === 'ip_whitelist')) && (
                 <div style={{ padding: '12px', background: '#fafbfc', borderRadius: 8, border: '1px solid #e2e8f0' }}>
                   <div style={{ fontSize: '12px', fontWeight: 600, color: '#334155', marginBottom: 4 }}>
-                    IP được phép sử dụng proxy
+                    {tr("IP được phép sử dụng proxy")}
                   </div>
                   <div style={{ fontSize: '11px', color: '#94a3b8', marginBottom: 8 }}>
-                    Chỉ thiết bị có IP này mới kết nối được.
-                    {maxIps > 1 ? ` Tối đa ${maxIps} IP, cách nhau bởi dấu phẩy.` : ''}
+                    {tr('Chỉ thiết bị có IP này mới kết nối được.')}
+                    {maxIps > 1 ? (locale === 'vi' ? ` Tối đa ${maxIps} IP, cách nhau bởi dấu phẩy.` : ` Up to ${maxIps} IP addresses, separated by commas.`) : ''}
                   </div>
                   <div>
                     <div style={{ fontSize: '10px', color: '#64748b', marginBottom: 3, fontWeight: 500 }}>
-                      Địa chỉ IP
+                      {tr("Địa chỉ IP")}
                     </div>
                     <input
                       type='text'
@@ -1305,9 +1325,9 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
           {/* Price + Quantity table */}
           <div className='checkout-price-table'>
             <div className='price-table-header'>
-              <span>Giá</span>
-              <span>Số lượng</span>
-              <span>Thành tiền</span>
+              <span>{tr("Giá")}</span>
+              <span>{tr("Số lượng")}</span>
+              <span>{tr("Thành tiền")}</span>
             </div>
             <div className='price-table-row'>
               <span className='price-cell'>
@@ -1343,8 +1363,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                 return (
                   <div className='qty-limit-note'>
                     <span className='qty-limit-note-hit'>
-                      Sản phẩm đang cấu hình sai số lượng (tối thiểu {minQ} nhưng tối đa {maxQuantity})
-                      — chưa đặt mua được. Vui lòng liên hệ hỗ trợ.
+                      {locale === 'vi' ? `Sản phẩm đang cấu hình sai số lượng (tối thiểu ${minQ} nhưng tối đa ${maxQuantity}). Vui lòng liên hệ hỗ trợ.` : `Invalid product quantity configuration (minimum ${minQ}, maximum ${maxQuantity}). Please contact support.`}
                     </span>
                   </div>
                 )
@@ -1354,15 +1373,15 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
               if (minQ === maxQ) {
                 return (
                   <div className='qty-limit-note'>
-                    Sản phẩm này bán cố định <strong>{maxQ}</strong> proxy mỗi đơn.
+                    {locale === 'vi' ? 'Sản phẩm này bán cố định' : 'Fixed quantity:'} <strong>{maxQ}</strong> {locale === 'vi' ? 'proxy mỗi đơn.' : 'proxies per order.'}
                   </div>
                 )
               }
 
               return (
                 <div className='qty-limit-note'>
-                  Mỗi đơn mua từ <strong>{minQ}</strong> đến <strong>{maxQ}</strong> proxy
-                  {quantity >= maxQ && <span className='qty-limit-note-hit'> — đã chạm mức tối đa</span>}
+                  {locale === 'vi' ? 'Mỗi đơn mua từ' : 'Order between'} <strong>{minQ}</strong> {locale === 'vi' ? 'đến' : 'and'} <strong>{maxQ}</strong> {locale === 'vi' ? 'proxy' : 'proxies'}
+                  {quantity >= maxQ && <span className='qty-limit-note-hit'>{locale === 'vi' ? ' — đã chạm mức tối đa' : ' — maximum reached'}</span>}
                 </div>
               )
             })()}
@@ -1385,10 +1404,10 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                       <span style={{ fontSize: 16 }}>🎉</span>
                       <div style={{ flex: 1 }}>
                         <div style={{ fontSize: 12, fontWeight: 700, color: '#15803d' }}>
-                          Đang được giảm giá!
+                          {tr("Đang được giảm giá!")}
                         </div>
                         <div style={{ fontSize: 11, color: '#166534' }}>
-                          Tiết kiệm {hien(saveNow)} cho {quantity} proxy
+                          {locale === 'vi' ? 'Tiết kiệm' : 'Save'} {hien(saveNow)} {locale === 'vi' ? 'cho' : 'on'} {quantity} proxy
                         </div>
                       </div>
                     </div>
@@ -1396,14 +1415,14 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10, padding: '8px 10px', background: '#fef3c7', borderRadius: 6, border: '1px solid #fcd34d' }}>
                       <span style={{ fontSize: 16 }}>💡</span>
                       <div style={{ fontSize: 11.5, color: '#92400e' }}>
-                        Mua thêm <strong>{(parseInt(nextTier.min) || 0) - quantity}</strong> proxy (tổng {nextTier.min}+) để được giảm giá
+                        {locale === 'vi' ? 'Mua thêm' : 'Buy'} <strong>{(parseInt(nextTier.min) || 0) - quantity}</strong> {locale === 'vi' ? 'proxy (tổng' : 'more proxies (total'} {nextTier.min}+) {locale === 'vi' ? 'để được giảm giá' : 'to unlock the discount'}
                       </div>
                     </div>
                   ) : null}
 
                   {/* Tier cards — click để nhảy đến mốc */}
                   <div style={{ fontSize: 11, fontWeight: 700, color: '#64748b', marginBottom: 6 }}>
-                    CHIẾT KHẤU THEO SỐ LƯỢNG — click để áp dụng
+                    {tr("CHIẾT KHẤU THEO SỐ LƯỢNG — click để áp dụng")}
                   </div>
                   <div className='perunit-tiers'>
                     {/* Card mốc 1 proxy (không CK) — nếu tier đầu min >= 2 */}
@@ -1463,7 +1482,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
               <Tag size={16} className='discount-icon' />
               <input
                 type='text'
-                placeholder='Mã giảm giá'
+                placeholder={tr("Mã giảm giá")}
                 value={discountCode}
                 onChange={e => {
                   setDiscountCode(e.target.value)
@@ -1479,7 +1498,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
               onClick={handleApplyDiscount}
               disabled={isValidatingVoucher || purchaseSuccess}
             >
-              {isValidatingVoucher ? 'Đang kiểm tra…' : 'Áp dụng'}
+              {isValidatingVoucher ? tr('Đang kiểm tra…') : tr('Áp dụng')}
             </button>
           </div>
           {voucherFeedback && (
@@ -1499,7 +1518,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
           <div className='checkout-summary'>
             {ipVersion && (
               <div className='summary-row'>
-                <span className='summary-label'>Loại IP:</span>
+                <span className='summary-label'>{tr("Loại IP")}:</span>
                 <span className='summary-value'>
                   {/* Label derive: kind=residential → Residential; productType=rotating → Rotating; else Static.
                       Tránh hardcode "Static" sai cho residential. */}
@@ -1508,16 +1527,16 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                     : productType === 'rotating'
                       ? 'Rotating'
                       : 'Static'}
-                  {' '}{ipVersion?.toUpperCase()}{country ? ` · ${country}` : ''}
+                  {' '}{ipVersion?.toUpperCase()}{country ? ` · ${String(country).split(',').map(code => resolveCountryLabel(code.trim(), locale)).join(', ')}` : ''}
                 </span>
               </div>
             )}
             <div className='summary-row'>
-              <span className='summary-label'>Thời lượng:</span>
-              <span className='summary-value'>{selectedOption?.label || ''}</span>
+              <span className='summary-label'>{tr("Thời lượng")}:</span>
+              <span className='summary-value'>{selectedOption ? formatDurationLabel(selectedOption, locale) : ''}</span>
             </div>
             <div className='summary-row'>
-              <span className='summary-label'>Giao thức:</span>
+              <span className='summary-label'>{tr("Giao thức")}:</span>
               <span className='summary-value'>{selectedProtocol?.toUpperCase()}</span>
             </div>
 
@@ -1527,7 +1546,10 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
               const key = f.key || f.param || ''
               const value = customFieldValues[key]
               if (!value) return null
-              const opt = (f.options || []).find((o: any) => (o.value ?? o.key) === value || (o.provider_value === value))
+              const options = f.depends_on && f.options_by_parent
+                ? f.options_by_parent[customFieldValues[f.depends_on]] || []
+                : f.options || []
+              const opt = options.find((o: any) => (o.value ?? o.key) === value || (o.provider_value === value))
               // Detect country field để dùng i18n dictionary
               const isCountryF = (f as any).display_type === 'country_flag' ||
                 f.source === 'api_countries' || key === 'country'
@@ -1535,13 +1557,13 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
               return (
                 <div className='summary-row' key={key}>
-                  <span className='summary-label'>{f.label}:</span>
+                  <span className='summary-label'>{purchaseFieldLabel(locale, f)}:</span>
                   <span className='summary-value'>{label}</span>
                 </div>
               )
             })}
             <div className='summary-row'>
-              <span className='summary-label'>Giá:</span>
+              <span className='summary-label'>{tr("Giá")}:</span>
               <span className='summary-value'>
                 {hien(unitPrice)}
                 {(() => {
@@ -1556,7 +1578,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
                   return (
                     <span style={{ fontSize: '11px', color: '#22c55e', fontWeight: 600, marginLeft: 6 }}>
-                      Tiết kiệm {disc}%{' '}
+                      {locale === 'vi' ? 'Tiết kiệm' : 'Save'} {disc}%{' '}
                       <span style={{ textDecoration: 'line-through', color: '#94a3b8', fontWeight: 400 }}>
                         ({hien(originalPrice)})
                       </span>
@@ -1566,12 +1588,12 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
               </span>
             </div>
             <div className='summary-row'>
-              <span className='summary-label'>Số lượng:</span>
+              <span className='summary-label'>{tr("Số lượng")}:</span>
               <span className='summary-value'>{quantity}</span>
             </div>
             {discountAmount > 0 && (
               <div className='summary-row'>
-                <span className='summary-label'>Giảm giá:</span>
+                <span className='summary-label'>{tr("Giảm giá")}:</span>
                 <span className='summary-value' style={{ color: '#16a34a', fontWeight: 600 }}>
                   −{hien(discountAmount)}
                 </span>
@@ -1603,7 +1625,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
               }}
             >
               <CheckCircle size={16} />
-              <span>Mua proxy thành công!</span>
+              <span>{tr("Mua proxy thành công!")}</span>
             </div>
           )}
         </div>
@@ -1611,7 +1633,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
         {/* Footer */}
         <div className='checkout-footer'>
           <div className='checkout-total'>
-            <span className='total-text'>Tổng Cộng:</span>
+            <span className='total-text'>{tr("Tổng Cộng")}:</span>
             <span className='total-amount'>
               {discountAmount > 0 && (
                 <span
@@ -1632,7 +1654,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
           {/* Đang xem bằng USD/CNY → nói rõ số VNĐ THẬT sẽ trừ khỏi ví (ví tính bằng VNĐ). */}
           {tienTe !== 'VND' && (
             <div style={{ fontSize: 12, color: 'var(--mui-palette-text-secondary)', textAlign: 'right', marginTop: -4 }}>
-              Trừ ví: {finalTotal.toLocaleString('vi-VN')}đ
+              {locale === 'vi' ? 'Trừ ví:' : 'Wallet debit:'} {finalTotal.toLocaleString('vi-VN')}đ
             </div>
           )}
           {purchaseSuccess ? (
@@ -1648,7 +1670,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   isSubmitting.current = false
                 }}
               >
-                <ShoppingCart size={18} /> Mua tiếp
+                <ShoppingCart size={18} /> {tr("Mua tiếp")}
               </button>
               <button
                 type='button'
@@ -1659,18 +1681,18 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   router.push('/history-order')
                 }}
               >
-                Lịch sử đơn hàng
+                {tr("Lịch sử đơn hàng")}
               </button>
             </div>
           ) : (
             <button type='button' className='checkout-pay-btn' onClick={handlePurchase} disabled={isPending}>
               {isPending ? (
                 <>
-                  <Loader size={18} className='animate-pulse' /> Đang xử lý...
+                  <Loader size={18} className='animate-pulse' /> {tr("Đang xử lý...")}
                 </>
               ) : (
                 <>
-                  <ShoppingCart size={18} /> Thanh Toán
+                  <ShoppingCart size={18} /> {tr("Thanh Toán")}
                 </>
               )}
             </button>

@@ -53,6 +53,7 @@ import menuItemStyles from '@core/styles/vertical/menuItemStyles'
 import menuSectionStyles from '@core/styles/vertical/menuSectionStyles'
 
 // App Imports
+import { purchaseText } from '@/utils/purchaseI18n'
 import { useRole } from '@/hooks/useRole'
 import { useBranding } from '@/app/contexts/BrandingContext'
 import BalanceCard from '@/app/[lang]/(private)/(client)/components/wallet/BalanceCard'
@@ -170,6 +171,7 @@ const VerticalMenu = ({ scrollMenu }: Props) => {
   const pathname = usePathname()
   const params = useParams()
   const { lang: locale } = params
+  const tr = (text: string) => purchaseText(String(locale || 'vi'), text)
   const { isAdmin, isLoading: isAdminLoading, hasPermission } = useRole()
   const { isChild, menu_labels } = useBranding()
   const ml = (menu_labels || {}) as Record<string, string>
@@ -286,7 +288,7 @@ const VerticalMenu = ({ scrollMenu }: Props) => {
         renderExpandedMenuItemIcon={{ icon: <CircleSmall size={10} /> }}
         menuSectionStyles={themeMenuSectionStyles}
       >
-        <MenuSection label={ml.home || 'Trang chủ'} rootStyles={menuSectionHeaderStyles}>
+        <MenuSection label={tr(ml.home || 'Trang chủ')} rootStyles={menuSectionHeaderStyles}>
           <MenuItem
             icon={<House size={20} strokeWidth={1.5} />}
             {...nav('home')}
@@ -296,13 +298,13 @@ const VerticalMenu = ({ scrollMenu }: Props) => {
           </MenuItem>
         </MenuSection>
 
-        <MenuSection label={ml.products || 'Sản phẩm'} rootStyles={menuSectionHeaderStyles}>
+        <MenuSection label={tr(ml.products || 'Sản phẩm')} rootStyles={menuSectionHeaderStyles}>
           <MenuItem
             icon={<EthernetPort size={20} strokeWidth={1.5} />}
             {...nav('proxy-tinh')}
             href={`/${locale}/proxy-tinh`}
           >
-            Proxy Tĩnh
+            {tr("Proxy Tĩnh")}
           </MenuItem>
 
           <MenuItem
@@ -310,7 +312,7 @@ const VerticalMenu = ({ scrollMenu }: Props) => {
             {...nav('proxy-xoay')}
             href={`/${locale}/proxy-xoay`}
           >
-            Proxy Xoay
+            {tr("Proxy Xoay")}
           </MenuItem>
 
           <MenuItem
@@ -322,30 +324,30 @@ const VerticalMenu = ({ scrollMenu }: Props) => {
           </MenuItem>
         </MenuSection>
 
-        <MenuSection label='Đơn hàng' rootStyles={menuSectionHeaderStyles}>
+        <MenuSection label={tr("Đơn hàng")} rootStyles={menuSectionHeaderStyles}>
           <MenuItem
             icon={<ClipboardList size={20} strokeWidth={1.5} />}
             {...nav('history-order')}
             href={`/${locale}/history-order`}
           >
-            Đơn hàng của tôi
+            {tr("Đơn hàng của tôi")}
           </MenuItem>
           <MenuItem
             icon={<Key size={20} strokeWidth={1.5} />}
             {...nav('order-items')}
             href={`/${locale}/order-items`}
           >
-            Danh sách proxy
+            {tr("Danh sách proxy")}
           </MenuItem>
         </MenuSection>
 
-        <MenuSection label={ml.finance || 'Tài chính'} rootStyles={menuSectionHeaderStyles}>
+        <MenuSection label={tr(ml.finance || 'Tài chính')} rootStyles={menuSectionHeaderStyles}>
           <MenuItem
             icon={<Wallet size={20} strokeWidth={1.5} />}
             {...nav('recharge')}
             href={`/${locale}/recharge`}
           >
-            Nạp tiền
+            {tr("Nạp tiền")}
           </MenuItem>
 
           <MenuItem
@@ -353,17 +355,17 @@ const VerticalMenu = ({ scrollMenu }: Props) => {
             {...nav('transaction-history')}
             href={`/${locale}/transaction-history`}
           >
-            Lịch sử giao dịch
+            {tr("Lịch sử giao dịch")}
           </MenuItem>
         </MenuSection>
 
-        <MenuSection label={ml.earn || 'Kiếm tiền'} rootStyles={menuSectionHeaderStyles}>
+        <MenuSection label={tr(ml.earn || 'Kiếm tiền')} rootStyles={menuSectionHeaderStyles}>
           <MenuItem
             icon={<Link size={20} strokeWidth={1.5} />}
             {...nav('affiliate')}
             href={`/${locale}/affiliate`}
           >
-            Tiếp thị liên kết
+            {tr("Tiếp thị liên kết")}
           </MenuItem>
 
           <MenuItem
@@ -371,11 +373,11 @@ const VerticalMenu = ({ scrollMenu }: Props) => {
             {...nav('partner')}
             href={`/${locale}/partner`}
           >
-            Đối tác
+            {tr("Đối tác")}
           </MenuItem>
         </MenuSection>
 
-        <MenuSection label={ml.support || 'Hỗ trợ'} rootStyles={menuSectionHeaderStyles}>
+        <MenuSection label={tr(ml.support || 'Hỗ trợ')} rootStyles={menuSectionHeaderStyles}>
           <MenuItem
             icon={<FileText size={20} strokeWidth={1.5} />}
             rootStyles={getMenuItemStyles('docs-api')}
@@ -388,20 +390,20 @@ const VerticalMenu = ({ scrollMenu }: Props) => {
             {...nav('support-tickets')}
             href={`/${locale}/support-tickets`}
           >
-            Ticket Hỗ trợ
+            {tr("Ticket Hỗ trợ")}
           </MenuItem>
           <MenuItem
             icon={<MessageCircleQuestionMark size={20} strokeWidth={1.5} />}
             {...nav('contact')}
             href={`/${locale}/contact`}
           >
-            Liên hệ
+            {tr("Liên hệ")}
           </MenuItem>
         </MenuSection>
 
         {/* Admin Menu Section */}
         {!isAdminLoading && isAdmin && (
-          <MenuSection label={ml.admin || 'Quản trị'} rootStyles={menuSectionHeaderStyles}>
+          <MenuSection label={tr(ml.admin || 'Quản trị')} rootStyles={menuSectionHeaderStyles}>
             {/* Tổng quan */}
             {hasPermission('admin.dashboard') && (
               <MenuItem
@@ -420,7 +422,7 @@ const VerticalMenu = ({ scrollMenu }: Props) => {
                 {...nav('admin/service-type')}
                 href={`/${locale}/admin/service-type`}
               >
-                Quản lý sản phẩm
+                {tr("Quản lý sản phẩm")}
               </MenuItem>
             )}
             {hasPermission('admin.provider') && !isChild && (
@@ -429,7 +431,7 @@ const VerticalMenu = ({ scrollMenu }: Props) => {
                 {...nav('admin/providers')}
                 href={`/${locale}/admin/providers`}
               >
-                Nhà cung cấp
+                {tr("Nhà cung cấp")}
               </MenuItem>
             )}
             {hasPermission('admin.provider') && (
@@ -438,7 +440,7 @@ const VerticalMenu = ({ scrollMenu }: Props) => {
                 {...nav('admin/partners')}
                 href={`/${locale}/admin/partners`}
               >
-                Đối tác
+                {tr("Đối tác")}
               </MenuItem>
             )}
             {hasPermission('admin.provider') && !isChild && (
@@ -447,7 +449,7 @@ const VerticalMenu = ({ scrollMenu }: Props) => {
                 {...nav('admin/resellers')}
                 href={`/${locale}/admin/resellers`}
               >
-                Quản lý Reseller
+                {tr("Quản lý Reseller")}
               </MenuItem>
             )}
             {hasPermission('admin.transactionHistory') && (
@@ -456,7 +458,7 @@ const VerticalMenu = ({ scrollMenu }: Props) => {
                 {...nav('admin/orders')}
                 href={`/${locale}/admin/orders`}
               >
-                Quản lý đơn hàng
+                {tr("Quản lý đơn hàng")}
               </MenuItem>
             )}
             {hasPermission('admin.transactionHistory') && (
@@ -486,7 +488,7 @@ const VerticalMenu = ({ scrollMenu }: Props) => {
                 {...nav('admin/transaction-history')}
                 href={`/${locale}/admin/transaction-history`}
               >
-                Lịch sử giao dịch
+                {tr("Lịch sử giao dịch")}
               </MenuItem>
             )}
             {hasPermission('admin.depositHistory') && (
@@ -495,7 +497,7 @@ const VerticalMenu = ({ scrollMenu }: Props) => {
                 {...nav('admin/transaction-bank')}
                 href={`/${locale}/admin/transaction-bank`}
               >
-                Quản lý nạp tiền
+                {String(locale) === 'vi' ? "Quản lý nạp tiền" : "Top-up management"}
               </MenuItem>
             )}
             {/* Khoản nạp Binance máy không tự khớp được (khách quên ghi chú) — admin gán tay ở đây.
@@ -506,7 +508,7 @@ const VerticalMenu = ({ scrollMenu }: Props) => {
                 {...nav('admin/binance-deposits')}
                 href={`/${locale}/admin/binance-deposits`}
               >
-                Khoản nạp Binance
+                {String(locale) === 'vi' ? "Khoản nạp Binance" : "Binance deposits"}
               </MenuItem>
             )}
 
@@ -517,7 +519,7 @@ const VerticalMenu = ({ scrollMenu }: Props) => {
                 {...nav('admin/users')}
                 href={`/${locale}/admin/users`}
               >
-                Người dùng
+                {String(locale) === 'vi' ? "Người dùng" : "Users"}
               </MenuItem>
             )}
             {hasPermission('admin.transactionHistory') && (
@@ -526,7 +528,7 @@ const VerticalMenu = ({ scrollMenu }: Props) => {
                 {...nav('admin/support-tickets')}
                 href={`/${locale}/admin/support-tickets`}
               >
-                Tickets hỗ trợ
+                {String(locale) === 'vi' ? "Tickets hỗ trợ" : "Support tickets"}
               </MenuItem>
             )}
 
@@ -537,7 +539,7 @@ const VerticalMenu = ({ scrollMenu }: Props) => {
                 {...nav('admin/announcements')}
                 href={`/${locale}/admin/announcements`}
               >
-                Thông báo
+                {String(locale) === 'vi' ? "Thông báo" : "Notifications"}
               </MenuItem>
             )}
             {hasPermission('admin.vouchers') && (
@@ -546,7 +548,7 @@ const VerticalMenu = ({ scrollMenu }: Props) => {
                 {...nav('admin/vouchers')}
                 href={`/${locale}/admin/vouchers`}
               >
-                Mã giảm giá
+                {tr("Mã giảm giá")}
               </MenuItem>
             )}
             {hasPermission('admin.announcements') && (
@@ -555,7 +557,7 @@ const VerticalMenu = ({ scrollMenu }: Props) => {
                 {...nav('admin/site-settings')}
                 href={`/${locale}/admin/site-settings`}
               >
-                Cài đặt chung
+                {String(locale) === 'vi' ? "Cài đặt chung" : "General settings"}
               </MenuItem>
             )}
             {hasPermission('admin.announcements') && (
@@ -564,7 +566,7 @@ const VerticalMenu = ({ scrollMenu }: Props) => {
                 {...nav('admin/config-versions')}
                 href={`/${locale}/admin/config-versions`}
               >
-                Lịch sử cấu hình
+                {String(locale) === 'vi' ? "Lịch sử cấu hình" : "Configuration history"}
               </MenuItem>
             )}
           </MenuSection>

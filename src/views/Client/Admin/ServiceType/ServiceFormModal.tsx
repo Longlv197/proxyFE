@@ -40,6 +40,7 @@ import {
 } from '@/app/[lang]/(private)/(client)/components/proxy-card/productFieldsHelper'
 import { useProviders } from '@/hooks/apis/useProviders'
 import { useCountries } from '@/hooks/apis/useCountries'
+import { productCountryCodes } from '@/utils/productCountryCodes'
 import { useServiceType, useCreateServiceType, useUpdateServiceType } from '@/hooks/apis/useServiceType'
 import { useComposingInput } from '@/hooks/useComposingInput'
 import MultiInputModal from '@/views/Client/Admin/ServiceType/MultiInputModal'
@@ -2960,6 +2961,8 @@ return <Chip key={val} label={p?.label || val} size='small' />
                         ...prev.filter(o => o.key !== 'purpose' && o.key !== 'country'),
                         ...(converted as any)
                       ])
+                      const codes = productCountryCodes({ metadata: { custom_fields: fields } })
+                      setValue('country', codes.map(code => code.toLowerCase()), { shouldDirty: true })
                     }}
                     onPickTariff={(t, meta) => {
                       // SL = SỐ GÓI = 1 (BE tự tạo isp_ports dòng proxy cho 1 gói, gửi NCC quantity=1)

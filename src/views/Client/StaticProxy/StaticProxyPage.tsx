@@ -1,5 +1,10 @@
 'use client'
 
+import { purchaseText } from '@/utils/purchaseI18n'
+import { resolveCountryLabel } from '@/utils/countryI18n'
+import { productCountryCodes } from '@/utils/productCountryCodes'
+
+import { useParams } from 'next/navigation'
 import { useState, useMemo } from 'react'
 
 import './styles.css'
@@ -22,6 +27,8 @@ interface StaticProxyPageProps {
 }
 
 export default function StaticProxyPage({ data, onRefresh, isRefreshing }: StaticProxyPageProps) {
+  const locale = String(useParams()?.lang || 'vi')
+  const tr = (text: string) => purchaseText(locale, text)
   const [selectedVersion, setSelectedVersion] = useState('')
   const [selectedProxyType, setSelectedProxyType] = useState('')
   const [selectedCountry, setSelectedCountry] = useState('')
@@ -39,22 +46,15 @@ export default function StaticProxyPage({ data, onRefresh, isRefreshing }: Stati
 
     const countrySet = new Set<string>()
 
-    data.forEach((p: any) => {
-      const raw = (p.country || p.country_code || '').trim()
-      if (!raw) return
-      raw.split(',').forEach((c: string) => {
-        const code = fixCountryCode(c.trim()).toUpperCase()
-        if (code.length >= 2) countrySet.add(code)
-      })
-    })
+    data.forEach((p: any) => productCountryCodes(p).forEach(code => countrySet.add(code)))
 
     const countryOptions = [...countrySet].map(code => ({
       code,
-      name: getCountryName(code)
+      name: resolveCountryLabel(code, locale, getCountryName(code))
     }))
 
     return { versions, proxyTypes, countries: countryOptions }
-  }, [data])
+  }, [data, locale])
 
   const hasActiveFilter = selectedVersion || selectedProxyType || selectedCountry || !showActiveOnly
 
@@ -68,8 +68,7 @@ export default function StaticProxyPage({ data, onRefresh, isRefreshing }: Stati
         if (selectedProxyType && provider.proxy_type?.toLowerCase() !== selectedProxyType.toLowerCase()) return false
 
         if (selectedCountry) {
-          const raw = (provider.country || provider.country_code || '').trim()
-          const codes = raw.split(',').map((c: string) => fixCountryCode(c.trim()).toUpperCase())
+          const codes = productCountryCodes(provider)
 
           if (!codes.includes(selectedCountry)) return false
         }
@@ -96,7 +95,7 @@ export default function StaticProxyPage({ data, onRefresh, isRefreshing }: Stati
   }
 
   const versionLabel = (v: string) => (v === 'ipv4' ? 'IPv4' : v === 'ipv6' ? 'IPv6' : v.toUpperCase())
-  const proxyTypeLabel = (t: string) => (t === 'residential' ? 'Dân cư' : t === 'datacenter' ? 'Datacenter' : t)
+  const proxyTypeLabel = (t: string) => (t === 'residential' ? tr('Dân cư') : t === 'datacenter' ? 'Datacenter' : t)
 
   return (
     <div className='flex flex-col'>
@@ -124,7 +123,7 @@ export default function StaticProxyPage({ data, onRefresh, isRefreshing }: Stati
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <SlidersHorizontal size={16} color='#475569' />
-            <span style={{ fontSize: '14px', fontWeight: 700, color: '#1e293b' }}>Bộ lọc</span>
+            <span style={{ fontSize: '14px', fontWeight: 700, color: '#1e293b' }}>{tr("Bộ lọc")}</span>
             <span style={{ fontSize: '13px', color: '#94a3b8' }}>
               ({filteredProviders?.length || 0}/{data?.length || 0})
             </span>
@@ -138,7 +137,7 @@ export default function StaticProxyPage({ data, onRefresh, isRefreshing }: Stati
               <Search size={14} color='#94a3b8' />
               <input
                 type='text'
-                placeholder='Tìm sản phẩm...'
+                placeholder={tr("Tìm sản phẩm...")}
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
                 style={{
@@ -155,7 +154,7 @@ export default function StaticProxyPage({ data, onRefresh, isRefreshing }: Stati
                 type='button'
                 onClick={() => onRefresh()}
                 disabled={isRefreshing}
-                title='Tải lại danh sách'
+                title={tr("Tải lại danh sách")}
                 style={{
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
                   width: 32, height: 32, borderRadius: 8,
@@ -175,7 +174,7 @@ export default function StaticProxyPage({ data, onRefresh, isRefreshing }: Stati
           {hasActiveFilter && (
             <Chip
               icon={<X size={14} />}
-              label='Xoá bộ lọc'
+              label={tr("Xoá bộ lọc")}
               onClick={clearAllFilters}
               size='small'
               sx={{
@@ -208,12 +207,12 @@ export default function StaticProxyPage({ data, onRefresh, isRefreshing }: Stati
                     letterSpacing: '0.5px'
                   }}
                 >
-                  Phiên bản IP
+                  {tr("Phiên bản IP")}
                 </span>
               </div>
               <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
                 <Chip
-                  label='Tất cả'
+                  label={tr("Tất cả")}
                   variant={!selectedVersion ? 'filled' : 'outlined'}
                   onClick={() => setSelectedVersion('')}
                   sx={{
@@ -268,12 +267,12 @@ export default function StaticProxyPage({ data, onRefresh, isRefreshing }: Stati
                     letterSpacing: '0.5px'
                   }}
                 >
-                  Loại proxy
+                  {tr("Loại proxy")}
                 </span>
               </div>
               <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
                 <Chip
-                  label='Tất cả'
+                  label={tr("Tất cả")}
                   variant={!selectedProxyType ? 'filled' : 'outlined'}
                   onClick={() => setSelectedProxyType('')}
                   sx={{
@@ -328,12 +327,12 @@ export default function StaticProxyPage({ data, onRefresh, isRefreshing }: Stati
                   letterSpacing: '0.5px'
                 }}
               >
-                Trạng thái
+                {tr("Trạng thái")}
               </span>
             </div>
             <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
               <Chip
-                label='Tất cả'
+                label={tr("Tất cả")}
                 variant={!showActiveOnly ? 'filled' : 'outlined'}
                 onClick={() => setShowActiveOnly(false)}
                 sx={{
@@ -351,7 +350,7 @@ export default function StaticProxyPage({ data, onRefresh, isRefreshing }: Stati
                 }}
               />
               <Chip
-                label='Đang bán'
+                label={tr("Đang bán")}
                 variant={showActiveOnly ? 'filled' : 'outlined'}
                 onClick={() => setShowActiveOnly(true)}
                 sx={{
@@ -384,12 +383,12 @@ export default function StaticProxyPage({ data, onRefresh, isRefreshing }: Stati
                     letterSpacing: '0.5px'
                   }}
                 >
-                  Quốc gia
+                  {tr("Quốc gia")}
                 </span>
               </div>
               <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
                 <Chip
-                  label='Tất cả'
+                  label={tr("Tất cả")}
                   variant={!selectedCountry ? 'filled' : 'outlined'}
                   onClick={() => setSelectedCountry('')}
                   sx={{
@@ -470,15 +469,15 @@ export default function StaticProxyPage({ data, onRefresh, isRefreshing }: Stati
             >
               <SearchX size={48} color='#94a3b8' strokeWidth={1.5} style={{ marginBottom: '16px' }} />
               <Typography sx={{ fontSize: '16px', fontWeight: 600, color: '#475569', mb: 0.5 }}>
-                Không tìm thấy gói proxy phù hợp
+                {tr("Không tìm thấy gói proxy phù hợp")}
               </Typography>
               <Typography sx={{ fontSize: '14px', color: '#94a3b8', mb: 2 }}>
-                Thử thay đổi bộ lọc hoặc xoá bộ lọc để xem tất cả
+                {tr("Thử thay đổi bộ lọc hoặc xoá bộ lọc để xem tất cả")}
               </Typography>
               {hasActiveFilter && (
                 <Chip
                   icon={<X size={14} />}
-                  label='Xoá tất cả bộ lọc'
+                  label={tr("Xoá tất cả bộ lọc")}
                   onClick={clearAllFilters}
                   sx={{
                     fontWeight: 600,

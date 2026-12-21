@@ -9,6 +9,7 @@ export interface Partner {
   description: string[] | null
   logo: string | null
   logo_url: string | null
+  logo_non_vi_url?: string | null
   logo_landing: string | null
   logo_landing_url: string | null
   link: string | null
@@ -81,6 +82,7 @@ export const useCreatePartner = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['partners'] })
+      queryClient.invalidateQueries({ queryKey: ['partners-public'] })
     }
   })
 }
@@ -102,6 +104,7 @@ export const useUpdatePartner = (partnerId?: number) => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['partners'] })
+      queryClient.invalidateQueries({ queryKey: ['partners-public'] })
     }
   })
 }

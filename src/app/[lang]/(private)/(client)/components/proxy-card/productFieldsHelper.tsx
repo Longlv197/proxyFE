@@ -3,6 +3,8 @@ import React from 'react'
 import { MapPin, Shield, Wifi, Zap, Users, Globe } from 'lucide-react'
 
 import { fixCountryCode, getCountryName as getCountryNameFromCode } from '@/configs/tagConfig'
+import { purchaseText, purchaseFieldLabel } from '@/utils/purchaseI18n'
+import { productCountryCodes } from '@/utils/productCountryCodes'
 import { resolveCountryLabel } from '@/utils/countryI18n'
 
 interface ProductField {
@@ -131,6 +133,8 @@ export function renderFeatureRow(
   getCountryName: () => string | null,
   locale: string = 'vi'
 ): React.ReactNode {
+  const tr = (text: string) => purchaseText(locale, text)
+
   // Giải nhãn của TỪNG LỰA CHỌN theo ngôn ngữ — dùng đúng cách màn thanh toán đang làm
   // (CheckoutModal:202-213). Trước đây thẻ sản phẩm KHÔNG dịch: khách vào /en thấy nhãn tiếng Việt
   // trên thẻ, bấm Mua thì màn thanh toán lại hiện tiếng Anh — cùng một trường mà hai nơi hai kiểu.
@@ -139,10 +143,10 @@ export function renderFeatureRow(
 
     if (maCo) return resolveCountryLabel(maCo, locale, o?.label)   // quốc gia: có từ điển sẵn
     if (o?.label_i18n && typeof o.label_i18n === 'object') {
-      return o.label_i18n[locale] || o.label_i18n.en || o.label
+      return o.label_i18n[locale] || (locale !== 'vi' && o.label_i18n.en) || tr(o.label || '')
     }
 
-    return o?.label
+    return tr(o?.label || '')
   }
 
   switch (key) {
@@ -155,7 +159,7 @@ export function renderFeatureRow(
         <div className='feature-row'>
           <div className='feature-icons'><MapPin size={14} color='#6366f1' /></div>
           <div className='feature-content'>
-            <span className='feature-label'>Loại IP:</span>
+            <span className='feature-label'>{tr("Loại IP")}:</span>
             <span className='feature-value'>
               {provider.rotation_type ? 'Rotating' : 'Static'} {convertIpVersion(provider.ip_version)}
             </span>
@@ -169,7 +173,7 @@ export function renderFeatureRow(
         <div className='feature-row'>
           <div className='feature-icons'><Shield size={14} color='#f97316' /></div>
           <div className='feature-content'>
-            <span className='feature-label'>Hỗ trợ:</span>
+            <span className='feature-label'>{tr("Hỗ trợ")}:</span>
             <span className='feature-value'>{protocolList.map(p => p.toUpperCase()).join('/')}</span>
           </div>
         </div>
@@ -182,12 +186,12 @@ export function renderFeatureRow(
         <div className='feature-row'>
           <div className='feature-icons'><Shield size={14} color='#e67e22' /></div>
           <div className='feature-content'>
-            <span className='feature-label'>Xác thực:</span>
+            <span className='feature-label'>{tr("Xác thực")}:</span>
             <span className='feature-value'>
               {convertAuthType(provider.auth_type)}
               {(provider.auth_type === 'userpass' || provider.auth_type === 'both') && (
                 <span style={{ fontSize: '10.5px', fontWeight: 500, color: provider.metadata?.allow_custom_auth ? '#2563eb' : '#16a34a', marginLeft: 4 }}>
-                  ({provider.metadata?.allow_custom_auth ? 'Tự nhập' : 'Random'})
+                  ({provider.metadata?.allow_custom_auth ? tr('Tự nhập') : 'Random'})
                 </span>
               )}
             </span>
@@ -202,8 +206,8 @@ export function renderFeatureRow(
         <div className='feature-row'>
           <div className='feature-icons'><Wifi size={14} color='#3b82f6' /></div>
           <div className='feature-content'>
-            <span className='feature-label'>Băng thông:</span>
-            <span className='feature-value'>{provider.bandwidth === 'unlimited' ? 'Không giới hạn' : provider.bandwidth}</span>
+            <span className='feature-label'>{tr("Băng thông")}:</span>
+            <span className='feature-value'>{provider.bandwidth === 'unlimited' ? tr('Không giới hạn') : provider.bandwidth}</span>
           </div>
         </div>
       )
@@ -215,7 +219,7 @@ export function renderFeatureRow(
         <div className='feature-row'>
           <div className='feature-icons'><Zap size={14} color='#22c55e' /></div>
           <div className='feature-content'>
-            <span className='feature-label'>Giới hạn request:</span>
+            <span className='feature-label'>{tr("Giới hạn request")}:</span>
             <span className='feature-value'>{provider.request_limit}</span>
           </div>
         </div>
@@ -228,7 +232,7 @@ export function renderFeatureRow(
         <div className='feature-row'>
           <div className='feature-icons'><Users size={14} color='#ef4444' /></div>
           <div className='feature-content'>
-            <span className='feature-label'>Kết nối đồng thời:</span>
+            <span className='feature-label'>{tr("Kết nối đồng thời")}:</span>
             <span className='feature-value'>{provider.concurrent_connections}</span>
           </div>
         </div>
@@ -241,7 +245,7 @@ export function renderFeatureRow(
         <div className='feature-row'>
           <div className='feature-icons'><Zap size={14} color='#8b5cf6' /></div>
           <div className='feature-content'>
-            <span className='feature-label'>Kiểu xoay:</span>
+            <span className='feature-label'>{tr("Kiểu xoay")}:</span>
             <span className='feature-value'>{provider.rotation_type === 'time' ? 'Time-based' : provider.rotation_type}</span>
           </div>
         </div>
@@ -254,11 +258,11 @@ export function renderFeatureRow(
         <div className='feature-row'>
           <div className='feature-icons'><Zap size={14} color='#a855f7' /></div>
           <div className='feature-content'>
-            <span className='feature-label'>Chu kỳ xoay:</span>
+            <span className='feature-label'>{tr("Chu kỳ xoay")}:</span>
             <span className='feature-value'>
               {provider.rotation_interval >= 60
-                ? `${Math.floor(provider.rotation_interval / 60)} phút`
-                : `${provider.rotation_interval} giây`}
+                ? `${Math.floor(provider.rotation_interval / 60)} ${locale === 'vi' ? 'phút' : 'min'}`
+                : `${provider.rotation_interval} ${locale === 'vi' ? 'giây' : 'sec'}`}
             </span>
           </div>
         </div>
@@ -294,11 +298,13 @@ export function renderFeatureRow(
               nguon === NGUON_QUOC_GIA.BOTH
 
             if (oNayLaQuocGia && !choPhepVeTuOChon) return null
+            // Auto uses the persisted country column for a single consistent flag list.
+            if (oNayLaQuocGia && nguon === NGUON_QUOC_GIA.AUTO) return null
 
             // Vẽ cờ theo ĐÚNG các nước ô chọn đang bán — không lấy từ cột `country` nữa,
             // và gộp về mức quốc gia để 2 vị trí cùng nước không thành 2 lá cờ giống hệt.
             const { danhSach, soNuoc, soViTri } = oNayLaQuocGia
-              ? gomCoTheoNuoc(field.options || [])
+              ? gomCoTheoNuoc([...(field.options || []), ...Object.values(field.options_by_parent || {}).flat()])
               : { danhSach: [], soNuoc: 0, soViTri: 0 }
 
             if (danhSach.length) {
@@ -306,11 +312,11 @@ export function renderFeatureRow(
                 <div className='feature-row' key={field.key || field.param}>
                   <div className='feature-icons'><Globe size={14} color='#059669' /></div>
                   <div className='feature-content'>
-                    <span className='feature-label'>{field.label}:</span>
+                    <span className='feature-label'>{purchaseFieldLabel(locale, field)}:</span>
                     <span className='feature-value' style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '3px' }}>
                       {danhSach.map(({ ma, o, dem }) => {
                         const ten = nhanLuaChon(o)
-                        const nhan = dem > 1 ? `${ten} (${dem} vị trí)` : ten
+                        const nhan = dem > 1 ? `${ten} (${dem} ${locale === 'vi' ? 'vị trí' : 'locations'})` : ten
 
                         return (
                           <img
@@ -324,7 +330,7 @@ export function renderFeatureRow(
                       })}
                       {soViTri > soNuoc && (
                         <span style={{ fontSize: '10.5px', color: '#64748b' }}>
-                          {soNuoc} nước · {soViTri} vị trí
+                          {soNuoc} {locale === 'vi' ? 'nước' : 'countries'} · {soViTri} {locale === 'vi' ? 'vị trí' : 'locations'}
                         </span>
                       )}
                     </span>
@@ -346,13 +352,13 @@ export function renderFeatureRow(
             let displayValue: string | null = null
 
             if (isInputField) {
-              displayValue = field.default || 'Tự nhập'
+              displayValue = field.default || tr('Tự nhập')
             } else if (opts.length === 0 && parentOpts.length > 0) {
-              displayValue = `${parentOpts.length} lựa chọn (theo lựa chọn ở trên)`
+              displayValue = locale === 'vi' ? `${parentOpts.length} lựa chọn (theo lựa chọn ở trên)` : `${parentOpts.length} dependent options`
             } else if (opts.length > 0 && opts.length <= 3) {
               displayValue = opts.map((o: any) => nhanLuaChon(o)).join(', ')
             } else if (opts.length > 3) {
-              displayValue = `${opts.length} lựa chọn`
+              displayValue = `${opts.length} ${locale === 'vi' ? 'lựa chọn' : 'options'}`
             }
 
             // Không có gì để hiện → ẩn row (vd region/city chưa có data thật)
@@ -362,7 +368,7 @@ export function renderFeatureRow(
               <div className='feature-row' key={field.key || field.param}>
                 <div className='feature-icons'><Zap size={14} color='#8b5cf6' /></div>
                 <div className='feature-content'>
-                  <span className='feature-label'>{field.label}:</span>
+                  <span className='feature-label'>{purchaseFieldLabel(locale, field)}:</span>
                   <span className='feature-value'>{displayValue}</span>
                 </div>
               </div>
@@ -377,31 +383,25 @@ export function renderFeatureRow(
 
       if (nguon === NGUON_QUOC_GIA.HIDDEN || nguon === NGUON_QUOC_GIA.OPTIONS) return null
 
-      // `auto`: ô chọn ở "Tuỳ chọn mua hàng" là NGUỒN ĐÚNG (đó mới là thứ khách chọn được khi
-      // mua), nên hễ có ô chọn mang quốc gia thì ẩn hẳn dòng lấy từ cột `country` — tránh vừa
-      // trùng vừa mâu thuẫn (SP #42: cột ghi vn,us nhưng ô chọn bán 8 nước khác, không có VN).
-      // `column`/`both`: admin CỐ Ý muốn thấy cột này → không ẩn.
-      const daCoOChonQuocGia = provider?.metadata?.custom_fields?.some(truongCoQuocGia)
-
-      if (nguon === NGUON_QUOC_GIA.AUTO && daCoOChonQuocGia) return null
-
       const rawVal = provider?.country || provider?.country_code || ''
       const raw = Array.isArray(rawVal) ? rawVal.join(',') : String(rawVal)
-      const codes = raw.split(',').map((c: string) => c.trim().toLowerCase()).filter((c: string) => c.length >= 2)
+      const codes = nguon === NGUON_QUOC_GIA.AUTO
+        ? productCountryCodes(provider).map(code => code.toLowerCase())
+        : raw.split(',').map((c: string) => c.trim().toLowerCase()).filter((c: string) => c.length >= 2)
       if (!codes.length) return null
 
       return (
         <div className='feature-row'>
           <div className='feature-icons'><Globe size={14} color='#059669' /></div>
           <div className='feature-content'>
-            <span className='feature-label'>Quốc gia:</span>
+            <span className='feature-label'>{tr("Quốc gia")}:</span>
             <span className='feature-value' style={{ display: 'flex', flexWrap: 'wrap', gap: '3px' }}>
               {codes.map((c: string) => (
                 <img
                   key={c}
                   src={`https://flagcdn.com/w20/${fixCountryCode(c)}.png`}
-                  alt={getCountryNameFromCode(c)}
-                  title={getCountryNameFromCode(c)}
+                  alt={resolveCountryLabel(fixCountryCode(c), locale, getCountryNameFromCode(c))}
+                  title={resolveCountryLabel(fixCountryCode(c), locale, getCountryNameFromCode(c))}
                   style={{ width: 20, height: 14, objectFit: 'cover', borderRadius: 2 }}
                 />
               ))}

@@ -1,5 +1,9 @@
 'use client'
 
+import { purchaseText } from '@/utils/purchaseI18n'
+import { resolveCountryLabel } from '@/utils/countryI18n'
+import { productCountryCodes } from '@/utils/productCountryCodes'
+
 import React, { useState, useMemo } from 'react'
 
 import { useParams } from 'next/navigation'
@@ -334,6 +338,7 @@ const PlanCard = ({ plan }) => {
   // Ngôn ngữ lấy từ URL [lang] — giống CheckoutModal
   const routeParams = useParams<{ lang?: string }>()
   const locale = (routeParams?.lang as string) || 'vi'
+  const tr = (text: string) => purchaseText(locale, text)
   const [checkoutOpen, setCheckoutOpen] = useState(false)
 
   const { openAuthModal } = useModalContext()
@@ -524,7 +529,7 @@ const PlanCard = ({ plan }) => {
                       }}
                     >
                       {tagDef.icon && <span style={{ fontSize: '10px' }}>{tagDef.icon}</span>}
-                      {tag.trim()}
+                      {tr(tag.trim())}
                     </span>
                   )
                 })}
@@ -556,7 +561,7 @@ const PlanCard = ({ plan }) => {
                             }}
                           >
                             {tagDef.icon && <span style={{ fontSize: '10px' }}>{tagDef.icon}</span>}
-                            {tag.trim()}
+                            {tr(tag.trim())}
                           </span>
                         )
                       })}
@@ -647,20 +652,20 @@ const PlanCard = ({ plan }) => {
               }}
             >
               {priceOptions.length > 1 && (
-                <span style={{ fontSize: '12px', fontWeight: 500, color: '#94a3b8', marginRight: '2px' }}>từ </span>
+                <span style={{ fontSize: '12px', fontWeight: 500, color: '#94a3b8', marginRight: '2px' }}>{locale === 'vi' ? 'từ ' : 'from '}</span>
               )}
               {hien(headerPrice)}
             </div>
             {maxDiscount > 0 && (
               <div style={{ fontSize: '10.5px', fontWeight: 600, color: '#22c55e', marginTop: 1 }}>
-                Tiết kiệm đến {maxDiscount}%
+                {locale === 'vi' ? 'Tiết kiệm đến' : 'Save up to'} {maxDiscount}%
               </div>
             )}
           </div>
           {isAvailable ? (
             <button type='button' className='buy-button' onClick={handleBuy} style={{ padding: '8px 18px' }}>
               <ShoppingCart size={14} className='mr-1' />
-              Mua ngay
+              {tr("Mua ngay")}
             </button>
           ) : (
             <div
@@ -674,7 +679,7 @@ const PlanCard = ({ plan }) => {
                 fontWeight: 600
               }}
             >
-              Tạm ngừng
+              {tr("Tạm ngừng")}
             </div>
           )}
         </div>
@@ -720,6 +725,8 @@ interface RotatingProxyPageProps {
 }
 
 export default function RotatingProxyPage({ data, onRefresh, isRefreshing }: RotatingProxyPageProps) {
+  const locale = String(useParams()?.lang || 'vi')
+  const tr = (text: string) => purchaseText(locale, text)
   console.log(data)
   const [selectedVersion, setSelectedVersion] = useState('')
   const [selectedProxyType, setSelectedProxyType] = useState('')
@@ -738,22 +745,15 @@ export default function RotatingProxyPage({ data, onRefresh, isRefreshing }: Rot
 
     const countrySet = new Set<string>()
 
-    data.forEach((p: any) => {
-      const raw = (p.country || p.country_code || '').trim()
-      if (!raw) return
-      raw.split(',').forEach((c: string) => {
-        const code = fixCountryCode(c.trim()).toUpperCase()
-        if (code.length >= 2) countrySet.add(code)
-      })
-    })
+    data.forEach((p: any) => productCountryCodes(p).forEach(code => countrySet.add(code)))
 
     const countryOptions = [...countrySet].map(code => ({
       code,
-      name: getCountryName(code)
+      name: resolveCountryLabel(code, locale, getCountryName(code))
     }))
 
     return { versions, proxyTypes, countries: countryOptions }
-  }, [data])
+  }, [data, locale])
 
   const hasActiveFilter = selectedVersion || selectedProxyType || selectedCountry || !showActiveOnly
 
@@ -767,8 +767,7 @@ export default function RotatingProxyPage({ data, onRefresh, isRefreshing }: Rot
         if (selectedProxyType && plan.proxy_type?.toLowerCase() !== selectedProxyType.toLowerCase()) return false
 
         if (selectedCountry) {
-          const raw = (plan.country || plan.country_code || '').trim()
-          const codes = raw.split(',').map((c: string) => fixCountryCode(c.trim()).toUpperCase())
+          const codes = productCountryCodes(plan)
 
           if (!codes.includes(selectedCountry)) return false
         }
@@ -795,7 +794,7 @@ export default function RotatingProxyPage({ data, onRefresh, isRefreshing }: Rot
   }
 
   const versionLabel = (v: string) => (v === 'ipv4' ? 'IPv4' : v === 'ipv6' ? 'IPv6' : v.toUpperCase())
-  const proxyTypeLabel = (t: string) => (t === 'residential' ? 'Dân cư' : t === 'datacenter' ? 'Datacenter' : t)
+  const proxyTypeLabel = (t: string) => (t === 'residential' ? tr('Dân cư') : t === 'datacenter' ? 'Datacenter' : t)
 
   return (
     <>
@@ -822,7 +821,7 @@ export default function RotatingProxyPage({ data, onRefresh, isRefreshing }: Rot
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <SlidersHorizontal size={16} color='#475569' />
-            <span style={{ fontSize: '14px', fontWeight: 700, color: '#1e293b' }}>Bộ lọc</span>
+            <span style={{ fontSize: '14px', fontWeight: 700, color: '#1e293b' }}>{tr("Bộ lọc")}</span>
             <span style={{ fontSize: '13px', color: '#94a3b8' }}>
               ({filteredProviders?.length || 0}/{data?.length || 0} gói)
             </span>
@@ -836,7 +835,7 @@ export default function RotatingProxyPage({ data, onRefresh, isRefreshing }: Rot
               <Search size={14} color='#94a3b8' />
               <input
                 type='text'
-                placeholder='Tìm sản phẩm...'
+                placeholder={tr("Tìm sản phẩm...")}
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
                 style={{
@@ -853,7 +852,7 @@ export default function RotatingProxyPage({ data, onRefresh, isRefreshing }: Rot
                 type='button'
                 onClick={() => onRefresh()}
                 disabled={isRefreshing}
-                title='Tải lại danh sách'
+                title={tr("Tải lại danh sách")}
                 style={{
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
                   width: 32, height: 32, borderRadius: 8,
@@ -873,7 +872,7 @@ export default function RotatingProxyPage({ data, onRefresh, isRefreshing }: Rot
           {hasActiveFilter && (
             <Chip
               icon={<X size={14} />}
-              label='Xoá bộ lọc'
+              label={tr("Xoá bộ lọc")}
               onClick={clearAllFilters}
               size='small'
               sx={{
@@ -906,12 +905,12 @@ export default function RotatingProxyPage({ data, onRefresh, isRefreshing }: Rot
                     letterSpacing: '0.5px'
                   }}
                 >
-                  Phiên bản IP
+                  {tr("Phiên bản IP")}
                 </span>
               </div>
               <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
                 <Chip
-                  label='Tất cả'
+                  label={tr("Tất cả")}
                   variant={!selectedVersion ? 'filled' : 'outlined'}
                   onClick={() => setSelectedVersion('')}
                   sx={{
@@ -966,12 +965,12 @@ export default function RotatingProxyPage({ data, onRefresh, isRefreshing }: Rot
                     letterSpacing: '0.5px'
                   }}
                 >
-                  Loại proxy
+                  {tr("Loại proxy")}
                 </span>
               </div>
               <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
                 <Chip
-                  label='Tất cả'
+                  label={tr("Tất cả")}
                   variant={!selectedProxyType ? 'filled' : 'outlined'}
                   onClick={() => setSelectedProxyType('')}
                   sx={{
@@ -1026,12 +1025,12 @@ export default function RotatingProxyPage({ data, onRefresh, isRefreshing }: Rot
                   letterSpacing: '0.5px'
                 }}
               >
-                Trạng thái
+                {tr("Trạng thái")}
               </span>
             </div>
             <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
               <Chip
-                label='Đang bán'
+                label={tr("Đang bán")}
                 variant={showActiveOnly ? 'filled' : 'outlined'}
                 onClick={() => setShowActiveOnly(true)}
                 sx={{
@@ -1049,7 +1048,7 @@ export default function RotatingProxyPage({ data, onRefresh, isRefreshing }: Rot
                 }}
               />
               <Chip
-                label='Tất cả'
+                label={tr("Tất cả")}
                 variant={!showActiveOnly ? 'filled' : 'outlined'}
                 onClick={() => setShowActiveOnly(false)}
                 sx={{
@@ -1082,12 +1081,12 @@ export default function RotatingProxyPage({ data, onRefresh, isRefreshing }: Rot
                     letterSpacing: '0.5px'
                   }}
                 >
-                  Quốc gia
+                  {tr("Quốc gia")}
                 </span>
               </div>
               <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
                 <Chip
-                  label='Tất cả'
+                  label={tr("Tất cả")}
                   variant={!selectedCountry ? 'filled' : 'outlined'}
                   onClick={() => setSelectedCountry('')}
                   sx={{
@@ -1168,15 +1167,15 @@ export default function RotatingProxyPage({ data, onRefresh, isRefreshing }: Rot
             >
               <SearchX size={48} color='#94a3b8' strokeWidth={1.5} style={{ marginBottom: '16px' }} />
               <Typography sx={{ fontSize: '16px', fontWeight: 600, color: '#475569', mb: 0.5 }}>
-                Không tìm thấy gói proxy phù hợp
+                {tr("Không tìm thấy gói proxy phù hợp")}
               </Typography>
               <Typography sx={{ fontSize: '14px', color: '#94a3b8', mb: 2 }}>
-                Thử thay đổi bộ lọc hoặc xoá bộ lọc để xem tất cả
+                {tr("Thử thay đổi bộ lọc hoặc xoá bộ lọc để xem tất cả")}
               </Typography>
               {hasActiveFilter && (
                 <Chip
                   icon={<X size={14} />}
-                  label='Xoá tất cả bộ lọc'
+                  label={tr("Xoá tất cả bộ lọc")}
                   onClick={clearAllFilters}
                   sx={{
                     fontWeight: 600,

@@ -50,6 +50,9 @@ const LANDING_SPECS = {
   description: 'Ảnh lớn hơn, hiển thị trong grid đối tác trên trang chủ. Nên ~160x80px, nền trong suốt.'
 }
 
+type LogoSpecs = Omit<typeof BANNER_SPECS, 'minWidth' | 'minHeight'> &
+  Partial<Pick<typeof BANNER_SPECS, 'minWidth' | 'minHeight'>>
+
 // Chuyển text → slug (viết thường, không dấu, cách bởi -)
 function toSlug(text: string): string {
   return text
@@ -87,6 +90,7 @@ export default function PartnerFormModal({ open, onClose, type, partnerData }: P
   const [landingLogo, setLandingLogo] = useState<LogoState>(initialLogoState)
 
   const [bannerFilename, setBannerFilename] = useState('')
+  const [internationalBannerUrl, setInternationalBannerUrl] = useState('')
   const [landingFilename, setLandingFilename] = useState('')
 
   const {
@@ -126,6 +130,7 @@ export default function PartnerFormModal({ open, onClose, type, partnerData }: P
     }
 
     if (open) {
+      setInternationalBannerUrl(type === 'edit' ? partnerData?.logo_non_vi_url || '' : '')
       setBannerLogo(initialLogoState)
       setLandingLogo(initialLogoState)
       setBannerFilename('')
@@ -134,7 +139,7 @@ export default function PartnerFormModal({ open, onClose, type, partnerData }: P
   }, [open, type, partnerData, reset])
 
   const validateAndSetLogo = useCallback(
-    (file: File, specs: typeof BANNER_SPECS, setter: (s: LogoState) => void) => {
+    (file: File, specs: LogoSpecs, setter: (s: LogoState) => void) => {
       const warnings: string[] = []
 
       // Check format — cảnh báo nhưng vẫn cho lưu
@@ -203,6 +208,7 @@ export default function PartnerFormModal({ open, onClose, type, partnerData }: P
     formData.append('order', data.order || '0')
     formData.append('status', data.status)
     formData.append('display_duration', data.display_duration || '2')
+    formData.append('logo_non_vi_url', internationalBannerUrl.trim())
 
     const filteredDescs = descriptions.filter(d => d.trim())
 
@@ -381,6 +387,16 @@ export default function PartnerFormModal({ open, onClose, type, partnerData }: P
             </Grid2>
 
             {/* ═══ LOGO BANNER (HEADER) ═══ */}
+            <Grid2 size={{ xs: 12 }}>
+              <CustomTextField
+                fullWidth
+                label='Banner cho ngôn ngữ khác tiếng Việt (URL)'
+                value={internationalBannerUrl}
+                onChange={event => setInternationalBannerUrl(event.target.value)}
+                placeholder='https://.../banner-en.png'
+                helperText='Để trống sẽ sử dụng banner mặc định.'
+              />
+            </Grid2>
             <Grid2 size={{ xs: 12, md: 6 }}>
               <LogoUploadSection
                 title={BANNER_SPECS.label}
@@ -527,7 +543,7 @@ function LogoUploadSection({
   onClear
 }: {
   title: string
-  specs: typeof BANNER_SPECS
+  specs: LogoSpecs
   logoState: LogoState
   currentUrl?: string | null
   inputId: string

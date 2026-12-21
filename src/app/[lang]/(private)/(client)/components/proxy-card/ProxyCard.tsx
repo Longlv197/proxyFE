@@ -8,6 +8,7 @@ import { ShoppingCart } from 'lucide-react'
 
 import { useParams } from 'next/navigation'
 import { useSession } from 'next-auth/react'
+import { purchaseText } from '@/utils/purchaseI18n'
 import { useTranslation } from 'react-i18next'
 
 import { PRICE_QUANTITY_MODE } from '@/constants/proxyConfig'
@@ -39,6 +40,7 @@ const ProxyCard: React.FC<ProxyCardProps> = ({ provider, isFirstCard = false, co
   // nó không chắc bám theo đoạn [lang] của URL (localStorage i18nextLng đang rỗng).
   const routeParams = useParams<{ lang?: string }>()
   const locale = (routeParams?.lang as string) || 'vi'
+  const tr = (text: string) => purchaseText(locale, text)
   const { show_product_code, product_fields } = useBranding()
   const { hien } = useTienTe()
   const [checkoutOpen, setCheckoutOpen] = useState(false)
@@ -94,23 +96,23 @@ const ProxyCard: React.FC<ProxyCardProps> = ({ provider, isFirstCard = false, co
 
   function getDurationLabel(duration: string) {
     if (provider.time_unit === 'month') {
-      if (duration === '1') return 'Tháng'
-      if (duration === '12') return 'Năm'
+      if (duration === '1') return tr('Tháng')
+      if (duration === '12') return tr('Năm')
 
-      return `${duration} tháng`
+      return `${duration} ${tr('tháng')}`
     }
 
     switch (duration) {
       case '1':
-        return 'Ngày'
+        return tr('Ngày')
       case '7':
-        return 'Tuần'
+        return tr('Tuần')
       case '30':
-        return 'Tháng'
+        return tr('Tháng')
       case '365':
-        return 'Năm'
+        return tr('Năm')
       default:
-        return `${duration} ngày`
+        return `${duration} ${tr('ngày')}`
     }
   }
 
@@ -137,8 +139,8 @@ const ProxyCard: React.FC<ProxyCardProps> = ({ provider, isFirstCard = false, co
       })
     }
 
-    return [{ key: '1', label: 'Ngày', price: parseInt(provider.price, 10) || 0 }]
-  }, [provider.price_by_duration, provider.price, hasPriceByDuration, provider.metadata])
+    return [{ key: '1', label: tr('Ngày'), price: parseInt(provider.price, 10) || 0 }]
+  }, [provider.price_by_duration, provider.price, hasPriceByDuration, provider.metadata, locale])
 
   // Protocols cho CheckoutModal
   const protocolList: string[] = useMemo(() => {
@@ -331,7 +333,7 @@ const ProxyCard: React.FC<ProxyCardProps> = ({ provider, isFirstCard = false, co
                         }}
                       >
                         {tagDef.icon && <span style={{ fontSize: '11px' }}>{tagDef.icon}</span>}
-                        {tag.trim()}
+                        {tr(tag.trim())}
                       </span>
                     )
                   })}
@@ -363,7 +365,7 @@ const ProxyCard: React.FC<ProxyCardProps> = ({ provider, isFirstCard = false, co
                               }}
                             >
                               {tagDef.icon && <span style={{ fontSize: '11px' }}>{tagDef.icon}</span>}
-                              {tag.trim()}
+                              {tr(tag.trim())}
                             </span>
                           )
                         })}
@@ -417,14 +419,14 @@ const ProxyCard: React.FC<ProxyCardProps> = ({ provider, isFirstCard = false, co
                 borderRadius: 4, fontSize: '10.5px', fontWeight: 700, color: '#fff',
                 boxShadow: '0 1px 2px rgba(22,163,74,0.3)'
               }}>
-                🔥 Giảm đến {maxDiscount}%
+                {locale === 'vi' ? 'Giảm đến' : 'Save up to'} {maxDiscount}%
               </div>
             )}
           </div>
           {isAvailable ? (
             <button type='button' className='buy-button' onClick={handleBuy} style={{ padding: '8px 18px' }}>
               <ShoppingCart size={14} className='mr-1' />
-              Mua ngay
+              {tr("Mua ngay")}
             </button>
           ) : (
             <div
@@ -438,7 +440,7 @@ const ProxyCard: React.FC<ProxyCardProps> = ({ provider, isFirstCard = false, co
                 fontWeight: 600
               }}
             >
-              Tạm ngừng
+              {tr("Tạm ngừng")}
             </div>
           )}
         </div>

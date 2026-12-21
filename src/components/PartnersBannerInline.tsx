@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState, useEffect, useCallback } from 'react'
+import { useParams } from 'next/navigation'
 
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 
@@ -10,10 +11,14 @@ const DEFAULT_DURATION = 2 // 2s mặc định
 
 const PartnersBannerInline = () => {
   const { data: partners } = usePublicPartners()
+  const locale = String(useParams()?.lang || 'vi')
   const [currentIndex, setCurrentIndex] = useState(0)
   const [hovered, setHovered] = useState(false)
 
-  const activePartners = React.useMemo(() => partners?.filter(p => p.logo_url) ?? [], [partners])
+  const activePartners = React.useMemo(() => (partners ?? []).map(partner => ({
+    ...partner,
+    logo_url: locale === 'vi' ? partner.logo_url : partner.logo_non_vi_url || partner.logo_url
+  })).filter(partner => partner.logo_url), [partners, locale])
 
   const len = activePartners.length
 
@@ -43,7 +48,7 @@ const PartnersBannerInline = () => {
 
   useEffect(() => {
     setCurrentIndex(0)
-  }, [partners?.length])
+  }, [activePartners.length, locale])
 
   if (activePartners.length <= 0) return null
 
