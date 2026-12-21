@@ -13,6 +13,7 @@ import Radio from '@mui/material/Radio'
 import RadioGroup from '@mui/material/RadioGroup'
 import IconButton from '@mui/material/IconButton'
 import { Download, X, FileSpreadsheet, FileText, CheckSquare } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
 /* ── Types ── */
 export interface ExportColumn {
@@ -74,6 +75,8 @@ const downloadBlob = (blob: Blob, fileName: string, format: ExportFormat) => {
 
 /* ── Component ── */
 export default function ExportModal({ open, onClose, fileName, columns, data }: ExportModalProps) {
+  const { t } = useTranslation()
+
   const [selectedKeys, setSelectedKeys] = useState<Set<string>>(() =>
     new Set(columns.filter(c => c.defaultChecked !== false).map(c => c.key))
   )
@@ -134,7 +137,7 @@ export default function ExportModal({ open, onClose, fileName, columns, data }: 
       >
         <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <Download size={18} />
-          Xuất dữ liệu
+          {t('exportModal.title')}
         </span>
         <IconButton size='small' onClick={onClose}>
           <X size={18} />
@@ -145,7 +148,7 @@ export default function ExportModal({ open, onClose, fileName, columns, data }: 
         {/* Format */}
         <div style={{ marginBottom: '16px' }}>
           <p style={{ fontSize: '13px', fontWeight: 600, margin: '0 0 8px', color: 'var(--mui-palette-text-primary)' }}>
-            Định dạng
+            {t('exportModal.format')}
           </p>
           <RadioGroup
             row
@@ -179,7 +182,7 @@ export default function ExportModal({ open, onClose, fileName, columns, data }: 
         <div>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
             <p style={{ fontSize: '13px', fontWeight: 600, margin: 0, color: 'var(--mui-palette-text-primary)' }}>
-              Chọn cột ({selectedKeys.size}/{columns.length})
+              {t('exportModal.selectColumns', { selected: selectedKeys.size, total: columns.length })}
             </p>
             <Button
               size='small'
@@ -187,7 +190,7 @@ export default function ExportModal({ open, onClose, fileName, columns, data }: 
               sx={{ fontSize: '12px', textTransform: 'none', minWidth: 'auto', px: 1 }}
               startIcon={<CheckSquare size={13} />}
             >
-              {allChecked ? 'Bỏ chọn tất cả' : 'Chọn tất cả'}
+              {allChecked ? t('exportModal.deselectAll') : t('exportModal.selectAll')}
             </Button>
           </div>
           <div
@@ -229,13 +232,13 @@ export default function ExportModal({ open, onClose, fileName, columns, data }: 
             textAlign: 'right'
           }}
         >
-          {data.length.toLocaleString('vi-VN')} dòng sẽ được xuất
+          {t('exportModal.rowsToExport', { n: data.length.toLocaleString('vi-VN') })}
         </p>
       </DialogContent>
 
       <DialogActions sx={{ px: 2.5, py: 1.5, borderTop: '1px solid var(--border-color, #e2e8f0)' }}>
         <Button onClick={onClose} size='small' sx={{ textTransform: 'none', fontSize: '13px' }}>
-          Hủy
+          {t('exportModal.cancel')}
         </Button>
         <Button
           variant='contained'
@@ -254,7 +257,7 @@ export default function ExportModal({ open, onClose, fileName, columns, data }: 
           }}
           startIcon={<Download size={15} />}
         >
-          Xuất file
+          {t('exportModal.export')}
         </Button>
       </DialogActions>
     </Dialog>

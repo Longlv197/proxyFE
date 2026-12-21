@@ -307,5 +307,72 @@
     "autoOn": "자동 회전 켜짐",
     "autoOff": "자동 회전 꺼짐",
     "saveFailed": "설정을 저장할 수 없습니다"
+  },
+  "orderItems": {
+    "status": {
+      "0": "활성",
+      "1": "꺼짐",
+      "2": "만료"
+    },
+    "type": {
+      "rotating": "회전",
+      "static": "고정"
+    },
+    "col": {
+      "key": "Key",
+      "type": "유형",
+      "proxy": "프록시",
+      "protocol": "프로토콜",
+      "ipWhitelist": "IP 화이트리스트",
+      "status": "상태",
+      "expiredAt": "만료",
+      "attributes": "속성",
+      "order": "주문"
+    },
+    "title": "프록시 목록",
+    "subtitle": "보유한 모든 프록시 key 관리",
+    "allTypes": "모든 유형",
+    "allStatuses": "모든 상태",
+    "rows": "{{n}}행",
+    "searchPlaceholder": "key로 검색...",
+    "search": "검색",
+    "copy": "복사",
+    "copyCount": "복사 ({{count}})",
+    "exportFile": "파일 내보내기",
+    "totalProxies": "프록시 {{n}}개",
+    "loading": "데이터 로딩 중...",
+    "notFound": "프록시를 찾을 수 없습니다",
+    "pressSearch": "\"검색\"을 눌러 시작하세요",
+    "show": "표시",
+    "rowsRange": "{{total}}개 중 {{start}} - {{end}}",
+    "noData": "데이터 없음",
+    "updateIp": "IP 업데이트",
+    "invalidIp": "유효하지 않은 IP",
+    "updateIpError": "IP 업데이트 오류",
+    "noneSelected": "선택한 프록시가 없습니다",
+    "copiedProxies": "프록시 {{count}}개 복사됨",
+    "selectedEmpty": "선택한 프록시에 값이 없습니다",
+    "copied": "복사됨!",
+    "ipDialog": {
+      "title": "IP 화이트리스트 업데이트",
+      "desc": "이 IP를 가진 기기만 프록시에 연결할 수 있습니다.",
+      "label": "IP 주소",
+      "placeholder": "예: 123.45.67.89",
+      "helper": "비워 두면 IP 화이트리스트가 삭제됩니다",
+      "cancel": "취소",
+      "saving": "저장 중...",
+      "save": "저장"
+    },
+    "exportFileName": "proxy-list"
+  },
+  "exportModal": {
+    "title": "데이터 내보내기",
+    "format": "형식",
+    "selectColumns": "열 선택 ({{selected}}/{{total}})",
+    "deselectAll": "전체 해제",
+    "selectAll": "전체 선택",
+    "rowsToExport": "{{n}}행이 내보내집니다",
+    "cancel": "취소",
+    "export": "파일 내보내기"
   }
 }

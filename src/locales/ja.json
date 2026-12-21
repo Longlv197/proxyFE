@@ -307,5 +307,72 @@
     "autoOn": "自動ローテーションをオンにしました",
     "autoOff": "自動ローテーションをオフにしました",
     "saveFailed": "設定を保存できませんでした"
+  },
+  "orderItems": {
+    "status": {
+      "0": "稼働中",
+      "1": "オフ",
+      "2": "期限切れ"
+    },
+    "type": {
+      "rotating": "ローテーション",
+      "static": "静的"
+    },
+    "col": {
+      "key": "Key",
+      "type": "種類",
+      "proxy": "プロキシ",
+      "protocol": "プロトコル",
+      "ipWhitelist": "IPホワイトリスト",
+      "status": "ステータス",
+      "expiredAt": "期限",
+      "attributes": "属性",
+      "order": "注文"
+    },
+    "title": "プロキシ一覧",
+    "subtitle": "所有するすべてのプロキシキーを管理",
+    "allTypes": "すべての種類",
+    "allStatuses": "すべてのステータス",
+    "rows": "{{n}} 行",
+    "searchPlaceholder": "キーで検索...",
+    "search": "検索",
+    "copy": "コピー",
+    "copyCount": "コピー（{{count}}）",
+    "exportFile": "ファイル出力",
+    "totalProxies": "{{n}} 件のプロキシ",
+    "loading": "データを読み込み中...",
+    "notFound": "プロキシが見つかりません",
+    "pressSearch": "「検索」を押して開始",
+    "show": "表示",
+    "rowsRange": "{{total}} 件中 {{start}} - {{end}}",
+    "noData": "データがありません",
+    "updateIp": "IPを更新",
+    "invalidIp": "無効なIP",
+    "updateIpError": "IPの更新に失敗しました",
+    "noneSelected": "プロキシが選択されていません",
+    "copiedProxies": "{{count}} 件のプロキシをコピーしました",
+    "selectedEmpty": "選択したプロキシに値がありません",
+    "copied": "コピーしました！",
+    "ipDialog": {
+      "title": "IPホワイトリストの更新",
+      "desc": "このIPを持つ端末のみプロキシに接続できます。",
+      "label": "IPアドレス",
+      "placeholder": "例：123.45.67.89",
+      "helper": "空欄にするとIPホワイトリストを削除します",
+      "cancel": "キャンセル",
+      "saving": "保存中...",
+      "save": "保存"
+    },
+    "exportFileName": "proxy-list"
+  },
+  "exportModal": {
+    "title": "データ出力",
+    "format": "形式",
+    "selectColumns": "列の選択（{{selected}}/{{total}}）",
+    "deselectAll": "すべて解除",
+    "selectAll": "すべて選択",
+    "rowsToExport": "{{n}} 行が出力されます",
+    "cancel": "キャンセル",
+    "export": "ファイル出力"
   }
 }

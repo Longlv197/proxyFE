@@ -1171,5 +1171,72 @@
     "autoOn": "Auto rotation enabled",
     "autoOff": "Auto rotation disabled",
     "saveFailed": "Could not save settings"
+  },
+  "orderItems": {
+    "status": {
+      "0": "Active",
+      "1": "Disabled",
+      "2": "Expired"
+    },
+    "type": {
+      "rotating": "Rotating",
+      "static": "Static"
+    },
+    "col": {
+      "key": "Key",
+      "type": "Type",
+      "proxy": "Proxy",
+      "protocol": "Protocol",
+      "ipWhitelist": "IP Whitelist",
+      "status": "Status",
+      "expiredAt": "Expires",
+      "attributes": "Attributes",
+      "order": "Order"
+    },
+    "title": "Proxy list",
+    "subtitle": "Manage all proxy keys you own",
+    "allTypes": "All types",
+    "allStatuses": "All statuses",
+    "rows": "{{n}} rows",
+    "searchPlaceholder": "Search by key...",
+    "search": "Search",
+    "copy": "Copy",
+    "copyCount": "Copy ({{count}})",
+    "exportFile": "Export",
+    "totalProxies": "{{n}} proxies",
+    "loading": "Loading data...",
+    "notFound": "No proxies found",
+    "pressSearch": "Click \"Search\" to start",
+    "show": "Show",
+    "rowsRange": "{{start}} - {{end}} of {{total}} proxies",
+    "noData": "No data",
+    "updateIp": "Update IP",
+    "invalidIp": "Invalid IP",
+    "updateIpError": "Failed to update IP",
+    "noneSelected": "No proxies selected",
+    "copiedProxies": "Copied {{count}} proxies",
+    "selectedEmpty": "Selected proxies have no value yet",
+    "copied": "Copied!",
+    "ipDialog": {
+      "title": "Update IP Whitelist",
+      "desc": "Only devices with this IP can connect to the proxy.",
+      "label": "IP address",
+      "placeholder": "e.g. 123.45.67.89",
+      "helper": "Leave empty to remove the IP whitelist",
+      "cancel": "Cancel",
+      "saving": "Saving...",
+      "save": "Save"
+    },
+    "exportFileName": "proxy-list"
+  },
+  "exportModal": {
+    "title": "Export data",
+    "format": "Format",
+    "selectColumns": "Columns ({{selected}}/{{total}})",
+    "deselectAll": "Deselect all",
+    "selectAll": "Select all",
+    "rowsToExport": "{{n}} rows will be exported",
+    "cancel": "Cancel",
+    "export": "Export"
   }
 }

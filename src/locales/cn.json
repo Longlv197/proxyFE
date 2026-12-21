@@ -1170,5 +1170,72 @@
     "autoOn": "已开启自动轮换",
     "autoOff": "已关闭自动轮换",
     "saveFailed": "无法保存设置"
+  },
+  "orderItems": {
+    "status": {
+      "0": "正常",
+      "1": "已关闭",
+      "2": "已过期"
+    },
+    "type": {
+      "rotating": "轮换",
+      "static": "静态"
+    },
+    "col": {
+      "key": "Key",
+      "type": "类型",
+      "proxy": "代理",
+      "protocol": "协议",
+      "ipWhitelist": "IP 白名单",
+      "status": "状态",
+      "expiredAt": "到期",
+      "attributes": "属性",
+      "order": "订单"
+    },
+    "title": "代理列表",
+    "subtitle": "管理您拥有的所有代理 key",
+    "allTypes": "全部类型",
+    "allStatuses": "全部状态",
+    "rows": "{{n}} 行",
+    "searchPlaceholder": "按 key 搜索...",
+    "search": "搜索",
+    "copy": "复制",
+    "copyCount": "复制（{{count}}）",
+    "exportFile": "导出文件",
+    "totalProxies": "{{n}} 个代理",
+    "loading": "正在加载数据...",
+    "notFound": "未找到代理",
+    "pressSearch": "点击“搜索”开始",
+    "show": "显示",
+    "rowsRange": "第 {{start}} - {{end}} 个，共 {{total}} 个代理",
+    "noData": "暂无数据",
+    "updateIp": "更新 IP",
+    "invalidIp": "IP 无效",
+    "updateIpError": "更新 IP 出错",
+    "noneSelected": "尚未选择代理",
+    "copiedProxies": "已复制 {{count}} 个代理",
+    "selectedEmpty": "所选代理暂无数据",
+    "copied": "已复制！",
+    "ipDialog": {
+      "title": "更新 IP 白名单",
+      "desc": "只有该 IP 的设备才能连接代理。",
+      "label": "IP 地址",
+      "placeholder": "例如：123.45.67.89",
+      "helper": "留空则删除 IP 白名单",
+      "cancel": "取消",
+      "saving": "保存中...",
+      "save": "保存"
+    },
+    "exportFileName": "proxy-list"
+  },
+  "exportModal": {
+    "title": "导出数据",
+    "format": "格式",
+    "selectColumns": "选择列（{{selected}}/{{total}}）",
+    "deselectAll": "取消全选",
+    "selectAll": "全选",
+    "rowsToExport": "将导出 {{n}} 行",
+    "cancel": "取消",
+    "export": "导出文件"
   }
 }

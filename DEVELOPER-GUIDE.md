@@ -5167,3 +5167,12 @@ So sánh 5 đối thủ (Proxyv6, TMProxy, 9Proxy, Decodo, IPRoyal) → thêm ph
 - Bỏ qua code chết: `DetaiProxy`, `TimeProxyDie`, `ResidentialPackageBox`, `DownloadProxyModal`.
 - Còn lại: thông báo lỗi/lý do từ BE (toast `message`, `renewInfo.reason`, `rotation_note`, log message) vẫn theo ngôn ngữ BE trả về.
 **Files:** `src/views/Client/HistoryOrder/{HistoryOrderPage,OrderDetail}.tsx`, `src/components/PackageUsage.tsx`, `src/views/Client/OrderRotatingProxy/ProxyDetailModal.tsx`, `src/app/[lang]/(private)/(client)/history-order/page.tsx`, `src/locales/{vi,en,cn,ko,ja}.json`
+
+#### 13.N+49 Trang Danh sách proxy (/[lang]/order-items): đa ngôn ngữ i18n (21/12/2026)
+
+**Sửa:**
+- `order-items/page.tsx`: tiêu đề, bộ lọc (loại/trạng thái/số dòng), tìm kiếm, nút Copy/Xuất file, cột bảng, nhãn trạng thái + loại, trạng thái rỗng/đang tải, phân trang, toast, dialog cập nhật IP Whitelist → `t()` (`orderItems.*`).
+- Cột xuất file (`EXPORT_COLUMNS` → `buildExportColumns(t, lang)`): tên cột + giá trị (loại, trạng thái) xuất theo ngôn ngữ đang chọn; tên file xuất cũng theo ngôn ngữ.
+- Ngày hết hạn format theo ngôn ngữ (vi-VN/en-US/zh-CN/ko-KR/ja-JP) thay vì luôn vi-VN.
+- `ExportModal` (dùng chung, cả admin Nạp tiền / Giao dịch ngân hàng) → `exportModal.*`.
+**Files:** `src/app/[lang]/(private)/(client)/order-items/page.tsx`, `src/components/UI/ExportModal.tsx`, `src/locales/{vi,en,cn,ko,ja}.json`

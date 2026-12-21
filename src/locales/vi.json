@@ -1172,5 +1172,72 @@
     "autoOn": "Đã bật tự động xoay",
     "autoOff": "Đã tắt tự động xoay",
     "saveFailed": "Không lưu được cấu hình"
+  },
+  "orderItems": {
+    "status": {
+      "0": "Hoạt động",
+      "1": "Tắt",
+      "2": "Hết hạn"
+    },
+    "type": {
+      "rotating": "Xoay",
+      "static": "Tĩnh"
+    },
+    "col": {
+      "key": "Key",
+      "type": "Loại",
+      "proxy": "Proxy",
+      "protocol": "Protocol",
+      "ipWhitelist": "IP Whitelist",
+      "status": "Trạng thái",
+      "expiredAt": "Hết hạn",
+      "attributes": "Thuộc tính",
+      "order": "Đơn hàng"
+    },
+    "title": "Danh sách proxy",
+    "subtitle": "Quản lý tất cả proxy key đang sở hữu",
+    "allTypes": "Tất cả loại",
+    "allStatuses": "Tất cả trạng thái",
+    "rows": "{{n}} dòng",
+    "searchPlaceholder": "Tìm theo key...",
+    "search": "Tìm kiếm",
+    "copy": "Copy",
+    "copyCount": "Copy ({{count}})",
+    "exportFile": "Xuất file",
+    "totalProxies": "{{n}} proxy",
+    "loading": "Đang tải dữ liệu...",
+    "notFound": "Không tìm thấy proxy nào",
+    "pressSearch": "Nhấn \"Tìm kiếm\" để bắt đầu",
+    "show": "Hiển thị",
+    "rowsRange": "{{start}} - {{end}} của {{total}} proxy",
+    "noData": "Không có dữ liệu",
+    "updateIp": "Cập nhật IP",
+    "invalidIp": "IP không hợp lệ",
+    "updateIpError": "Lỗi cập nhật IP",
+    "noneSelected": "Chưa chọn proxy nào",
+    "copiedProxies": "Đã copy {{count}} proxy",
+    "selectedEmpty": "Proxy đã chọn chưa có giá trị",
+    "copied": "Đã copy!",
+    "ipDialog": {
+      "title": "Cập nhật IP Whitelist",
+      "desc": "Chỉ thiết bị có IP này mới kết nối được proxy.",
+      "label": "Địa chỉ IP",
+      "placeholder": "VD: 123.45.67.89",
+      "helper": "Để trống để xóa IP whitelist",
+      "cancel": "Hủy",
+      "saving": "Đang lưu...",
+      "save": "Lưu"
+    },
+    "exportFileName": "danh-sach-proxy"
+  },
+  "exportModal": {
+    "title": "Xuất dữ liệu",
+    "format": "Định dạng",
+    "selectColumns": "Chọn cột ({{selected}}/{{total}})",
+    "deselectAll": "Bỏ chọn tất cả",
+    "selectAll": "Chọn tất cả",
+    "rowsToExport": "{{n}} dòng sẽ được xuất",
+    "cancel": "Hủy",
+    "export": "Xuất file"
   }
 }

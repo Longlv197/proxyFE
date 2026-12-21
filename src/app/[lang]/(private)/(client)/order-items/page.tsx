@@ -28,6 +28,8 @@ import {
 } from '@mui/material'
 import Pagination from '@mui/material/Pagination'
 import { toast } from 'react-toastify'
+import { useTranslation } from 'react-i18next'
+import type { TFunction } from 'i18next'
 
 import CustomTextField from '@core/components/mui/TextField'
 import { useOrderItems, useUpdateIpWhitelist, type OrderItemRecord } from '@/hooks/apis/useOrderItems'
@@ -36,11 +38,22 @@ import ExportModal, { type ExportColumn } from '@/components/UI/ExportModal'
 import PurchaseAttributes from '@/components/PurchaseAttributes'
 
 /* ── Constants ── */
-const STATUS_MAP: Record<number, { label: string; color: string; bg: string }> = {
-  0: { label: 'Hoạt động', color: '#16a34a', bg: '#dcfce7' },
-  1: { label: 'Tắt', color: '#94a3b8', bg: '#f1f5f9' },
-  2: { label: 'Hết hạn', color: '#dc2626', bg: '#fee2e2' }
+// Nhãn dịch qua i18n: orderItems.status.<mã>
+const STATUS_MAP: Record<number, { color: string; bg: string }> = {
+  0: { color: '#16a34a', bg: '#dcfce7' },
+  1: { color: '#94a3b8', bg: '#f1f5f9' },
+  2: { color: '#dc2626', bg: '#fee2e2' }
 }
+
+const DATE_LOCALE_MAP: Record<string, string> = {
+  vi: 'vi-VN',
+  en: 'en-US',
+  cn: 'zh-CN',
+  ko: 'ko-KR',
+  ja: 'ja-JP'
+}
+
+const formatDate = (value: string, lang: string) => new Date(value).toLocaleDateString(DATE_LOCALE_MAP[lang] || 'vi-VN')
 
 const inputSx = {
   '& .MuiOutlinedInput-root': { fontSize: '13px', borderRadius: '8px', minHeight: '36px' },
@@ -54,29 +67,40 @@ const formatProxy = (item: OrderItemRecord) => {
   return raw.replace(/:+$/, '') || '—'
 }
 
-const EXPORT_COLUMNS: ExportColumn[] = [
-  { key: 'key', label: 'Key', accessor: r => r.key || '' },
-  { key: 'type', label: 'Loại', accessor: r => (r.type === 'ROTATING' ? 'Xoay' : 'Tĩnh') },
-  { key: 'proxy', label: 'Proxy', accessor: r => formatProxy(r) },
+// Nhãn cột + giá trị xuất file theo ngôn ngữ đang chọn.
+const buildExportColumns = (t: TFunction, lang: string): ExportColumn[] => [
+  { key: 'key', label: t('orderItems.col.key'), accessor: r => r.key || '' },
+  {
+    key: 'type',
+    label: t('orderItems.col.type'),
+    accessor: r => (r.type === 'ROTATING' ? t('orderItems.type.rotating') : t('orderItems.type.static'))
+  },
+  { key: 'proxy', label: t('orderItems.col.proxy'), accessor: r => formatProxy(r) },
   {
     key: 'protocol',
-    label: 'Protocol',
+    label: t('orderItems.col.protocol'),
     accessor: r => extractProtocol(r.proxy) || (r.protocol || 'http').toUpperCase()
   },
-  { key: 'ip_whitelist', label: 'IP Whitelist', accessor: r => (r.ip_whitelist || []).join(', ') },
-  { key: 'status', label: 'Trạng thái', accessor: r => STATUS_MAP[r.status]?.label || '' },
+  { key: 'ip_whitelist', label: t('orderItems.col.ipWhitelist'), accessor: r => (r.ip_whitelist || []).join(', ') },
+  {
+    key: 'status',
+    label: t('orderItems.col.status'),
+    accessor: r => (STATUS_MAP[r.status] ? t(`orderItems.status.${r.status}`) : '')
+  },
   {
     key: 'expired_at',
-    label: 'Hết hạn',
-    accessor: r => (r.expired_at ? new Date(r.expired_at).toLocaleDateString('vi-VN') : '')
+    label: t('orderItems.col.expiredAt'),
+    accessor: r => (r.expired_at ? formatDate(r.expired_at, lang) : '')
   },
-  { key: 'order_code', label: 'Đơn hàng', accessor: r => r.order_code || '' }
+  { key: 'order_code', label: t('orderItems.col.order'), accessor: r => r.order_code || '' }
 ]
 
 /* ── Component ── */
 export default function ProxyKeysPage() {
   const params = useParams()
   const locale = params.lang || 'vi'
+  const { t, i18n } = useTranslation()
+  const exportColumns = useMemo(() => buildExportColumns(t, i18n.language), [t, i18n.language])
 
   // Filters
   const [type, setType] = useState('')
@@ -116,7 +140,7 @@ export default function ProxyKeysPage() {
     const ip = editIp.trim()
 
     if (ip && !/^(\d{1,3}\.){3}\d{1,3}$/.test(ip)) {
-      toast.error('IP không hợp lệ')
+      toast.error(t('orderItems.invalidIp'))
 
       return
     }
@@ -128,7 +152,7 @@ export default function ProxyKeysPage() {
           setEditItem(null)
           refetch()
         },
-        onError: () => toast.error('Lỗi cập nhật IP')
+        onError: () => toast.error(t('orderItems.updateIpError'))
       }
     )
   }
@@ -162,7 +186,7 @@ export default function ProxyKeysPage() {
       },
       {
         accessorKey: 'key',
-        header: 'Key',
+        header: t('orderItems.col.key'),
         size: 160,
         cell: ({ row }) => (
           <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5 }}>
@@ -178,13 +202,13 @@ export default function ProxyKeysPage() {
       },
       {
         accessorKey: 'type',
-        header: 'Loại',
+        header: t('orderItems.col.type'),
         size: 80,
         cell: ({ row }) => <TypeBadge type={row.original.type} />
       },
       {
         accessorKey: 'proxy',
-        header: 'Proxy',
+        header: t('orderItems.col.proxy'),
         size: 200,
         cell: ({ row }) => {
           const proxyText = formatProxy(row.original)
@@ -209,7 +233,7 @@ export default function ProxyKeysPage() {
       },
       {
         id: 'ip_whitelist',
-        header: 'IP Whitelist',
+        header: t('orderItems.col.ipWhitelist'),
         size: 120,
         cell: ({ row }) =>
           row.original.ip_whitelist?.length ? (
@@ -222,10 +246,11 @@ export default function ProxyKeysPage() {
       },
       {
         accessorKey: 'status',
-        header: 'Trạng thái',
+        header: t('orderItems.col.status'),
         size: 100,
         cell: ({ row }) => {
-          const st = STATUS_MAP[row.original.status] ?? STATUS_MAP[2]
+          const stCode = STATUS_MAP[row.original.status] ? row.original.status : 2
+          const st = STATUS_MAP[stCode]
 
           return (
             <span
@@ -238,24 +263,24 @@ export default function ProxyKeysPage() {
                 background: st.bg
               }}
             >
-              {st.label}
+              {t(`orderItems.status.${stCode}`)}
             </span>
           )
         }
       },
       {
         accessorKey: 'expired_at',
-        header: 'Hết hạn',
+        header: t('orderItems.col.expiredAt'),
         size: 100,
         cell: ({ row }) => (
           <span style={{ fontSize: '11px', color: '#64748b' }}>
-            {row.original.expired_at ? new Date(row.original.expired_at).toLocaleDateString('vi-VN') : '—'}
+            {row.original.expired_at ? formatDate(row.original.expired_at, i18n.language) : '—'}
           </span>
         )
       },
       {
         id: 'purchase_attributes',
-        header: 'Thuộc tính',
+        header: t('orderItems.col.attributes'),
         size: 150,
         // Khách chọn thuộc tính MỘT LẦN cho cả đơn nên mọi proxy cùng đơn hiện giống nhau.
         // Trước đây màn này không hiện gì: thuộc tính nằm ở đơn (MySQL), còn đây đọc item (Mongo).
@@ -268,7 +293,7 @@ export default function ProxyKeysPage() {
       },
       {
         id: 'order_code',
-        header: 'Đơn hàng',
+        header: t('orderItems.col.order'),
         size: 110,
         cell: ({ row }) =>
           row.original.order_code ? (
@@ -296,7 +321,7 @@ export default function ProxyKeysPage() {
         size: 40,
         cell: ({ row }) =>
           row.original.status !== 2 ? (
-            <Tooltip title='Cập nhật IP'>
+            <Tooltip title={t('orderItems.updateIp')}>
               <IconButton
                 size='small'
                 onClick={e => {
@@ -311,7 +336,8 @@ export default function ProxyKeysPage() {
           ) : null
       }
     ],
-    [copied, locale]
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [copied, locale, i18n.language]
   )
 
   const table = useReactTable({
@@ -333,7 +359,7 @@ export default function ProxyKeysPage() {
     const rows = table.getSelectedRowModel().rows
 
     if (rows.length === 0) {
-      toast.warn('Chưa chọn proxy nào')
+      toast.warn(t('orderItems.noneSelected'))
 
       return
     }
@@ -346,7 +372,7 @@ export default function ProxyKeysPage() {
       const text = proxyTexts.join('\n')
 
       navigator.clipboard.writeText(text).then(
-        () => toast.success(`Đã copy ${proxyTexts.length} proxy`),
+        () => toast.success(t('orderItems.copiedProxies', { count: proxyTexts.length })),
         () => {
           // Fallback for non-HTTPS
           const ta = document.createElement('textarea')
@@ -358,13 +384,13 @@ export default function ProxyKeysPage() {
           ta.select()
           document.execCommand('copy')
           document.body.removeChild(ta)
-          toast.success(`Đã copy ${proxyTexts.length} proxy`)
+          toast.success(t('orderItems.copiedProxies', { count: proxyTexts.length }))
         }
       )
     } else {
-      toast.warn('Proxy đã chọn chưa có giá trị')
+      toast.warn(t('orderItems.selectedEmpty'))
     }
-  }, [table])
+  }, [table, t])
 
   const { pageIndex, pageSize } = table.getState().pagination
   const totalRows = items.length
@@ -384,9 +410,9 @@ export default function ProxyKeysPage() {
               </div>
               <div>
                 <h5 className='mb-0 font-semibold' style={{ whiteSpace: 'nowrap' }}>
-                  Danh sách proxy
+                  {t('orderItems.title')}
                 </h5>
-                <p style={{ fontSize: '12px', color: '#94a3b8', margin: 0 }}>Quản lý tất cả proxy key đang sở hữu</p>
+                <p style={{ fontSize: '12px', color: '#94a3b8', margin: 0 }}>{t('orderItems.subtitle')}</p>
               </div>
             </div>
           </div>
@@ -411,10 +437,10 @@ export default function ProxyKeysPage() {
               slotProps={{ select: { displayEmpty: true } }}
             >
               <MenuItem value=''>
-                <em>Tất cả loại</em>
+                <em>{t('orderItems.allTypes')}</em>
               </MenuItem>
-              <MenuItem value='ROTATING'>Xoay</MenuItem>
-              <MenuItem value='STATIC'>Tĩnh</MenuItem>
+              <MenuItem value='ROTATING'>{t('orderItems.type.rotating')}</MenuItem>
+              <MenuItem value='STATIC'>{t('orderItems.type.static')}</MenuItem>
             </CustomTextField>
 
             <CustomTextField
@@ -426,10 +452,10 @@ export default function ProxyKeysPage() {
               slotProps={{ select: { displayEmpty: true } }}
             >
               <MenuItem value=''>
-                <em>Tất cả trạng thái</em>
+                <em>{t('orderItems.allStatuses')}</em>
               </MenuItem>
-              <MenuItem value='0'>Hoạt động</MenuItem>
-              <MenuItem value='2'>Hết hạn</MenuItem>
+              <MenuItem value='0'>{t('orderItems.status.0')}</MenuItem>
+              <MenuItem value='2'>{t('orderItems.status.2')}</MenuItem>
             </CustomTextField>
 
             <CustomTextField
@@ -441,14 +467,14 @@ export default function ProxyKeysPage() {
             >
               {[100, 500, 1000, 5000, 10000].map(n => (
                 <MenuItem key={n} value={n}>
-                  {n.toLocaleString()} dòng
+                  {t('orderItems.rows', { n: n.toLocaleString() })}
                 </MenuItem>
               ))}
             </CustomTextField>
 
             <CustomTextField
               size='small'
-              placeholder='Tìm theo key...'
+              placeholder={t('orderItems.searchPlaceholder')}
               value={search}
               onChange={e => setSearch(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && handleSearch()}
@@ -488,7 +514,7 @@ export default function ProxyKeysPage() {
                 '&:hover': { opacity: 0.9 }
               }}
             >
-              Tìm kiếm
+              {t('orderItems.search')}
             </Button>
 
             <Button
@@ -508,7 +534,7 @@ export default function ProxyKeysPage() {
               }}
             >
               <ClipboardCopy size={15} />
-              Copy {selectedCount > 0 ? `(${selectedCount})` : ''}
+              {selectedCount > 0 ? t('orderItems.copyCount', { count: selectedCount }) : t('orderItems.copy')}
             </Button>
 
             <Button
@@ -528,7 +554,7 @@ export default function ProxyKeysPage() {
               }}
             >
               <Download size={15} />
-              Xuất file
+              {t('orderItems.exportFile')}
             </Button>
           </div>
 
@@ -543,7 +569,7 @@ export default function ProxyKeysPage() {
                 color: '#64748b'
               }}
             >
-              {meta.total.toLocaleString()} proxy
+              {t('orderItems.totalProxies', { n: meta.total.toLocaleString() })}
             </div>
           )}
         </div>
@@ -579,7 +605,7 @@ export default function ProxyKeysPage() {
                         <span></span>
                         <span></span>
                       </div>
-                      <p className='loading-text'>Đang tải dữ liệu...</p>
+                      <p className='loading-text'>{t('orderItems.loading')}</p>
                     </div>
                   </td>
                 </tr>
@@ -589,7 +615,7 @@ export default function ProxyKeysPage() {
                     <div className='flex flex-col items-center justify-center'>
                       <Image src='/images/no-data.png' alt='No data' width={160} height={160} />
                       <p className='mt-4' style={{ color: '#94a3b8' }}>
-                        {meta ? 'Không tìm thấy proxy nào' : 'Nhấn "Tìm kiếm" để bắt đầu'}
+                        {meta ? t('orderItems.notFound') : t('orderItems.pressSearch')}
                       </p>
                     </div>
                   </td>
@@ -624,7 +650,7 @@ export default function ProxyKeysPage() {
           <div className='pagination-wrapper'>
             <div className='pagination-info'>
               <div className='page-size-select'>
-                <span className='text-sm text-gray'>Hiển thị</span>
+                <span className='text-sm text-gray'>{t('orderItems.show')}</span>
                 <div className='page-size-select-wrapper'>
                   <select
                     value={pageSize}
@@ -645,11 +671,9 @@ export default function ProxyKeysPage() {
               </div>
               <div>
                 {totalRows > 0 ? (
-                  <span>
-                    {startRow} - {endRow} của {totalRows} proxy
-                  </span>
+                  <span>{t('orderItems.rowsRange', { start: startRow, end: endRow, total: totalRows })}</span>
                 ) : (
-                  <span>Không có dữ liệu</span>
+                  <span>{t('orderItems.noData')}</span>
                 )}
               </div>
             </div>
@@ -675,27 +699,27 @@ export default function ProxyKeysPage() {
         fullWidth
         PaperProps={{ sx: { borderRadius: 3 } }}
       >
-        <DialogTitle sx={{ fontSize: 15, fontWeight: 700, pb: 1 }}>Cập nhật IP Whitelist</DialogTitle>
+        <DialogTitle sx={{ fontSize: 15, fontWeight: 700, pb: 1 }}>{t('orderItems.ipDialog.title')}</DialogTitle>
         <DialogContent>
           <Typography sx={{ fontSize: 12, color: '#64748b', mb: 2 }}>
-            Chỉ thiết bị có IP này mới kết nối được proxy.
+            {t('orderItems.ipDialog.desc')}
           </Typography>
           <CustomTextField
             fullWidth
-            label='Địa chỉ IP'
-            placeholder='VD: 123.45.67.89'
+            label={t('orderItems.ipDialog.label')}
+            placeholder={t('orderItems.ipDialog.placeholder')}
             value={editIp}
             onChange={e => setEditIp(e.target.value.replace(/[^0-9.]/g, ''))}
             inputProps={{ maxLength: 15 }}
-            helperText='Để trống để xóa IP whitelist'
+            helperText={t('orderItems.ipDialog.helper')}
           />
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 2 }}>
           <Button onClick={() => setEditItem(null)} color='inherit'>
-            Hủy
+            {t('orderItems.ipDialog.cancel')}
           </Button>
           <Button onClick={handleSaveIp} variant='contained' disabled={updateIps.isPending}>
-            {updateIps.isPending ? 'Đang lưu...' : 'Lưu'}
+            {updateIps.isPending ? t('orderItems.ipDialog.saving') : t('orderItems.ipDialog.save')}
           </Button>
         </DialogActions>
       </Dialog>
@@ -704,8 +728,8 @@ export default function ProxyKeysPage() {
       <ExportModal
         open={exportOpen}
         onClose={() => setExportOpen(false)}
-        fileName={`danh-sach-proxy-${new Date().toISOString().slice(0, 10)}`}
-        columns={EXPORT_COLUMNS}
+        fileName={`${t('orderItems.exportFileName')}-${new Date().toISOString().slice(0, 10)}`}
+        columns={exportColumns}
         data={items}
       />
     </div>
@@ -714,8 +738,10 @@ export default function ProxyKeysPage() {
 
 /* ── Sub-components ── */
 function CopyBtn({ copied, onClick }: { copied: boolean; onClick: () => void }) {
+  const { t } = useTranslation()
+
   return (
-    <Tooltip title={copied ? 'Đã copy!' : 'Copy'}>
+    <Tooltip title={copied ? t('orderItems.copied') : t('orderItems.copy')}>
       <IconButton
         size='small'
         onClick={e => {
@@ -731,6 +757,7 @@ function CopyBtn({ copied, onClick }: { copied: boolean; onClick: () => void }) 
 }
 
 function TypeBadge({ type }: { type: string }) {
+  const { t } = useTranslation()
   const isRotating = type === 'ROTATING'
 
   return (
@@ -748,7 +775,7 @@ function TypeBadge({ type }: { type: string }) {
       }}
     >
       {isRotating ? <RefreshCw size={10} /> : <Shield size={10} />}
-      {isRotating ? 'Xoay' : 'Tĩnh'}
+      {isRotating ? t('orderItems.type.rotating') : t('orderItems.type.static')}
     </span>
   )
 }
