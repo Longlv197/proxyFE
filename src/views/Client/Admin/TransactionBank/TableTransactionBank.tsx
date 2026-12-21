@@ -155,6 +155,7 @@ export default function TableTransactionBank() {
   const [gateway, setGateway] = useState('')
   const [processed, setProcessed] = useState('')
   const [type, setType] = useState('')
+  const [source, setSource] = useState('')
   const [searchInput, setSearchInput] = useState('')
   const [searchDebounced, setSearchDebounced] = useState('')
   const [perPage, setPerPage] = useState(50)
@@ -192,11 +193,12 @@ export default function TableTransactionBank() {
       ...(gateway ? { gateway } : {}),
       ...(processed !== '' ? { is_processed: processed } : {}),
       ...(type ? { transfer_type: type } : {}),
+      ...(source ? { source } : {}),
       ...(searchDebounced ? { search: searchDebounced } : {}),
       page: 1,
       per_page: perPage
     }
-  }, [datePreset, startDate, endDate, gateway, processed, type, searchDebounced, perPage])
+  }, [datePreset, startDate, endDate, gateway, processed, type, source, searchDebounced, perPage])
 
   // Pagination
   const [page, setPage] = useState(1)
@@ -215,6 +217,7 @@ export default function TableTransactionBank() {
     setGateway('')
     setProcessed('')
     setType('')
+    setSource('')
     setSearchInput('')
     setSearchDebounced('')
     setPerPage(50)
@@ -223,7 +226,7 @@ export default function TableTransactionBank() {
     setDatePreset('today')
   }, [])
 
-  const hasFilters = !!(gateway || processed !== '' || type || searchInput || perPage !== 50)
+  const hasFilters = !!(gateway || processed !== '' || type || source || searchInput || perPage !== 50)
 
   // Export modal
   const [exportOpen, setExportOpen] = useState(false)
@@ -612,6 +615,24 @@ export default function TableTransactionBank() {
             </MenuItem>
             <MenuItem value='IN'>Tiền vào</MenuItem>
             <MenuItem value='OUT'>Tiền ra</MenuItem>
+          </CustomTextField>
+
+          {/* Nguồn: tách giao dịch admin nạp tay khỏi giao dịch ngân hàng thật */}
+          <CustomTextField
+            select
+            size='small'
+            value={source}
+            onChange={e => setSource(e.target.value)}
+            sx={{ ...selectSx, minWidth: '160px' }}
+            slotProps={{ select: { displayEmpty: true } }}
+          >
+            <MenuItem value=''>
+              <em>Tất cả nguồn</em>
+            </MenuItem>
+            <MenuItem value='bank'>Ngân hàng (tự động)</MenuItem>
+            <MenuItem value='manual'>Admin nạp tay (tất cả)</MenuItem>
+            <MenuItem value='manual_adjust'>— Cộng tiền user</MenuItem>
+            <MenuItem value='manual_deposit'>— Duyệt tay lệnh nạp</MenuItem>
           </CustomTextField>
 
           <CustomTextField

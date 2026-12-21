@@ -6,6 +6,9 @@ export interface TransactionBankParams {
   gateway?: string
   account_number?: string
   transfer_type?: string
+
+  // Nguồn: bank (webhook ngân hàng) | manual (admin nạp tay) | manual_adjust | manual_deposit
+  source?: string
   is_processed?: string
   start?: string
   end?: string

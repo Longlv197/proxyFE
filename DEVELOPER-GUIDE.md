@@ -5262,3 +5262,8 @@ So sánh 5 đối thủ (Proxyv6, TMProxy, 9Proxy, Decodo, IPRoyal) → thêm ph
 - Hiển thị đổi theo ngôn ngữ: banner header (`PartnersBannerInline`), khối đối tác landing (`PartnersSection`), trang `/[lang]/partner`.
 **Cần BE:** 15.N+108 (cột `translations` + API `i18n`). BE chưa deploy → form vẫn lưu được phần tiếng Việt, bản dịch bị bỏ qua; hiển thị như cũ.
 **Files:** `src/utils/partnerI18n.ts` (mới), `src/views/Client/Admin/Partner/{PartnerTranslationFields (mới),PartnerFormModal}.tsx`, `src/hooks/apis/usePartners.ts`, `src/components/PartnersBannerInline.tsx`, `src/app/[lang]/(landing-page)/components/PartnersSection.tsx`, `src/app/[lang]/(public)/partner/page.tsx`
+
+#### 13.N+60 Quản lý nạp tiền: lọc giao dịch admin nạp tay (21/12/2026)
+
+**Thêm:** tab "Giao dịch ngân hàng" (`TableTransactionBank`) thêm ô lọc nguồn: Ngân hàng (tự động) / Admin nạp tay (tất cả) / Cộng tiền user / Duyệt tay lệnh nạp → gửi `source` (BE 15.N+109). Nút xoá lọc reset cả ô này; xuất file theo danh sách đang lọc. Thẻ tổng hợp phía trên vẫn tính theo ngày, không theo nguồn.
+**Files:** `src/views/Client/Admin/TransactionBank/TableTransactionBank.tsx`, `src/hooks/apis/useTransactionBank.ts`
