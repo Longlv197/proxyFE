@@ -1,5 +1,6 @@
 import { useCallback } from 'react'
 
+import i18n from '@/configs/i18n'
 import useAxiosAuth from '@/hocs/useAxiosAuth'
 
 /**
@@ -40,10 +41,12 @@ export interface ProxyCheckItem {
 export interface ProxyCheckResult {
   id: string | number
   status: 'success' | 'error'
+
   /** IP thoát THẬT đo được qua proxy (không phải host khách nhập). */
   exit_ip: string | null
   latency_ms: number
   message: string | null
+
   /** Máy chủ báo lại đã hiểu chuỗi theo dạng nào — để khách tự đối chiếu. */
   format?: string | null
 }
@@ -86,7 +89,7 @@ export const useProxyCheck = () => {
             status: 'error' as const,
             exit_ip: null,
             latency_ms: -1,
-            message: 'Không gọi được máy chủ kiểm tra'
+            message: i18n.t('checkProxyPage.form.serverUnreachable')
           }))
         }
 

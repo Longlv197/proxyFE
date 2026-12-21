@@ -5145,3 +5145,13 @@ So sánh 5 đối thủ (Proxyv6, TMProxy, 9Proxy, Decodo, IPRoyal) → thêm ph
 - Ngày đầy đủ (>7 ngày) format theo ngôn ngữ hiện tại (vi-VN/en-US/zh-CN/ko-KR/ja-JP) thay vì luôn vi-VN.
 - Key mới `homePage.*` trong cả 5 file locale (vi, en, cn, ko, ja).
 **Files:** `src/app/[lang]/(private)/(client)/home/page.tsx`, `src/locales/{vi,en,cn,ko,ja}.json`
+
+#### 13.N+47 Trang Kiểm tra proxy (/[lang]/check-proxy): đa ngôn ngữ i18n (21/12/2026)
+
+**Sửa:**
+- Form + bảng kết quả (`CheckProxyForm`, `CheckProxyTable`) chuyển hết chữ cứng sang `t()`: nhãn ô, gợi ý, lỗi validate (yup message giờ là key i18n, dịch ở `helperText`), tiến trình, nút, header cột, chip trạng thái/ping, phân trang, toast sao chép, cảnh báo export. Dùng chung cho cả trang public `check-proxy`.
+- Bảng dựng lại cột khi đổi ngôn ngữ (`useMemo` theo `i18n.language`). Sửa luôn chữ sai "Kích cỡ trang linh" → "Kích cỡ trang".
+- `useProxyCheck`: lỗi "Không gọi được máy chủ kiểm tra" dịch theo ngôn ngữ hiện tại.
+- Key mới `checkProxyPage.*` trong 5 file locale (vi, en, cn, ko, ja).
+- Còn lại: lý do lỗi từng proxy ("sai mật khẩu", "quá thời gian chờ"…) do BE `ProxyCheckService` trả về tiếng Việt, chưa dịch.
+**Files:** `src/views/Client/CheckProxy/{CheckProxyForm,CheckProxyTable}.tsx`, `src/hooks/apis/useProxyCheck.ts`, `src/locales/{vi,en,cn,ko,ja}.json`

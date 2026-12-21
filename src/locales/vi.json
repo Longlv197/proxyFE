@@ -925,5 +925,46 @@
       "apiDocs": "API Docs",
       "apiDocsDesc": "Tích hợp qua REST API"
     }
+  },
+  "checkProxyPage": {
+    "form": {
+      "title": "Kiểm tra thông tin Proxy",
+      "formatLabel": "Định dạng Proxy",
+      "formatHelper": "Chọn \"Tự nhận\" nếu không chắc. Nhận cả dấu phẩy / gạch đứng / tab.",
+      "formatAuto": "Tự nhận (dán kiểu nào cũng thử)",
+      "protocolLabel": "Giao thức",
+      "protocolRequired": "Vui lòng chọn giao thức",
+      "listLabel": "Danh sách proxy",
+      "listPlaceholder": "Nhập danh sách proxy, mỗi proxy một dòng...",
+      "listRequired": "Vui lòng nhập danh sách proxy",
+      "checkButton": "Kiểm tra",
+      "progress": "Đã kiểm {{current}}/{{total}} proxy",
+      "batchInfo": "mỗi lượt {{size}} proxy chạy cùng lúc",
+      "duplicates": "{{count}} dòng trùng dùng chung kết quả",
+      "liveLabel": "Proxy đang hoạt động",
+      "deadLabel": "Proxy ngưng hoạt động",
+      "copiedLive": "Đã sao chép danh sách proxy đang hoạt động!",
+      "copiedDead": "Đã sao chép danh sách proxy ngưng hoạt động!",
+      "serverUnreachable": "Không gọi được máy chủ kiểm tra"
+    },
+    "table": {
+      "title": "Kết quả kiểm tra Proxy ({{count}})",
+      "export": "Xuất file",
+      "colProxy": "Proxy",
+      "colType": "Loại",
+      "colExitIp": "IP gốc",
+      "colPing": "Ping",
+      "colStatus": "Trạng thái",
+      "pending": "Đang chờ",
+      "error": "Lỗi",
+      "pendingProcess": "Đang chờ xử lý",
+      "active": "Đang hoạt động",
+      "inactive": "Ngưng hoạt động",
+      "copied": "Đã sao chép proxy",
+      "selectAtLeastOne": "Vui lòng chọn ít nhất một hàng để xuất.",
+      "pageSize": "Kích cỡ trang",
+      "rowsRange": "{{start}} - {{end}} của {{total}} hàng",
+      "noData": "Không có dữ liệu"
+    }
   }
 }

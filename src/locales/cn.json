@@ -923,5 +923,46 @@
       "apiDocs": "API 文档",
       "apiDocsDesc": "通过 REST API 集成"
     }
+  },
+  "checkProxyPage": {
+    "form": {
+      "title": "检查代理信息",
+      "formatLabel": "代理格式",
+      "formatHelper": "不确定时请选择“自动识别”。同样支持逗号 / 竖线 / 制表符分隔。",
+      "formatAuto": "自动识别（尝试所有格式）",
+      "protocolLabel": "协议",
+      "protocolRequired": "请选择协议",
+      "listLabel": "代理列表",
+      "listPlaceholder": "输入代理列表，每行一个...",
+      "listRequired": "请输入代理列表",
+      "checkButton": "检查",
+      "progress": "已检查 {{current}}/{{total}} 个代理",
+      "batchInfo": "每批 {{size}} 个代理并行检查",
+      "duplicates": "{{count}} 行重复，共用结果",
+      "liveLabel": "可用代理",
+      "deadLabel": "失效代理",
+      "copiedLive": "已复制可用代理列表！",
+      "copiedDead": "已复制失效代理列表！",
+      "serverUnreachable": "无法连接检查服务器"
+    },
+    "table": {
+      "title": "代理检查结果（{{count}}）",
+      "export": "导出",
+      "colProxy": "代理",
+      "colType": "类型",
+      "colExitIp": "出口 IP",
+      "colPing": "延迟",
+      "colStatus": "状态",
+      "pending": "等待中",
+      "error": "错误",
+      "pendingProcess": "等待处理",
+      "active": "可用",
+      "inactive": "失效",
+      "copied": "已复制代理",
+      "selectAtLeastOne": "请至少选择一行再导出。",
+      "pageSize": "每页行数",
+      "rowsRange": "第 {{start}} - {{end}} 行，共 {{total}} 行",
+      "noData": "暂无数据"
+    }
   }
 }

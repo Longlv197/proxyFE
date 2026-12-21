@@ -32,6 +32,8 @@ import {
 import { FormControlLabel } from '@mui/material'
 import Checkbox from '@mui/material/Checkbox'
 
+import { useTranslation } from 'react-i18next'
+
 import { useCopy } from '@/app/hooks/useCopy'
 
 interface ProxyData {
@@ -41,6 +43,7 @@ interface ProxyData {
   status: string
   responseTime: string
   type: string
+
   /** Lý do khi proxy không dùng được — hiện ngay dưới nhãn trạng thái. */
   message?: string
 }
@@ -60,6 +63,7 @@ export default function CheckProxyTable({ data, checkedProxy }: CheckProxyTableP
   })
 
   const [isCopied, copy] = useCopy()
+  const { t, i18n } = useTranslation()
 
   const columns = useMemo(
     () => [
@@ -97,12 +101,12 @@ export default function CheckProxyTable({ data, checkedProxy }: CheckProxyTableP
       },
       {
         accessorKey: 'proxy',
-        header: 'Proxy',
+        header: t('checkProxyPage.table.colProxy'),
         cell: ({ row }: any) => {
           return (
             <>
               <div className='proxy-text'>{row.original.proxy}</div>
-              <button className='copy-icon-btn' onClick={() => copy(row.original.proxy)}>
+              <button className='copy-icon-btn' onClick={() => copy(row.original.proxy, t('checkProxyPage.table.copied'))}>
                 <Copy size={14} />
               </button>
             </>
@@ -111,7 +115,7 @@ export default function CheckProxyTable({ data, checkedProxy }: CheckProxyTableP
       },
       {
         accessorKey: 'protocol',
-        header: 'Loại',
+        header: t('checkProxyPage.table.colType'),
         cell: ({ row }: any) => (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
             <span>{row.original.protocol === 'socks5' ? 'SOCKS5' : 'HTTP'}</span>
@@ -129,7 +133,7 @@ export default function CheckProxyTable({ data, checkedProxy }: CheckProxyTableP
         // mà giá trị trong đó lại là host khách vừa gõ vào chứ không phải IP thật.
         // Nay là IP THOÁT đo được khi đi qua proxy — đúng thứ khách cần biết.
         accessorKey: 'ip',
-        header: 'IP gốc',
+        header: t('checkProxyPage.table.colExitIp'),
         cell: ({ row }: any) => {
           const ip = row.original.ip
 
@@ -143,14 +147,14 @@ export default function CheckProxyTable({ data, checkedProxy }: CheckProxyTableP
       },
       {
         accessorKey: 'responseTime',
-        header: 'Ping',
+        header: t('checkProxyPage.table.colPing'),
         cell: ({ row }) => {
           const ping = row.original.responseTime
 
           if (ping === 'checking') {
             return (
               <Chip
-                label='Đang chờ'
+                label={t('checkProxyPage.table.pending')}
                 color='secondary'
                 variant='tonal'
                 size='small'
@@ -160,7 +164,7 @@ export default function CheckProxyTable({ data, checkedProxy }: CheckProxyTableP
           }
 
           if (typeof ping !== 'number' || ping <= 0) {
-            return <Chip label='Lỗi' color='error' variant='tonal' size='small' icon={<BadgeAlert size={16} />} />
+            return <Chip label={t('checkProxyPage.table.error')} color='error' variant='tonal' size='small' icon={<BadgeAlert size={16} />} />
           }
 
           if (ping < 300) {
@@ -189,12 +193,12 @@ export default function CheckProxyTable({ data, checkedProxy }: CheckProxyTableP
       },
       {
         accessorKey: 'status',
-        header: 'Trạng thái',
+        header: t('checkProxyPage.table.colStatus'),
         cell: ({ row }: any) => {
           if (row.original.status === 'checking') {
             return (
               <Chip
-                label='Đang chờ xử lý'
+                label={t('checkProxyPage.table.pendingProcess')}
                 color='secondary'
                 variant='tonal'
                 size='small'
@@ -204,7 +208,7 @@ export default function CheckProxyTable({ data, checkedProxy }: CheckProxyTableP
           } else if (row.original.status === 'success') {
             return (
               <Chip
-                label='Đang hoạt động'
+                label={t('checkProxyPage.table.active')}
                 color='success'
                 variant='tonal'
                 size='small'
@@ -218,7 +222,7 @@ export default function CheckProxyTable({ data, checkedProxy }: CheckProxyTableP
             return (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
                 <Chip
-                  label='Ngưng hoạt động'
+                  label={t('checkProxyPage.table.inactive')}
                   color='error'
                   variant='tonal'
                   size='small'
@@ -234,8 +238,10 @@ export default function CheckProxyTable({ data, checkedProxy }: CheckProxyTableP
         size: 80
       }
     ],
+
+    // Dựng lại cột khi đổi ngôn ngữ để header/nhãn dịch theo.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    []
+    [i18n.language]
   )
 
   const table = useReactTable({
@@ -263,7 +269,7 @@ export default function CheckProxyTable({ data, checkedProxy }: CheckProxyTableP
     const selectedData = selectedRowsModel.rows.map(row => row.original)
 
     if (selectedData.length === 0) {
-      alert('Vui lòng chọn ít nhất một hàng để xuất.')
+      alert(t('checkProxyPage.table.selectAtLeastOne'))
 
       return
     }
@@ -315,13 +321,13 @@ export default function CheckProxyTable({ data, checkedProxy }: CheckProxyTableP
           <div className='results-header'>
             <div className='results-title'>
               <CheckCircle size={20} className='text-green-500' />
-              <span>Kết quả kiểm tra Proxy ({totalRows})</span>
+              <span>{t('checkProxyPage.table.title', { count: totalRows })}</span>
             </div>
             {selectedCount > 0 && (
               <div className='results-actions'>
                 <button className='action-btn-check' onClick={hanldeExport}>
                   <Download size={16} />
-                  Export
+                  {t('checkProxyPage.table.export')}
                 </button>
                 {/*<button className='action-btn-check'>*/}
                 {/*  <RefreshCw size={16} />*/}
@@ -367,7 +373,7 @@ export default function CheckProxyTable({ data, checkedProxy }: CheckProxyTableP
                 <div className='pagination-wrapper'>
                   <div className='pagination-info'>
                     <div className='page-size-select'>
-                      <span className='text-sm text-gray'>Kích cỡ trang linh</span>
+                      <span className='text-sm text-gray'>{t('checkProxyPage.table.pageSize')}</span>
                       <div className='page-size-select-wrapper'>
                         <select
                           value={table.getState().pagination.pageSize}
@@ -390,11 +396,9 @@ export default function CheckProxyTable({ data, checkedProxy }: CheckProxyTableP
                     {/* --- Hiển thị số hàng trên trang hiện tại --- */}
                     <div>
                       {totalRows > 0 ? (
-                        <span>
-                          {startRow} - {endRow} của {totalRows} hàng
-                        </span>
+                        <span>{t('checkProxyPage.table.rowsRange', { start: startRow, end: endRow, total: totalRows })}</span>
                       ) : (
-                        <span>Không có dữ liệu</span>
+                        <span>{t('checkProxyPage.table.noData')}</span>
                       )}
                     </div>
                   </div>

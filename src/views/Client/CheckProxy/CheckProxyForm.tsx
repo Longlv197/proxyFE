@@ -32,18 +32,20 @@ import { yupResolver } from '@hookform/resolvers/yup'
 
 import { LoadingButton } from '@mui/lab'
 
+import { useTranslation } from 'react-i18next'
+
 import CustomTextField from '@core/components/mui/TextField'
 import CustomIconButton from '@core/components/mui/IconButton'
 import { useCopy } from '@/app/hooks/useCopy'
 import { useProxyCheck, PROXY_FORMATS, type ProxyFormatValue } from '@/hooks/apis/useProxyCheck'
 
-// Tạo schema validation bằng Yup.
+// Tạo schema validation bằng Yup. Message là KEY i18n — dịch lúc hiển thị (helperText).
 // `format_proxy` = định dạng khách tự chọn (mặc định 'auto' = tự nhận). Khách khai rõ thì
 // server tách chính xác, hết nhập nhằng — nhất là dạng user:pass:host:port vốn không đoán nổi.
 const schema = yup.object().shape({
   format_proxy: yup.string().required(),
-  protocol: yup.string().required('Vui lòng chọn giao thức'),
-  list_proxy: yup.string().required('Vui lòng nhập danh sách proxy')
+  protocol: yup.string().required('checkProxyPage.form.protocolRequired'),
+  list_proxy: yup.string().required('checkProxyPage.form.listRequired')
 })
 
 interface CheckProxyRow {
@@ -58,13 +60,16 @@ interface CheckProxyRow {
 }
 
 interface CheckProxyFormProps {
+
   /** Dựng lại toàn bộ bảng (lúc bấm Kiểm tra). */
   onItemListChange: (items: CheckProxyRow[]) => void
+
   /** Kết quả của MỘT lô — trang cha ghép vào bảng theo chuỗi proxy. */
   onCheckedProxy: (items: CheckProxyRow[]) => void
 }
 
 export default function CheckProxyForm({ onItemListChange, onCheckedProxy }: CheckProxyFormProps) {
+  const { t } = useTranslation()
   const [successProxies, setSuccessProxies] = useState<string[]>([])
   const [errorProxies, setErrorProxies] = useState<string[]>([])
   const [isProcessing, setIsProcessing] = useState(false)
@@ -84,8 +89,8 @@ export default function CheckProxyForm({ onItemListChange, onCheckedProxy }: Che
 
   // ⚠ Hai hàm này TRƯỚC ĐÂY chép nhầm chéo nhau: nút ở ô "đang hoạt động" chép danh sách LỖI
   // và ngược lại — cả nhãn lẫn nội dung đều ngược. Nay đặt tên theo đúng thứ nó chép.
-  const handleCopySuccess = () => copy(successProxies.join('\n'), 'Đã sao chép danh sách proxy đang hoạt động!')
-  const handleCopyError = () => copy(errorProxies.join('\n'), 'Đã sao chép danh sách proxy ngưng hoạt động!')
+  const handleCopySuccess = () => copy(successProxies.join('\n'), t('checkProxyPage.form.copiedLive'))
+  const handleCopyError = () => copy(errorProxies.join('\n'), t('checkProxyPage.form.copiedDead'))
 
   const theme = useTheme()
 
@@ -194,7 +199,7 @@ export default function CheckProxyForm({ onItemListChange, onCheckedProxy }: Che
       <form onSubmit={handleSubmit(onSubmit)} className='check-form-panel'>
         <div className='form-card'>
           <div className='form-header'>
-            <h3>Kiểm tra thông tin Proxy</h3>
+            <h3>{t('checkProxyPage.form.title')}</h3>
           </div>
 
           {/* Định dạng proxy: khách chọn để server tách chính xác. "Tự nhận" là mặc định.
@@ -212,10 +217,10 @@ export default function CheckProxyForm({ onItemListChange, onCheckedProxy }: Che
                   label={
                     <span style={{ display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
                       <Shield size={16} />
-                      Định dạng Proxy
+                      {t('checkProxyPage.form.formatLabel')}
                     </span>
                   }
-                  helperText='Chọn "Tự nhận" nếu không chắc. Nhận cả dấu phẩy / gạch đứng / tab.'
+                  helperText={t('checkProxyPage.form.formatHelper')}
                   sx={{
                     '& .MuiInputLabel-root': {
                       color: 'var(--mui-palette-text-secondary, #4a5568)',
@@ -227,7 +232,7 @@ export default function CheckProxyForm({ onItemListChange, onCheckedProxy }: Che
                 >
                   {PROXY_FORMATS.map(item => (
                     <MenuItem key={item.value} value={item.value}>
-                      {item.label}
+                      {item.value === 'auto' ? t('checkProxyPage.form.formatAuto') : item.label}
                     </MenuItem>
                   ))}
                 </CustomTextField>
@@ -247,12 +252,12 @@ export default function CheckProxyForm({ onItemListChange, onCheckedProxy }: Che
                   defaultValue='http'
                   id='locale'
                   error={Boolean(errors.protocol)}
-                  helperText={errors.protocol?.message}
+                  helperText={errors.protocol?.message ? t(errors.protocol.message) : undefined}
                   {...field}
                   label={
                     <span style={{ display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
                       <Globe size={16} />
-                      Giao thức
+                      {t('checkProxyPage.form.protocolLabel')}
                     </span>
                   }
                   sx={{
@@ -286,15 +291,15 @@ export default function CheckProxyForm({ onItemListChange, onCheckedProxy }: Che
                   rows={4}
                   multiline
                   fullWidth
-                  placeholder='Nhập danh sách proxy, mỗi proxy một dòng...'
+                  placeholder={t('checkProxyPage.form.listPlaceholder')}
                   id='list_proxy'
                   error={Boolean(errors.list_proxy)}
-                  helperText={errors.list_proxy?.message}
+                  helperText={errors.list_proxy?.message ? t(errors.list_proxy.message) : undefined}
                   {...field}
                   label={
                     <span style={{ display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
                       <AlertCircle size={16} />
-                      Danh sách proxy
+                      {t('checkProxyPage.form.listLabel')}
                     </span>
                   }
                   sx={{
@@ -334,17 +339,20 @@ export default function CheckProxyForm({ onItemListChange, onCheckedProxy }: Che
               },
             }}
           >
-            Kiểm tra
+            {t('checkProxyPage.form.checkButton')}
           </LoadingButton>
 
           {/* Progress Bar */}
           {isProcessing && currentProgress.total > 0 && (
             <div className='form-group-check'>
               <div style={{ marginBottom: '8px', fontSize: '14px', color: 'var(--mui-palette-text-secondary, #4a5568)' }}>
-                Đã kiểm {currentProgress.current}/{currentProgress.total} proxy
-                <span style={{ opacity: 0.7 }}> · mỗi lượt {batchSize} proxy chạy cùng lúc</span>
+                {t('checkProxyPage.form.progress', { current: currentProgress.current, total: currentProgress.total })}
+                <span style={{ opacity: 0.7 }}> · {t('checkProxyPage.form.batchInfo', { size: batchSize })}</span>
                 {currentProgress.duplicates > 0 && (
-                  <span style={{ opacity: 0.7 }}> · {currentProgress.duplicates} dòng trùng dùng chung kết quả</span>
+                  <span style={{ opacity: 0.7 }}>
+                    {' '}
+                    · {t('checkProxyPage.form.duplicates', { count: currentProgress.duplicates })}
+                  </span>
                 )}
               </div>
               <div
@@ -380,7 +388,7 @@ export default function CheckProxyForm({ onItemListChange, onCheckedProxy }: Che
               label={
                 <span style={{ display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
                   <CheckCircle size={16} className='text-green-500' />
-                  Proxy đang hoạt động
+                  {t('checkProxyPage.form.liveLabel')}
                 </span>
               }
               sx={{
@@ -414,7 +422,7 @@ export default function CheckProxyForm({ onItemListChange, onCheckedProxy }: Che
               label={
                 <span style={{ display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
                   <XCircle size={16} className='text-red-500' />
-                  Proxy ngưng hoạt động
+                  {t('checkProxyPage.form.deadLabel')}
                 </span>
               }
               sx={{

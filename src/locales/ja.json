@@ -60,5 +60,46 @@
       "apiDocs": "APIドキュメント",
       "apiDocsDesc": "REST APIで連携"
     }
+  },
+  "checkProxyPage": {
+    "form": {
+      "title": "プロキシ情報チェック",
+      "formatLabel": "プロキシ形式",
+      "formatHelper": "わからない場合は「自動判別」を選択してください。カンマ / 縦線 / タブ区切りにも対応。",
+      "formatAuto": "自動判別（すべての形式を試行）",
+      "protocolLabel": "プロトコル",
+      "protocolRequired": "プロトコルを選択してください",
+      "listLabel": "プロキシリスト",
+      "listPlaceholder": "プロキシを1行に1つずつ入力...",
+      "listRequired": "プロキシリストを入力してください",
+      "checkButton": "チェック",
+      "progress": "{{current}}/{{total}} 件チェック済み",
+      "batchInfo": "1回あたり {{size}} 件を同時にチェック",
+      "duplicates": "重複 {{count}} 行は結果を共有",
+      "liveLabel": "稼働中のプロキシ",
+      "deadLabel": "停止中のプロキシ",
+      "copiedLive": "稼働中のプロキシリストをコピーしました！",
+      "copiedDead": "停止中のプロキシリストをコピーしました！",
+      "serverUnreachable": "チェックサーバーに接続できません"
+    },
+    "table": {
+      "title": "プロキシチェック結果（{{count}}）",
+      "export": "エクスポート",
+      "colProxy": "プロキシ",
+      "colType": "種類",
+      "colExitIp": "出口IP",
+      "colPing": "Ping",
+      "colStatus": "ステータス",
+      "pending": "待機中",
+      "error": "エラー",
+      "pendingProcess": "処理待ち",
+      "active": "稼働中",
+      "inactive": "停止中",
+      "copied": "プロキシをコピーしました",
+      "selectAtLeastOne": "エクスポートする行を1つ以上選択してください。",
+      "pageSize": "表示件数",
+      "rowsRange": "{{total}} 行中 {{start}} - {{end}}",
+      "noData": "データがありません"
+    }
   }
 }

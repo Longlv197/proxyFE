@@ -924,5 +924,46 @@
       "apiDocs": "API Docs",
       "apiDocsDesc": "Integrate via REST API"
     }
+  },
+  "checkProxyPage": {
+    "form": {
+      "title": "Check Proxy Info",
+      "formatLabel": "Proxy format",
+      "formatHelper": "Choose \"Auto detect\" if unsure. Commas / pipes / tabs are accepted too.",
+      "formatAuto": "Auto detect (tries any format)",
+      "protocolLabel": "Protocol",
+      "protocolRequired": "Please select a protocol",
+      "listLabel": "Proxy list",
+      "listPlaceholder": "Enter proxies, one per line...",
+      "listRequired": "Please enter a proxy list",
+      "checkButton": "Check",
+      "progress": "Checked {{current}}/{{total}} proxies",
+      "batchInfo": "{{size}} proxies checked in parallel per batch",
+      "duplicates": "{{count}} duplicate lines share results",
+      "liveLabel": "Working proxies",
+      "deadLabel": "Dead proxies",
+      "copiedLive": "Copied working proxy list!",
+      "copiedDead": "Copied dead proxy list!",
+      "serverUnreachable": "Could not reach the check server"
+    },
+    "table": {
+      "title": "Proxy check results ({{count}})",
+      "export": "Export",
+      "colProxy": "Proxy",
+      "colType": "Type",
+      "colExitIp": "Exit IP",
+      "colPing": "Ping",
+      "colStatus": "Status",
+      "pending": "Pending",
+      "error": "Error",
+      "pendingProcess": "Waiting",
+      "active": "Working",
+      "inactive": "Dead",
+      "copied": "Proxy copied",
+      "selectAtLeastOne": "Please select at least one row to export.",
+      "pageSize": "Rows per page",
+      "rowsRange": "{{start}} - {{end}} of {{total}} rows",
+      "noData": "No data"
+    }
   }
 }
