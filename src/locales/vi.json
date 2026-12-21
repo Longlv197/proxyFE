@@ -877,5 +877,53 @@
         "title": "Liên hệ với chúng tôi"
       }
     }
+  },
+  "homePage": {
+    "types": {
+      "discount": "Giảm giá",
+      "new_product": "Sản phẩm mới",
+      "price_change": "Thay đổi giá",
+      "maintenance": "Bảo trì",
+      "general": "Chung"
+    },
+    "time": {
+      "justNow": "Vừa xong",
+      "minutesAgo": "{{count}} phút trước",
+      "hoursAgo": "{{count}} giờ trước",
+      "daysAgo": "{{count}} ngày trước"
+    },
+    "modal": {
+      "dontShow30m": "Không hiển thị trong 30 phút",
+      "prev": "Trước",
+      "next": "Tiếp",
+      "close": "Đóng"
+    },
+    "post": {
+      "seeMore": "Xem thêm",
+      "share": "Chia sẻ",
+      "copied": "Đã sao chép nội dung"
+    },
+    "sidebar": {
+      "needSupport": "Bạn cần hỗ trợ?",
+      "tutorialVideos": "Video hướng dẫn sử dụng"
+    },
+    "welcome": {
+      "goodMorning": "Chào buổi sáng",
+      "goodAfternoon": "Chào buổi chiều",
+      "goodEvening": "Chào buổi tối",
+      "defaultName": "bạn",
+      "subtitle": "Hôm nay bạn muốn làm gì? Chọn nhanh bên dưới để bắt đầu.",
+      "explore": "Khám phá ngay"
+    },
+    "quickActions": {
+      "staticProxy": "Proxy Tĩnh",
+      "staticProxyDesc": "IP cố định, ổn định",
+      "rotatingProxy": "Proxy Xoay",
+      "rotatingProxyDesc": "Đổi IP tự động",
+      "recharge": "Nạp Tiền",
+      "rechargeDesc": "Chuyển khoản tự động",
+      "apiDocs": "API Docs",
+      "apiDocsDesc": "Tích hợp qua REST API"
+    }
   }
 }

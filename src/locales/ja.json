@@ -12,5 +12,53 @@
     "common": {
         "yes": "はい",
         "no": "いいえ"
+    },
+  "homePage": {
+    "types": {
+      "discount": "割引",
+      "new_product": "新商品",
+      "price_change": "価格変更",
+      "maintenance": "メンテナンス",
+      "general": "一般"
+    },
+    "time": {
+      "justNow": "たった今",
+      "minutesAgo": "{{count}}分前",
+      "hoursAgo": "{{count}}時間前",
+      "daysAgo": "{{count}}日前"
+    },
+    "modal": {
+      "dontShow30m": "30分間表示しない",
+      "prev": "前へ",
+      "next": "次へ",
+      "close": "閉じる"
+    },
+    "post": {
+      "seeMore": "もっと見る",
+      "share": "共有",
+      "copied": "内容をコピーしました"
+    },
+    "sidebar": {
+      "needSupport": "サポートが必要ですか？",
+      "tutorialVideos": "使い方動画"
+    },
+    "welcome": {
+      "goodMorning": "おはようございます",
+      "goodAfternoon": "こんにちは",
+      "goodEvening": "こんばんは",
+      "defaultName": "ゲスト",
+      "subtitle": "今日は何をしますか？下から選んで始めましょう。",
+      "explore": "今すぐ見る"
+    },
+    "quickActions": {
+      "staticProxy": "静的プロキシ",
+      "staticProxyDesc": "固定で安定したIP",
+      "rotatingProxy": "ローテーションプロキシ",
+      "rotatingProxyDesc": "IPを自動で切り替え",
+      "recharge": "チャージ",
+      "rechargeDesc": "自動銀行振込",
+      "apiDocs": "APIドキュメント",
+      "apiDocsDesc": "REST APIで連携"
     }
+  }
 }

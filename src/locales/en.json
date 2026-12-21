@@ -876,5 +876,53 @@
         "title": "Contact us"
       }
     }
+  },
+  "homePage": {
+    "types": {
+      "discount": "Discount",
+      "new_product": "New product",
+      "price_change": "Price change",
+      "maintenance": "Maintenance",
+      "general": "General"
+    },
+    "time": {
+      "justNow": "Just now",
+      "minutesAgo": "{{count}} min ago",
+      "hoursAgo": "{{count}} hours ago",
+      "daysAgo": "{{count}} days ago"
+    },
+    "modal": {
+      "dontShow30m": "Don't show again for 30 minutes",
+      "prev": "Previous",
+      "next": "Next",
+      "close": "Close"
+    },
+    "post": {
+      "seeMore": "See more",
+      "share": "Share",
+      "copied": "Content copied"
+    },
+    "sidebar": {
+      "needSupport": "Need help?",
+      "tutorialVideos": "Tutorial videos"
+    },
+    "welcome": {
+      "goodMorning": "Good morning",
+      "goodAfternoon": "Good afternoon",
+      "goodEvening": "Good evening",
+      "defaultName": "there",
+      "subtitle": "What would you like to do today? Pick a quick action below to get started.",
+      "explore": "Explore now"
+    },
+    "quickActions": {
+      "staticProxy": "Static Proxy",
+      "staticProxyDesc": "Fixed, stable IP",
+      "rotatingProxy": "Rotating Proxy",
+      "rotatingProxyDesc": "Automatic IP rotation",
+      "recharge": "Top Up",
+      "rechargeDesc": "Automatic bank transfer",
+      "apiDocs": "API Docs",
+      "apiDocsDesc": "Integrate via REST API"
+    }
   }
 }

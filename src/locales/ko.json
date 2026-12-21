@@ -12,5 +12,53 @@
     "common": {
         "yes": "예",
         "no": "아니오"
+    },
+  "homePage": {
+    "types": {
+      "discount": "할인",
+      "new_product": "신제품",
+      "price_change": "가격 변경",
+      "maintenance": "점검",
+      "general": "일반"
+    },
+    "time": {
+      "justNow": "방금 전",
+      "minutesAgo": "{{count}}분 전",
+      "hoursAgo": "{{count}}시간 전",
+      "daysAgo": "{{count}}일 전"
+    },
+    "modal": {
+      "dontShow30m": "30분 동안 표시하지 않기",
+      "prev": "이전",
+      "next": "다음",
+      "close": "닫기"
+    },
+    "post": {
+      "seeMore": "더 보기",
+      "share": "공유",
+      "copied": "내용이 복사되었습니다"
+    },
+    "sidebar": {
+      "needSupport": "도움이 필요하신가요?",
+      "tutorialVideos": "사용 가이드 영상"
+    },
+    "welcome": {
+      "goodMorning": "좋은 아침입니다",
+      "goodAfternoon": "좋은 오후입니다",
+      "goodEvening": "좋은 저녁입니다",
+      "defaultName": "고객님",
+      "subtitle": "오늘 무엇을 하시겠어요? 아래에서 빠르게 선택해 시작하세요.",
+      "explore": "지금 둘러보기"
+    },
+    "quickActions": {
+      "staticProxy": "고정 프록시",
+      "staticProxyDesc": "고정되고 안정적인 IP",
+      "rotatingProxy": "회전 프록시",
+      "rotatingProxyDesc": "자동 IP 변경",
+      "recharge": "충전",
+      "rechargeDesc": "자동 계좌 이체",
+      "apiDocs": "API 문서",
+      "apiDocsDesc": "REST API로 연동"
     }
+  }
 }

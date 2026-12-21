@@ -5137,3 +5137,11 @@ So sánh 5 đối thủ (Proxyv6, TMProxy, 9Proxy, Decodo, IPRoyal) → thêm ph
 - Khi USDT ẩn: bỏ "USDT" khỏi bước "Nạp tiền tự động" và câu FAQ "Thanh toán bằng cách nào?" (kể cả JSON-LD FAQPage). Câu FAQ admin đã tự sửa thì giữ nguyên.
 - Cờ lấy từ `get-settings` → `thanh_toan_hien_thi` (BE 15.N+107), tính ở server page (`landing-v2/page.tsx`) rồi truyền prop `pay` xuống `LandingV2`. BE chưa deploy (chưa có cờ) → ngân hàng hiện, USDT ẩn.
 **Files:** `src/views/LandingV2/pay.ts` (mới), `src/views/LandingV2/{LandingV2.tsx,i18n.ts}`, `src/app/[lang]/(landing-v2)/landing-v2/page.tsx`, `src/hooks/apis/useBrandingSettings.ts`
+
+#### 13.N+46 Trang Home (/[lang]/home): đa ngôn ngữ i18n (21/12/2026)
+
+**Sửa:**
+- Bỏ toàn bộ chữ tiếng Việt cứng trong trang Home, chuyển sang `t()` (react-i18next): nhãn loại thông báo, thời gian "x phút trước", modal thông báo (Trước/Tiếp/Đóng, "Không hiển thị trong 30 phút"), Xem thêm/Chia sẻ, sidebar hỗ trợ + video, banner chào + 4 ô truy cập nhanh.
+- Ngày đầy đủ (>7 ngày) format theo ngôn ngữ hiện tại (vi-VN/en-US/zh-CN/ko-KR/ja-JP) thay vì luôn vi-VN.
+- Key mới `homePage.*` trong cả 5 file locale (vi, en, cn, ko, ja).
+**Files:** `src/app/[lang]/(private)/(client)/home/page.tsx`, `src/locales/{vi,en,cn,ko,ja}.json`

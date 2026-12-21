@@ -16,9 +16,13 @@ import {
   Checkbox
 } from '@mui/material'
 import { Share2, Clock, X, ChevronLeft, ChevronRight, ExternalLink, Tag, Sparkles, TrendingUp, Wrench, Megaphone, Wallet, Globe, Search, BookOpen, ArrowRight, Youtube } from 'lucide-react'
-import { SOCIAL_ICON_MAP } from '@/components/icons/SocialIcons'
+
 import { toast } from 'react-toastify'
+import { useTranslation } from 'react-i18next'
+import type { TFunction } from 'i18next'
 import { useSelector } from 'react-redux'
+
+import { SOCIAL_ICON_MAP } from '@/components/icons/SocialIcons'
 import type { RootState } from '@/store'
 
 import { useAnnouncements } from '@/hooks/apis/useAnnouncements'
@@ -33,15 +37,23 @@ function useHydrated() {
   return hydrated
 }
 
-const TYPE_MAP: Record<string, { label: string; color: string; icon: typeof Tag }> = {
-  discount: { label: 'Giảm giá', color: '#22c55e', icon: Tag },
-  new_product: { label: 'Sản phẩm mới', color: '#3b82f6', icon: Sparkles },
-  price_change: { label: 'Thay đổi giá', color: '#f59e0b', icon: TrendingUp },
-  maintenance: { label: 'Bảo trì', color: '#ef4444', icon: Wrench },
-  general: { label: 'Chung', color: '#6b7280', icon: Megaphone }
+const TYPE_MAP: Record<string, { labelKey: string; color: string; icon: typeof Tag }> = {
+  discount: { labelKey: 'homePage.types.discount', color: '#22c55e', icon: Tag },
+  new_product: { labelKey: 'homePage.types.new_product', color: '#3b82f6', icon: Sparkles },
+  price_change: { labelKey: 'homePage.types.price_change', color: '#f59e0b', icon: TrendingUp },
+  maintenance: { labelKey: 'homePage.types.maintenance', color: '#ef4444', icon: Wrench },
+  general: { labelKey: 'homePage.types.general', color: '#6b7280', icon: Megaphone }
 }
 
-function timeAgo(dateStr: string) {
+const DATE_LOCALE_MAP: Record<string, string> = {
+  vi: 'vi-VN',
+  en: 'en-US',
+  cn: 'zh-CN',
+  ko: 'ko-KR',
+  ja: 'ja-JP'
+}
+
+function timeAgo(dateStr: string, t: TFunction, lang: string) {
   const now = new Date()
   const date = new Date(dateStr)
   const diffMs = now.getTime() - date.getTime()
@@ -49,12 +61,12 @@ function timeAgo(dateStr: string) {
   const diffHour = Math.floor(diffMin / 60)
   const diffDay = Math.floor(diffHour / 24)
 
-  if (diffMin < 1) return 'Vừa xong'
-  if (diffMin < 60) return `${diffMin} phút trước`
-  if (diffHour < 24) return `${diffHour} giờ trước`
-  if (diffDay < 7) return `${diffDay} ngày trước`
+  if (diffMin < 1) return t('homePage.time.justNow')
+  if (diffMin < 60) return t('homePage.time.minutesAgo', { count: diffMin })
+  if (diffHour < 24) return t('homePage.time.hoursAgo', { count: diffHour })
+  if (diffDay < 7) return t('homePage.time.daysAgo', { count: diffDay })
 
-  return date.toLocaleDateString('vi-VN', {
+  return date.toLocaleDateString(DATE_LOCALE_MAP[lang] || 'vi-VN', {
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',
@@ -118,6 +130,7 @@ function dismissModals(ids: number[]) {
 
 /* ─── Modal Popup Announcements ─── */
 function ModalAnnouncements({ items }: { items: Announcement[] }) {
+  const { t, i18n } = useTranslation()
   const [open, setOpen] = useState(false)
   const [currentIdx, setCurrentIdx] = useState(0)
   const [dontShowAgain, setDontShowAgain] = useState(false)
@@ -170,7 +183,7 @@ function ModalAnnouncements({ items }: { items: Announcement[] }) {
     >
       <DialogTitle sx={{ display: 'flex', alignItems: 'center', gap: 1, pr: 6 }}>
         <Chip
-          label={typeInfo.label}
+          label={t(typeInfo.labelKey)}
           size='small'
           sx={{
             fontSize: '11px',
@@ -192,7 +205,7 @@ function ModalAnnouncements({ items }: { items: Announcement[] }) {
       <DialogContent dividers>
         <div style={{ fontSize: '12px', color: '#94a3b8', marginBottom: 12, display: 'flex', alignItems: 'center', gap: 4 }}>
           <Clock size={12} />
-          {timeAgo(current.published_at)}
+          {timeAgo(current.published_at, t, i18n.language)}
         </div>
         <div
           className='announcement-content'
@@ -209,7 +222,7 @@ function ModalAnnouncements({ items }: { items: Announcement[] }) {
               onChange={e => setDontShowAgain(e.target.checked)}
             />
           }
-          label='Không hiển thị trong 30 phút'
+          label={t('homePage.modal.dontShow30m')}
           sx={{ '& .MuiFormControlLabel-label': { fontSize: '13px', color: '#64748b' } }}
         />
         {hasMultiple ? (
@@ -220,7 +233,7 @@ function ModalAnnouncements({ items }: { items: Announcement[] }) {
               disabled={currentIdx === 0}
               onClick={() => setCurrentIdx(i => i - 1)}
             >
-              Trước
+              {t('homePage.modal.prev')}
             </Button>
             <span style={{ fontSize: 13, color: '#64748b' }}>
               {currentIdx + 1} / {pendingItems.length}
@@ -231,12 +244,12 @@ function ModalAnnouncements({ items }: { items: Announcement[] }) {
               disabled={currentIdx === pendingItems.length - 1}
               onClick={() => setCurrentIdx(i => i + 1)}
             >
-              Tiếp
+              {t('homePage.modal.next')}
             </Button>
           </div>
         ) : (
           <Button size='small' onClick={handleClose}>
-            Đóng
+            {t('homePage.modal.close')}
           </Button>
         )}
       </DialogActions>
@@ -246,6 +259,7 @@ function ModalAnnouncements({ items }: { items: Announcement[] }) {
 
 /* ─── Feed Post Card ─── */
 function AnnouncementPost({ announcement }: { announcement: Announcement }) {
+  const { t, i18n } = useTranslation()
   const [showFull, setShowFull] = useState(false)
   const hydrated = useHydrated()
   const typeInfo = TYPE_MAP[announcement.type] || TYPE_MAP.general
@@ -271,7 +285,7 @@ function AnnouncementPost({ announcement }: { announcement: Announcement }) {
       }
     } else {
       await navigator.clipboard.writeText(shareText)
-      toast.info('Đã sao chép nội dung')
+      toast.info(t('homePage.post.copied'))
     }
   }
 
@@ -284,7 +298,7 @@ function AnnouncementPost({ announcement }: { announcement: Announcement }) {
         </div>
         <div style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
           <Chip
-            label={typeInfo.label}
+            label={t(typeInfo.labelKey)}
             size='small'
             sx={{
               height: '22px',
@@ -297,7 +311,7 @@ function AnnouncementPost({ announcement }: { announcement: Announcement }) {
           />
           <span className='announcement-time'>
             <Clock size={11} />
-            {hydrated ? timeAgo(announcement.published_at) : ''}
+            {hydrated ? timeAgo(announcement.published_at, t, i18n.language) : ''}
           </span>
         </div>
       </div>
@@ -312,7 +326,7 @@ function AnnouncementPost({ announcement }: { announcement: Announcement }) {
       />
       {isLong && !showFull && (
         <button className='announcement-see-more' onClick={() => setShowFull(true)}>
-          Xem thêm
+          {t('homePage.post.seeMore')}
         </button>
       )}
 
@@ -320,7 +334,7 @@ function AnnouncementPost({ announcement }: { announcement: Announcement }) {
       <div className='announcement-post-actions'>
         <button className='announcement-action-btn' onClick={handleShare}>
           <Share2 size={14} />
-          Chia sẻ
+          {t('homePage.post.share')}
         </button>
       </div>
     </div>
@@ -333,6 +347,7 @@ const LucideIconMap: Record<string, typeof ExternalLink> = { other: ExternalLink
 
 /* ─── Sidebar ─── */
 function HomeSidebar() {
+  const { t } = useTranslation()
   const { data } = useSidebarSettings()
 
   const supportLinks = data?.support_links ?? []
@@ -342,7 +357,7 @@ function HomeSidebar() {
     <div className='home-sidebar'>
       {supportLinks.length > 0 && (
         <div className='sidebar-card'>
-          <h4 className='sidebar-card-title'>Bạn cần hỗ trợ?</h4>
+          <h4 className='sidebar-card-title'>{t('homePage.sidebar.needSupport')}</h4>
           <div className='sidebar-links-grid'>
             {supportLinks.map(link => {
               const SvgIcon = SOCIAL_ICON_MAP[link.icon]
@@ -371,7 +386,7 @@ function HomeSidebar() {
         <div className='sidebar-card'>
           <h4 className='sidebar-card-title'>
             <Youtube size={18} style={{ color: '#ef4444' }} />
-            Video hướng dẫn sử dụng
+            {t('homePage.sidebar.tutorialVideos')}
           </h4>
           <div className='sidebar-video-list'>
             {youtubeVideos.map(video => {
@@ -426,19 +441,27 @@ function FeedSkeleton() {
 
 /* ─── Empty Feed ─── */
 function EmptyFeed() {
+  const { t } = useTranslation()
   const { lang } = useParams()
   const locale = lang || 'vi'
   const { name } = useSelector((state: RootState) => state.user)
 
   const hour = new Date().getHours()
-  const greeting = hour < 12 ? 'Chào buổi sáng' : hour < 18 ? 'Chào buổi chiều' : 'Chào buổi tối'
-  const displayName = name || 'bạn'
+
+  const greeting =
+    hour < 12
+      ? t('homePage.welcome.goodMorning')
+      : hour < 18
+        ? t('homePage.welcome.goodAfternoon')
+        : t('homePage.welcome.goodEvening')
+
+  const displayName = name || t('homePage.welcome.defaultName')
 
   const quickActions = [
-    { icon: Globe, label: 'Proxy Tĩnh', desc: 'IP cố định, ổn định', href: `/${locale}/proxy-tinh`, color: '#3b82f6', gradient: 'linear-gradient(135deg, #3b82f6, #6366f1)' },
-    { icon: TrendingUp, label: 'Proxy Xoay', desc: 'Đổi IP tự động', href: `/${locale}/proxy-xoay`, color: '#8b5cf6', gradient: 'linear-gradient(135deg, #8b5cf6, #a855f7)' },
-    { icon: Wallet, label: 'Nạp Tiền', desc: 'Chuyển khoản tự động', href: `/${locale}/recharge`, color: '#22c55e', gradient: 'linear-gradient(135deg, #22c55e, #16a34a)' },
-    { icon: BookOpen, label: 'API Docs', desc: 'Tích hợp qua REST API', href: `/${locale}/docs-api`, color: '#f59e0b', gradient: 'linear-gradient(135deg, #f59e0b, #d97706)' }
+    { icon: Globe, label: t('homePage.quickActions.staticProxy'), desc: t('homePage.quickActions.staticProxyDesc'), href: `/${locale}/proxy-tinh`, color: '#3b82f6', gradient: 'linear-gradient(135deg, #3b82f6, #6366f1)' },
+    { icon: TrendingUp, label: t('homePage.quickActions.rotatingProxy'), desc: t('homePage.quickActions.rotatingProxyDesc'), href: `/${locale}/proxy-xoay`, color: '#8b5cf6', gradient: 'linear-gradient(135deg, #8b5cf6, #a855f7)' },
+    { icon: Wallet, label: t('homePage.quickActions.recharge'), desc: t('homePage.quickActions.rechargeDesc'), href: `/${locale}/recharge`, color: '#22c55e', gradient: 'linear-gradient(135deg, #22c55e, #16a34a)' },
+    { icon: BookOpen, label: t('homePage.quickActions.apiDocs'), desc: t('homePage.quickActions.apiDocsDesc'), href: `/${locale}/docs-api`, color: '#f59e0b', gradient: 'linear-gradient(135deg, #f59e0b, #d97706)' }
   ]
 
   return (
@@ -457,7 +480,7 @@ function EmptyFeed() {
             {greeting}, {displayName}! 👋
           </h2>
           <p style={{ fontSize: 14, opacity: 0.85, margin: '0 0 20px', lineHeight: 1.5, maxWidth: 400 }}>
-            Hôm nay bạn muốn làm gì? Chọn nhanh bên dưới để bắt đầu.
+            {t('homePage.welcome.subtitle')}
           </p>
           <a
             href={`/${locale}/proxy-tinh`}
@@ -470,7 +493,7 @@ function EmptyFeed() {
               transition: 'background 0.2s',
             }}
           >
-            <Sparkles size={16} /> Khám phá ngay <ArrowRight size={16} />
+            <Sparkles size={16} /> {t('homePage.welcome.explore')} <ArrowRight size={16} />
           </a>
         </div>
       </div>

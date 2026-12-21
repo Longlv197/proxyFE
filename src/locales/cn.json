@@ -875,5 +875,53 @@
         "title": "联系我们"
       }
     }
+  },
+  "homePage": {
+    "types": {
+      "discount": "折扣",
+      "new_product": "新产品",
+      "price_change": "价格变动",
+      "maintenance": "维护",
+      "general": "通用"
+    },
+    "time": {
+      "justNow": "刚刚",
+      "minutesAgo": "{{count}} 分钟前",
+      "hoursAgo": "{{count}} 小时前",
+      "daysAgo": "{{count}} 天前"
+    },
+    "modal": {
+      "dontShow30m": "30 分钟内不再显示",
+      "prev": "上一条",
+      "next": "下一条",
+      "close": "关闭"
+    },
+    "post": {
+      "seeMore": "查看更多",
+      "share": "分享",
+      "copied": "内容已复制"
+    },
+    "sidebar": {
+      "needSupport": "需要帮助？",
+      "tutorialVideos": "使用教程视频"
+    },
+    "welcome": {
+      "goodMorning": "早上好",
+      "goodAfternoon": "下午好",
+      "goodEvening": "晚上好",
+      "defaultName": "朋友",
+      "subtitle": "今天想做什么？在下方快速选择开始吧。",
+      "explore": "立即探索"
+    },
+    "quickActions": {
+      "staticProxy": "静态代理",
+      "staticProxyDesc": "固定、稳定的 IP",
+      "rotatingProxy": "轮换代理",
+      "rotatingProxyDesc": "自动更换 IP",
+      "recharge": "充值",
+      "rechargeDesc": "自动银行转账",
+      "apiDocs": "API 文档",
+      "apiDocsDesc": "通过 REST API 集成"
+    }
   }
 }
