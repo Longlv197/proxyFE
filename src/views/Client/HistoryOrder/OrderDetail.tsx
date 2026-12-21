@@ -41,6 +41,7 @@ import { RefreshCw, Loader, AlertTriangle, ChevronDown, ChevronRight, Undo2 } fr
 
 import { extractProxyValue, getProxyString as getProxyStringUtil } from '@/utils/protocolProxy'
 import { toast } from 'react-toastify'
+import { useTranslation } from 'react-i18next'
 import { useDispatch, useSelector } from 'react-redux'
 
 import { setBalance } from '@/store/userSlice'
@@ -91,6 +92,7 @@ interface OrderDetailProps {
 }
 
 const OrderDetail: React.FC<OrderDetailProps> = ({ open, onClose, order }) => {
+  const { t, i18n } = useTranslation()
   const { hien: formatVND } = useTienTe()
   const [rowSelection, setRowSelection] = useState({})
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 })
@@ -167,7 +169,7 @@ const OrderDetail: React.FC<OrderDetailProps> = ({ open, onClose, order }) => {
         const next = { ...prev }
 
         batch.forEach(r => {
-          next[String(r.id)] = r.status === 'success' ? (r.exit_ip || 'N/A') : (r.message || 'Lỗi kết nối')
+          next[String(r.id)] = r.status === 'success' ? (r.exit_ip || 'N/A') : (r.message || t('historyOrder.detail.connectionError'))
         })
 
         return next
@@ -210,8 +212,7 @@ const OrderDetail: React.FC<OrderDetailProps> = ({ open, onClose, order }) => {
     const days = Math.floor(diff / (1000 * 60 * 60 * 24))
     const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))
 
-    
-return days > 0 ? `${days}d ${hours}h` : `${hours}h`
+    return days > 0 ? `${days}d ${hours}h` : `${hours}h`
   }
 
   const columns = useMemo(
@@ -236,7 +237,7 @@ return days > 0 ? `${days}d ${hours}h` : `${hours}h`
         size: 40
       },
       {
-        header: 'Proxy / Key',
+        header: t('historyOrder.detail.colProxyKey'),
         cell: ({ row }: { row: any }) => {
           const isCopied = (field: string) => copiedField === field
           const defaultMode = order?.service_type === '0' ? ROTATION_MODE.STATIC : ROTATION_MODE.ROTATE_API
@@ -257,7 +258,7 @@ return days > 0 ? `${days}d ${hours}h` : `${hours}h`
               <span style={{ fontSize: '10px', fontWeight: 700, color: '#64748b', minWidth: 36 }}>{label}</span>
               <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color }}>{value}</span>
               <button
-                onClick={() => copyWithFeedback(value, copyId, `Đã copy ${label.toLowerCase()}!`)}
+                onClick={() => copyWithFeedback(value, copyId, t('historyOrder.detail.copiedField', { field: label.toLowerCase() }))}
                 style={{
                   display: 'inline-flex', alignItems: 'center', gap: 4,
                   padding: '2px 8px', borderRadius: 4, cursor: 'pointer',
@@ -269,37 +270,37 @@ return days > 0 ? `${days}d ${hours}h` : `${hours}h`
                 }}
               >
                 {isCopied(copyId) ? <CheckCircle size={11} /> : <Copy size={11} />}
-                {isCopied(copyId) ? 'Đã copy' : 'Copy'}
+                {isCopied(copyId) ? t('historyOrder.detail.copied') : t('historyOrder.detail.copy')}
               </button>
             </div>
           )
 
           return (
             <div style={{ fontFamily: 'monospace', fontSize: '12px', display: 'flex', flexDirection: 'column', gap: 4 }}>
-              {showProxy && renderRow('PROXY', proxyStr, `proxy-${row.id}`, '#0f172a')}
-              {showKey && renderRow('KEY', apiKey, `key-${row.id}`, '#dc2626')}
-              {realIp && renderRow('IP GỐC', realIp, `realip-${row.id}`, '#059669')}
+              {showProxy && renderRow(t('historyOrder.detail.labelProxy'), proxyStr, `proxy-${row.id}`, '#0f172a')}
+              {showKey && renderRow(t('historyOrder.detail.labelKey'), apiKey, `key-${row.id}`, '#dc2626')}
+              {realIp && renderRow(t('historyOrder.detail.labelRealIp'), realIp, `realip-${row.id}`, '#059669')}
               {!showProxy && !showKey && (
-                <span style={{ color: '#94a3b8', fontStyle: 'italic', fontSize: '11px' }}>Chưa có dữ liệu</span>
+                <span style={{ color: '#94a3b8', fontStyle: 'italic', fontSize: '11px' }}>{t('historyOrder.detail.noData')}</span>
               )}
               {isRotateAuto && showProxy && (
                 <div style={{ marginTop: 3, fontSize: '11px', display: 'flex', alignItems: 'center', gap: 6 }}>
                   {pingedIp === 'loading' ? (
-                    <span style={{ color: '#94a3b8', fontStyle: 'italic' }}>Đang lấy IP gốc...</span>
+                    <span style={{ color: '#94a3b8', fontStyle: 'italic' }}>{t('historyOrder.detail.fetchingRealIp')}</span>
                   ) : pingedIp && pingedIp !== 'loading' ? (
                     <>
-                      <span style={{ color: '#059669', fontWeight: 600 }}>IP gốc: {pingedIp}</span>
+                      <span style={{ color: '#059669', fontWeight: 600 }}>{t('historyOrder.detail.realIp', { ip: pingedIp })}</span>
                       <button
                         onClick={() => {
                           const k = apiKey || row.id
                           setPingResults(prev => ({ ...prev, [k]: 'loading' }))
                           pingProxy.mutate(proxyStr, {
                             onSuccess: (data) => setPingResults(prev => ({ ...prev, [k]: data?.origin_ip || 'N/A' })),
-                            onError: () => setPingResults(prev => ({ ...prev, [k]: 'Lỗi' })),
+                            onError: () => setPingResults(prev => ({ ...prev, [k]: t('historyOrder.detail.error') })),
                           })
                         }}
                         style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#94a3b8', padding: 0, fontSize: '11px' }}
-                        title='Làm mới IP gốc'
+                        title={t('historyOrder.detail.refreshRealIp')}
                       >↻</button>
                     </>
                   ) : null}
@@ -311,7 +312,7 @@ return days > 0 ? `${days}d ${hours}h` : `${hours}h`
         size: 320
       },
       {
-        header: 'Protocol',
+        header: t('historyOrder.detail.colProtocol'),
         cell: ({ row }: { row: any }) => (
           <span style={{ fontSize: '12px', textTransform: 'uppercase' as const, fontWeight: 500 }}>
             {row.original.protocol || '-'}
@@ -321,7 +322,7 @@ return days > 0 ? `${days}d ${hours}h` : `${hours}h`
       },
       // Đơn xoay (service_type != 0): nút mở modal Xoay IP / cài tự xoay cho từng proxy
       ...(order?.service_type !== '0' ? [{
-        header: 'Xoay IP',
+        header: t('historyOrder.detail.colRotate'),
         cell: ({ row }: { row: any }) => {
           const k = row.original?.key || row.original?.api_key || ''
           if (!k) return <span style={{ color: '#94a3b8', fontSize: 11 }}>-</span>
@@ -336,17 +337,16 @@ return days > 0 ? `${days}d ${hours}h` : `${hours}h`
               }}
               onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.background = 'var(--primary-hover)' }}
               onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.background = 'var(--primary-color)' }}>
-              <RefreshCw size={13} /> Xoay / Cài đặt
+              <RefreshCw size={13} /> {t('historyOrder.detail.rotateSettings')}
             </button>
           )
         },
         size: 130
       }] : []),
       ...(isAdmin ? [{
-        header: 'Chế độ xoay',
+        header: t('historyOrder.detail.colRotationMode'),
         cell: ({ row }: { row: any }) => {
           const mode = row.original.rotation_mode || ''
-          const labels: Record<string, string> = { static: 'Tĩnh', rotate_api: 'Xoay API', rotate_auto: 'Tự xoay' }
           return (
             <select
               value={mode}
@@ -359,9 +359,9 @@ return days > 0 ? `${days}d ${hours}h` : `${hours}h`
                 border: '1px solid #cbd5e1', background: '#f8fafc', cursor: 'pointer',
               }}
             >
-              <option value=''>— Mặc định</option>
-              {Object.entries(ROTATION_MODE_LABELS).map(([value, label]) => (
-                <option key={value} value={value}>{label}</option>
+              <option value=''>{t('historyOrder.rotationMode.default')}</option>
+              {Object.keys(ROTATION_MODE_LABELS).map(value => (
+                <option key={value} value={value}>{t(`historyOrder.rotationMode.${value}`)}</option>
               ))}
             </select>
           )
@@ -369,7 +369,7 @@ return days > 0 ? `${days}d ${hours}h` : `${hours}h`
         size: 120
       }] : []),
       {
-        header: 'Hết hạn',
+        header: t('historyOrder.detail.colExpired'),
         cell: ({ row }: { row: any }) => (
           <div style={{ display: 'flex', alignItems: 'center', gap: 4, color: '#64748b', fontSize: '12px' }}>
             <Clock size={12} />
@@ -380,7 +380,7 @@ return days > 0 ? `${days}d ${hours}h` : `${hours}h`
       },
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [order, copiedField, copy, isAdmin, updateItemMutation, pingResults, pingProxy]
+    [order, copiedField, copy, isAdmin, updateItemMutation, pingResults, pingProxy, i18n.language]
   )
 
   const table = useReactTable({
@@ -413,7 +413,10 @@ return extractProxyValue(proxys)
 return row.original?.key || row.original?.api_key || ''
     }).filter(Boolean)
 
-    copy(texts.join('\n'), `Đã copy ${texts.length} ${order?.service_type === '0' ? 'proxy' : 'API key'}!`)
+    copy(
+      texts.join('\n'),
+      t(order?.service_type === '0' ? 'historyOrder.detail.copiedProxies' : 'historyOrder.detail.copiedKeys', { count: texts.length })
+    )
   }
 
   const [exportFormat, setExportFormat] = useState<'txt' | 'csv' | 'json'>('txt')
@@ -474,7 +477,11 @@ return row.original?.key || row.original?.api_key || ''
   }
 
   const timeRemaining = getTimeRemaining()
-  const statusLabel = ORDER_STATUS_LABELS[String(order?.status)] || 'Không xác định'
+
+  const statusLabel = ORDER_STATUS_LABELS[String(order?.status)]
+    ? t(`historyOrder.status.${String(order?.status)}`)
+    : t('historyOrder.status.unknown')
+
   const statusColor = (ORDER_STATUS_COLORS[String(order?.status)] || 'default') as any
 
   if (!open) return null
@@ -503,7 +510,7 @@ return row.original?.key || row.original?.api_key || ''
         }}>
           <div>
             <Typography sx={{ fontSize: '16px', fontWeight: 700, color: '#1e293b' }}>
-              Chi tiết đơn hàng
+              {t('historyOrder.detail.title')}
             </Typography>
             <Typography sx={{ fontSize: '13px', color: '#64748b', mt: 0.3 }}>
               #{order?.order_code}
@@ -525,7 +532,7 @@ return row.original?.key || row.original?.api_key || ''
                 onMouseLeave={e => (e.currentTarget.style.opacity = '1')}
               >
                 <RefreshCw size={14} />
-                {selectedCount > 0 ? `Gia hạn ${selectedCount} proxy` : 'Gia hạn'}
+                {selectedCount > 0 ? t('historyOrder.detail.renewSelected', { count: selectedCount }) : t('historyOrder.detail.renew')}
               </button>
             )}
             <button
@@ -544,32 +551,32 @@ return row.original?.key || row.original?.api_key || ''
             <div style={{ flex: 1, minWidth: 0 }}>
               {/* Order info cards */}
               <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '12px', p: '16px 20px' }}>
-                <InfoCard icon={<ShoppingCart size={16} />} label='Dịch vụ' value={order.service_name || '-'} />
-                <InfoCard icon={<Package size={16} />} label='Số lượng' value={
+                <InfoCard icon={<ShoppingCart size={16} />} label={t('historyOrder.detail.service')} value={order.service_name || '-'} />
+                <InfoCard icon={<Package size={16} />} label={t('historyOrder.detail.quantity')} value={
                   order.delivered_quantity != null && order.delivered_quantity !== order.quantity
                     ? `${order.delivered_quantity}/${order.quantity}`
                     : String(order.quantity)
                 } />
-                <InfoCard icon={<DollarSign size={16} />} label='Tổng tiền' value={formatVND(order.total_amount)} highlight />
+                <InfoCard icon={<DollarSign size={16} />} label={t('historyOrder.detail.total')} value={formatVND(order.total_amount)} highlight />
                 <InfoCard
                   icon={<Clock size={16} />}
-                  label='Thời hạn'
-                  value={(order as any).metadata?.duration_label || `${(order as any).time ?? 0} ngày`}
+                  label={t('historyOrder.detail.duration')}
+                  value={(order as any).metadata?.duration_label || t('historyOrder.detail.days', { count: (order as any).time ?? 0 })}
                 />
-                <InfoCard icon={<Clock3 size={16} />} label='Ngày mua' value={formatDateTimeLocal(order.buy_at)} />
+                <InfoCard icon={<Clock3 size={16} />} label={t('historyOrder.detail.buyAt')} value={formatDateTimeLocal(order.buy_at)} />
                 <Box sx={{
                   p: '10px 12px', borderRadius: '10px',
                   background: '#f8fafc', border: '1px solid #f1f5f9'
                 }}>
-                  <Typography sx={{ fontSize: '11px', color: '#94a3b8', mb: 0.5 }}>Trạng thái</Typography>
+                  <Typography sx={{ fontSize: '11px', color: '#94a3b8', mb: 0.5 }}>{t('historyOrder.detail.status')}</Typography>
                   <Chip label={statusLabel} size='small' color={statusColor} />
                   {timeRemaining && (
                     <Typography sx={{ fontSize: '11px', color: '#16a34a', fontWeight: 500, mt: 0.5 }}>
-                      Còn {timeRemaining}
+                      {t('historyOrder.detail.remaining', { time: timeRemaining })}
                     </Typography>
                   )}
                 </Box>
-                <InfoCard icon={<Clock size={16} />} label='Loại' value={order.order_type === 1 ? 'Gia hạn' : 'Mua mới'} />
+                <InfoCard icon={<Clock size={16} />} label={t('historyOrder.detail.type')} value={order.order_type === 1 ? t('historyOrder.detail.typeRenew') : t('historyOrder.detail.typeNew')} />
               </Box>
 
               {/* Tuỳ chọn khách đã chọn lúc mua — trước đây không hiện ở đâu cả, khách mở đơn cũ ra
@@ -578,7 +585,7 @@ return row.original?.key || row.original?.api_key || ''
               {!!order.purchase_attributes?.length && (
                 <Box sx={{ px: '20px', pb: '12px' }}>
                   <Box sx={{ p: '10px 12px', borderRadius: '10px', background: '#f8fafc', border: '1px solid #f1f5f9' }}>
-                    <Typography sx={{ fontSize: '11px', color: '#94a3b8', mb: 0.75 }}>Tuỳ chọn khi mua</Typography>
+                    <Typography sx={{ fontSize: '11px', color: '#94a3b8', mb: 0.75 }}>{t('historyOrder.detail.purchaseOptions')}</Typography>
                     <PurchaseAttributes items={order.purchase_attributes} variant='row' />
                   </Box>
                 </Box>
@@ -593,8 +600,8 @@ return row.original?.key || row.original?.api_key || ''
                   '& .MuiTab-root': { textTransform: 'none', fontWeight: 600, fontSize: '13px', minHeight: 42 }
                 }}
               >
-                <Tab label={`Proxy (${totalRows})`} />
-                {renewals.length > 0 && <Tab label={`Lịch sử gia hạn (${renewals.length})`} />}
+                <Tab label={t('historyOrder.detail.tabProxy', { count: totalRows })} />
+                {renewals.length > 0 && <Tab label={t('historyOrder.detail.tabRenewals', { count: renewals.length })} />}
               </Tabs>
 
               {/* Tab: Proxy — Residential render box riêng (1 gói 1000 IP) */}
@@ -603,7 +610,7 @@ return row.original?.key || row.original?.api_key || ''
                   {isLoadingKeys ? (
                     <Box sx={{ textAlign: 'center', py: 4 }}>
                       <CircularProgress size={28} />
-                      <Typography sx={{ fontSize: '13px', color: '#64748b', mt: 1 }}>Đang tải thông tin gói...</Typography>
+                      <Typography sx={{ fontSize: '13px', color: '#64748b', mt: 1 }}>{t('historyOrder.detail.loadingPackage')}</Typography>
                     </Box>
                   ) : (
                     <ResidentialPackageBox
@@ -620,12 +627,12 @@ return row.original?.key || row.original?.api_key || ''
               <Box sx={{ flex: 1, minWidth: 0, p: '16px 20px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
                   <Typography sx={{ fontSize: '14px', fontWeight: 600, color: '#1e293b' }}>
-                    Danh sách proxy ({totalRows})
+                    {t('historyOrder.detail.proxyList', { count: totalRows })}
                   </Typography>
                   <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
                     {selectedCount > 0 && (
                       <>
-                        <span style={{ fontSize: '12px', color: '#64748b' }}>Đã chọn: {selectedCount}</span>
+                        <span style={{ fontSize: '12px', color: '#64748b' }}>{t('historyOrder.detail.selected', { count: selectedCount })}</span>
                         <button
                           onClick={handleCopySelected}
                           style={{
@@ -635,7 +642,7 @@ return row.original?.key || row.original?.api_key || ''
                             borderRadius: 6, cursor: 'pointer'
                           }}
                         >
-                          <Copy size={13} /> Copy
+                          <Copy size={13} /> {t('historyOrder.detail.copy')}
                         </button>
                       </>
                     )}
@@ -673,7 +680,7 @@ return row.original?.key || row.original?.api_key || ''
                         borderRadius: 6, cursor: 'pointer'
                       }}
                     >
-                      <FileDown size={13} /> Xuất {selectedCount > 0 ? `(${selectedCount})` : `(${totalRows})`}
+                      <FileDown size={13} /> {t('historyOrder.detail.export', { count: selectedCount > 0 ? selectedCount : totalRows })}
                     </button>
                   </div>
                 </div>
@@ -685,7 +692,7 @@ return row.original?.key || row.original?.api_key || ''
                 {isLoadingKeys ? (
                   <Box sx={{ textAlign: 'center', py: 4 }}>
                     <CircularProgress size={28} />
-                    <Typography sx={{ fontSize: '13px', color: '#64748b', mt: 1 }}>Đang tải proxy...</Typography>
+                    <Typography sx={{ fontSize: '13px', color: '#64748b', mt: 1 }}>{t('historyOrder.detail.loadingProxies')}</Typography>
                   </Box>
                 ) : totalRows > 0 ? (
                   <>
@@ -737,7 +744,11 @@ return row.original?.key || row.original?.api_key || ''
                     {table.getPageCount() > 1 && (
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 10 }}>
                         <Typography sx={{ fontSize: '12px', color: '#94a3b8' }}>
-                          Trang {table.getState().pagination.pageIndex + 1} / {table.getPageCount()} ({totalRows} proxy)
+                          {t('historyOrder.detail.pageInfo', {
+                            page: table.getState().pagination.pageIndex + 1,
+                            pages: table.getPageCount(),
+                            total: totalRows
+                          })}
                         </Typography>
                         <Pagination
                           count={table.getPageCount()}
@@ -758,7 +769,7 @@ return row.original?.key || row.original?.api_key || ''
                   }}>
                     <Loader2 size={20} color='#94a3b8' />
                     <Typography sx={{ fontSize: '13px', color: '#94a3b8', mt: 1 }}>
-                      Chưa có proxy — đang chờ xử lý
+                      {t('historyOrder.detail.noProxyYet')}
                     </Typography>
                   </Box>
                 )}
@@ -773,7 +784,7 @@ return row.original?.key || row.original?.api_key || ''
                   '@keyframes slideInRight': { from: { opacity: 0, transform: 'translateX(20px)' }, to: { opacity: 1, transform: 'translateX(0)' } },
                 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                    <div style={{ fontSize: '12px', fontWeight: 600, color: '#374151' }}>Log xoay proxy</div>
+                    <div style={{ fontSize: '12px', fontWeight: 600, color: '#374151' }}>{t('historyOrder.detail.rotateLog')}</div>
                     <button onClick={() => setViewItemKey(null)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#94a3b8', padding: 2 }}>
                       <X size={14} />
                     </button>
@@ -805,7 +816,7 @@ return row.original?.key || row.original?.api_key || ''
             </div>
           ) : (
             <Box sx={{ textAlign: 'center', py: 4 }}>
-              <Typography sx={{ color: '#94a3b8' }}>Không có dữ liệu đơn hàng</Typography>
+              <Typography sx={{ color: '#94a3b8' }}>{t('historyOrder.detail.noOrderData')}</Typography>
             </Box>
           )}
         </DialogContent>
@@ -835,15 +846,16 @@ return row.original?.key || row.original?.api_key || ''
   )
 }
 
-const RENEWAL_STATUS: Record<number, { label: string; color: string; bg: string; border: string }> = {
-  0: { label: 'Đang chờ', color: '#f59e0b', bg: '#fffbeb', border: '#fde68a' },
-  1: { label: 'Đang xử lý', color: '#3b82f6', bg: '#eff6ff', border: '#bfdbfe' },
-  2: { label: 'Thành công', color: '#22c55e', bg: '#f0fdf4', border: '#bbf7d0' },
-  3: { label: 'Thất bại', color: '#ef4444', bg: '#fef2f2', border: '#fecaca' },
-  4: { label: 'Đang sử dụng', color: '#22c55e', bg: '#f0fdf4', border: '#bbf7d0' },
-  5: { label: 'Hết hạn', color: '#94a3b8', bg: '#f8fafc', border: '#e2e8f0' },
-  6: { label: 'Hoàn thành 1 phần', color: '#f97316', bg: '#fff7ed', border: '#fed7aa' },
-  7: { label: 'Đã hoàn tiền', color: '#8b5cf6', bg: '#f5f3ff', border: '#ddd6fe' },
+// Nhãn trạng thái dịch qua i18n: historyOrder.renewalStatus.<status>
+const RENEWAL_STATUS: Record<number, { color: string; bg: string; border: string }> = {
+  0: { color: '#f59e0b', bg: '#fffbeb', border: '#fde68a' },
+  1: { color: '#3b82f6', bg: '#eff6ff', border: '#bfdbfe' },
+  2: { color: '#22c55e', bg: '#f0fdf4', border: '#bbf7d0' },
+  3: { color: '#ef4444', bg: '#fef2f2', border: '#fecaca' },
+  4: { color: '#22c55e', bg: '#f0fdf4', border: '#bbf7d0' },
+  5: { color: '#94a3b8', bg: '#f8fafc', border: '#e2e8f0' },
+  6: { color: '#f97316', bg: '#fff7ed', border: '#fed7aa' },
+  7: { color: '#8b5cf6', bg: '#f5f3ff', border: '#ddd6fe' },
 }
 
 function RenewalHistory({ renewals, viewLogId, onViewLog }: {
@@ -851,6 +863,7 @@ function RenewalHistory({ renewals, viewLogId, onViewLog }: {
   viewLogId?: number | null
   onViewLog?: (id: number) => void
 }) {
+  const { t } = useTranslation()
   const { isAdmin } = useRole()
   const refundMutation = useRenewalRefund()
   const confirmMutation = useRenewalConfirm()
@@ -862,25 +875,25 @@ function RenewalHistory({ renewals, viewLogId, onViewLog }: {
   const canConfirm = (status: number) => [3, 6].includes(status) // FAILED, PARTIAL — NCC đã xử lý OK
 
   const handleConfirmRenewal = async (h: OrderHistoryItem) => {
-    if (!confirm(`Xác nhận gia hạn lần #${h.id} thành công?\n(NCC đã xử lý OK — sẽ KHÔNG hoàn tiền)`)) return
+    if (!confirm(t('historyOrder.renewals.confirmPrompt', { id: h.id }))) return
 
     try {
       const res = await confirmMutation.mutateAsync({ historyId: h.id })
-      toast.info(res?.message || 'Đã xác nhận')
+      toast.info(res?.message || t('historyOrder.renewals.confirmed'))
     } catch (err: any) {
-      toast.error(err?.response?.data?.message || 'Lỗi xác nhận')
+      toast.error(err?.response?.data?.message || t('historyOrder.renewals.confirmError'))
     }
   }
 
   const handleRefund = async (h: OrderHistoryItem) => {
     // Hoàn tiền là tiền THẬT vào ví VNĐ → hỏi bằng VNĐ, không theo tiền tệ hiển thị.
-    if (!confirm(`Hoàn ${Number(h.amount).toLocaleString('vi-VN')}đ cho lần gia hạn #${h.id}?`)) return
+    if (!confirm(t('historyOrder.renewals.refundPrompt', { amount: Number(h.amount).toLocaleString('vi-VN'), id: h.id }))) return
 
     try {
       const res = await refundMutation.mutateAsync({ historyId: h.id })
-      toast.info(res?.message || 'Đã hoàn tiền')
+      toast.info(res?.message || t('historyOrder.renewals.refunded'))
     } catch (err: any) {
-      toast.error(err?.response?.data?.message || 'Lỗi hoàn tiền')
+      toast.error(err?.response?.data?.message || t('historyOrder.renewals.refundError'))
     }
   }
 
@@ -890,18 +903,19 @@ function RenewalHistory({ renewals, viewLogId, onViewLog }: {
       {/* Table header */}
       <div style={{ display: 'grid', gridTemplateColumns: isAdmin ? '30px 50px 1fr 80px 90px 1fr 100px 70px' : '50px 1fr 100px 100px 1fr 90px', gap: 0, fontSize: '11px', fontWeight: 600, color: '#94a3b8', padding: '0 12px 6px', borderBottom: '1px solid #e2e8f0' }}>
         {isAdmin && <span></span>}
-        <span>Lần</span>
-        <span>Ngày</span>
-        <span>Thời hạn</span>
-        <span>Số tiền</span>
-        <span>Hết hạn</span>
-        <span>Trạng thái</span>
+        <span>{t('historyOrder.renewals.colTimes')}</span>
+        <span>{t('historyOrder.renewals.colDate')}</span>
+        <span>{t('historyOrder.renewals.colDuration')}</span>
+        <span>{t('historyOrder.renewals.colAmount')}</span>
+        <span>{t('historyOrder.renewals.colExpired')}</span>
+        <span>{t('historyOrder.renewals.colStatus')}</span>
         {isAdmin && <span></span>}
       </div>
 
       {/* Rows */}
       {renewals.map((h, i) => {
-        const st = RENEWAL_STATUS[h.status] ?? { label: '?', color: '#94a3b8', bg: '#f8fafc', border: '#e2e8f0' }
+        const st = RENEWAL_STATUS[h.status] ?? { color: '#94a3b8', bg: '#f8fafc', border: '#e2e8f0' }
+        const stLabel = RENEWAL_STATUS[h.status] ? t(`historyOrder.renewalStatus.${h.status}`) : '?'
         const isPending = h.status === 0 || h.status === 1
         const isFailed = h.status === 3
         const isRefunded = h.status === 7
@@ -922,7 +936,7 @@ function RenewalHistory({ renewals, viewLogId, onViewLog }: {
                 <span
                   style={{ color: isViewingLog ? '#2563eb' : '#94a3b8', cursor: 'pointer' }}
                   onClick={() => onViewLog?.(h.id)}
-                  title='Xem log chi tiết'
+                  title={t('historyOrder.renewals.viewLog')}
                 >
                   {isViewingLog ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
                 </span>
@@ -937,7 +951,7 @@ function RenewalHistory({ renewals, viewLogId, onViewLog }: {
               </span>
 
               {/* Thời hạn */}
-              <span style={{ color: '#374151' }}>{h.duration} ngày</span>
+              <span style={{ color: '#374151' }}>{t('historyOrder.renewals.days', { count: h.duration })}</span>
 
               {/* Số tiền */}
               <span style={{ fontWeight: 600, color: isRefunded ? '#8b5cf6' : '#374151', textDecoration: isRefunded ? 'line-through' : 'none' }}>
@@ -960,7 +974,7 @@ function RenewalHistory({ renewals, viewLogId, onViewLog }: {
                 display: 'inline-flex', alignItems: 'center', gap: 4, width: 'fit-content',
               }}>
                 {isPending && <Loader size={11} style={{ animation: 'spin 1s linear infinite' }} />}
-                {st.label}
+                {stLabel}
               </span>
 
               {/* Nút admin: xác nhận thành công / hoàn tiền */}
@@ -989,7 +1003,7 @@ function RenewalHistory({ renewals, viewLogId, onViewLog }: {
                         cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 3,
                       }}
                     >
-                      <Undo2 size={10} /> Hoàn
+                      <Undo2 size={10} /> {t('historyOrder.renewals.refund')}
                     </button>
                   )}
                 </div>
@@ -999,12 +1013,12 @@ function RenewalHistory({ renewals, viewLogId, onViewLog }: {
             {/* Ghi chú dưới row — chỉ khi pending hoặc failed */}
             {isPending && (
               <div style={{ padding: '4px 12px 8px', fontSize: '11px', color: '#1d4ed8' }}>
-                Proxy vẫn hoạt động bình thường. Đang chờ xử lý...
+                {t('historyOrder.renewals.pendingNote')}
               </div>
             )}
             {isFailed && !isAdmin && (
               <div style={{ padding: '4px 12px 8px', fontSize: '11px', color: '#dc2626' }}>
-                Gia hạn không thành công. Vui lòng liên hệ admin để được hỗ trợ.
+                {t('historyOrder.renewals.failedNote')}
               </div>
             )}
 
@@ -1018,10 +1032,11 @@ function RenewalHistory({ renewals, viewLogId, onViewLog }: {
 
 /** Admin: log chi tiết per item per history — expandable row */
 function HistoryLogPanel({ historyId }: { historyId: number }) {
+  const { t } = useTranslation()
   const { data: logs, isLoading } = useOrderHistoryLogs(historyId)
 
   if (isLoading) return <div style={{ padding: '8px 12px', fontSize: '11px', color: '#94a3b8' }}>Loading logs...</div>
-  if (!logs?.length) return <div style={{ padding: '8px 12px', fontSize: '11px', color: '#cbd5e1' }}>Chưa có log</div>
+  if (!logs?.length) return <div style={{ padding: '8px 12px', fontSize: '11px', color: '#cbd5e1' }}>{t('historyOrder.renewals.noLogs')}</div>
 
   const ACTION_COLORS: Record<string, string> = {
     api_call_success: '#16a34a',
@@ -1080,6 +1095,7 @@ function RenewalInlinePanel({ order, quantity, selectedItemKeys, onClose }: {
   selectedItemKeys?: string[]
   onClose: () => void
 }) {
+  const { t } = useTranslation()
   const { data: renewInfo, isLoading: infoLoading } = useRenewInfo(order.id)
   const dispatch = useDispatch<AppDispatch>()
   const { sodu } = useSelector((state: RootState) => state.user)
@@ -1117,15 +1133,15 @@ function RenewalInlinePanel({ order, quantity, selectedItemKeys, onClose }: {
 
   const handleRenew = () => {
     if (isPending || isSuccess) return
-    if (sodu < total) { toast.error('Số dư không đủ.'); return }
+    if (sodu < total) { toast.error(t('historyOrder.renew.insufficientBalance')); return }
     mutate(
       { order_id: order.id, duration: days, item_keys: selectedItemKeys },
       {
         onSuccess: (data) => {
-          if (data?.success === false) toast.error(data?.message || 'Lỗi gia hạn.')
-          else { if (data?.new_balance != null) dispatch(setBalance(data.new_balance)); toast.success(data?.message || 'Đã tạo lệnh gia hạn!') }
+          if (data?.success === false) toast.error(data?.message || t('historyOrder.renew.renewError'))
+          else { if (data?.new_balance != null) dispatch(setBalance(data.new_balance)); toast.success(data?.message || t('historyOrder.renew.created')) }
         },
-        onError: (err: any) => toast.error(err.response?.data?.message || 'Lỗi không xác định.'),
+        onError: (err: any) => toast.error(err.response?.data?.message || t('historyOrder.renew.unknownError')),
       }
     )
   }
@@ -1143,7 +1159,7 @@ function RenewalInlinePanel({ order, quantity, selectedItemKeys, onClose }: {
     return { pct, full, saved: full - unitPrice }
   }, [perUnit, customDuration, unitPrice])
 
-  const unitLabel = perUnit?.time_unit === 'month' ? 'tháng' : 'ngày'
+  const unitLabel = perUnit?.time_unit === 'month' ? t('historyOrder.renew.unitMonth') : t('historyOrder.renew.unitDay')
   const fullPriceTotal = perUnit ? perUnit.price_per_unit * customDuration : 0
 
   return (
@@ -1151,7 +1167,7 @@ function RenewalInlinePanel({ order, quantity, selectedItemKeys, onClose }: {
       <div className='checkout-modal'>
         {/* Header */}
         <div className='checkout-header'>
-          <h2 className='checkout-title'><RefreshCw size={20} /> Gia hạn proxy</h2>
+          <h2 className='checkout-title'><RefreshCw size={20} /> {t('historyOrder.renew.title')}</h2>
           <button className='checkout-close' onClick={onClose}><X size={20} /></button>
         </div>
 
@@ -1168,7 +1184,7 @@ function RenewalInlinePanel({ order, quantity, selectedItemKeys, onClose }: {
           {!infoLoading && renewInfo && !renewInfo.can_renew && (
             <div className='checkout-warning' style={{ background: '#fef2f2', borderColor: '#fecaca', color: '#991b1b' }}>
               <AlertTriangle size={16} />
-              {renewInfo.reason || 'Không thể gia hạn.'}
+              {renewInfo.reason || t('historyOrder.renew.cannotRenew')}
             </div>
           )}
 
@@ -1177,7 +1193,9 @@ function RenewalInlinePanel({ order, quantity, selectedItemKeys, onClose }: {
             <>
               {/* Product info */}
               <p className='checkout-product-name'>
-                {selectedItemKeys ? `${quantity} proxy đã chọn` : `Tất cả ${quantity} proxy`}
+                {selectedItemKeys
+                  ? t('historyOrder.renew.selectedProxies', { count: quantity })
+                  : t('historyOrder.renew.allProxies', { count: quantity })}
               </p>
 
               {/* Duration */}
@@ -1185,14 +1203,14 @@ function RenewalInlinePanel({ order, quantity, selectedItemKeys, onClose }: {
                 <div className='checkout-section'>
                   <div style={{ padding: '10px 14px', background: '#eff6ff', borderRadius: 8, border: '1px solid #bfdbfe', fontSize: 14, color: '#1d4ed8', fontWeight: 600, textAlign: 'center' }}>
                     <Clock3 size={15} style={{ verticalAlign: -3, marginRight: 4 }} />
-                    Gia hạn {originalDays} {unitLabel} (theo lần mua đầu)
+                    {t('historyOrder.renew.originalDuration', { count: originalDays, unit: unitLabel })}
                   </div>
                 </div>
               ) : (
                 <div className='checkout-section'>
                   <label className='checkout-section-label'>
                     <Clock3 size={16} />
-                    {perUnit?.time_unit === 'month' ? 'CHỌN SỐ THÁNG' : 'CHỌN SỐ NGÀY'}
+                    {perUnit?.time_unit === 'month' ? t('historyOrder.renew.pickMonths') : t('historyOrder.renew.pickDays')}
                   </label>
 
                   {/* Mốc giảm giá */}
@@ -1235,7 +1253,9 @@ function RenewalInlinePanel({ order, quantity, selectedItemKeys, onClose }: {
                   {/* Input nhập tự do */}
                   <div className='perunit-input-row'>
                     <span className='perunit-input-label'>
-                      {perUnit?.discount_tiers?.length ? 'Hoặc nhập:' : `Số ${unitLabel}:`}
+                      {perUnit?.discount_tiers?.length
+                        ? t('historyOrder.renew.orEnter')
+                        : t('historyOrder.renew.enterUnit', { unit: unitLabel })}
                     </span>
                     <div className='perunit-input-wrap'>
                       <input
@@ -1261,7 +1281,7 @@ function RenewalInlinePanel({ order, quantity, selectedItemKeys, onClose }: {
                     <div className='perunit-saving'>
                       <span className='perunit-saving-pct'>-{discount.pct}%</span>
                       <span className='perunit-saving-detail'>
-                        <s>{hien(fullPriceTotal)}</s> tiết kiệm{' '}
+                        <s>{hien(fullPriceTotal)}</s> {t('historyOrder.renew.save')}{' '}
                         <strong>{hien(discount.saved)}</strong>
                       </span>
                     </div>
@@ -1272,9 +1292,9 @@ function RenewalInlinePanel({ order, quantity, selectedItemKeys, onClose }: {
               {/* Price table */}
               <div className='checkout-price-table'>
                 <div className='price-table-header'>
-                  <span>Giá</span>
-                  <span>Số lượng</span>
-                  <span>Thành tiền</span>
+                  <span>{t('historyOrder.renew.price')}</span>
+                  <span>{t('historyOrder.renew.quantity')}</span>
+                  <span>{t('historyOrder.renew.subtotal')}</span>
                 </div>
                 <div className='price-table-row'>
                   <span className='price-cell'>{hien(unitPrice)}</span>
@@ -1287,7 +1307,7 @@ function RenewalInlinePanel({ order, quantity, selectedItemKeys, onClose }: {
               {sodu < total && (
                 <div className='checkout-warning'>
                   <AlertTriangle size={16} />
-                  Thiếu {hien(total - sodu)} — vui lòng nạp thêm
+                  {t('historyOrder.renew.shortfall', { amount: hien(total - sodu) })}
                 </div>
               )}
             </>
@@ -1298,12 +1318,12 @@ function RenewalInlinePanel({ order, quantity, selectedItemKeys, onClose }: {
         {!infoLoading && renewInfo?.can_renew && (
           <div className='checkout-footer'>
             <div className='checkout-total'>
-              <span className='total-text'>Tổng Cộng:</span>
+              <span className='total-text'>{t('historyOrder.renew.total')}</span>
               <span className='total-amount'>
                 {hien(total)}
                 {tienTe !== 'VND' && (
                   <span style={{ display: 'block', fontSize: 12, fontWeight: 400, color: 'var(--mui-palette-text-secondary)' }}>
-                    Trừ ví: {total.toLocaleString('vi-VN')}đ
+                    {t('historyOrder.renew.walletDeduct', { amount: total.toLocaleString('vi-VN') })}
                   </span>
                 )}
               </span>
@@ -1313,9 +1333,9 @@ function RenewalInlinePanel({ order, quantity, selectedItemKeys, onClose }: {
               onClick={isSuccess ? onClose : handleRenew}
               disabled={isPending || sodu < total}
             >
-              {isPending ? <><Loader size={16} className='animate-pulse' /> Đang xử lý...</>
-                : isSuccess ? <><CheckCircle size={16} /> Thành công!</>
-                : <><RefreshCw size={16} /> Gia hạn {days} {unitLabel}</>}
+              {isPending ? <><Loader size={16} className='animate-pulse' /> {t('historyOrder.renew.processing')}</>
+                : isSuccess ? <><CheckCircle size={16} /> {t('historyOrder.renew.success')}</>
+                : <><RefreshCw size={16} /> {t('historyOrder.renew.renewFor', { count: days, unit: unitLabel })}</>}
             </button>
           </div>
         )}
@@ -1343,19 +1363,21 @@ function InfoCard({ icon, label, value, highlight }: { icon: React.ReactNode; la
 
 // ====== Client Item Log Panel ======
 
-const ITEM_LOG_ACTION: Record<string, { label: string; color: string }> = {
+// labelKey = key i18n (ưu tiên hơn label cố định)
+const ITEM_LOG_ACTION: Record<string, { label: string; labelKey?: string; color: string }> = {
   rotate_success: { label: 'OK', color: '#16a34a' },
-  rotate_error: { label: 'Lỗi', color: '#dc2626' },
+  rotate_error: { label: 'Error', labelKey: 'historyOrder.itemLog.error', color: '#dc2626' },
   rotate_timeout: { label: 'Timeout', color: '#f59e0b' },
   no_provider: { label: 'No NCC', color: '#ea580c' },
-  paused: { label: 'Tạm dừng', color: '#7c3aed' },
+  paused: { label: 'Paused', labelKey: 'historyOrder.itemLog.paused', color: '#7c3aed' },
 }
 
 function ClientItemLogPanel({ itemKey }: { itemKey: string }) {
+  const { t } = useTranslation()
   const { data: logs, isLoading } = useOrderItemLogs(itemKey)
 
-  if (isLoading) return <div style={{ fontSize: '11px', color: '#94a3b8' }}>Đang tải...</div>
-  if (!logs?.length) return <div style={{ fontSize: '11px', color: '#cbd5e1', textAlign: 'center', padding: '20px 0' }}>Chưa có log xoay (log tự xóa sau 30 phút)</div>
+  if (isLoading) return <div style={{ fontSize: '11px', color: '#94a3b8' }}>{t('historyOrder.itemLog.loading')}</div>
+  if (!logs?.length) return <div style={{ fontSize: '11px', color: '#cbd5e1', textAlign: 'center', padding: '20px 0' }}>{t('historyOrder.itemLog.empty')}</div>
 
   return (
     <div>
@@ -1369,7 +1391,7 @@ function ClientItemLogPanel({ itemKey }: { itemKey: string }) {
               <span style={{ color: '#94a3b8', fontFamily: 'monospace', width: 55, flexShrink: 0 }}>
                 {log.created_at ? new Date(log.created_at).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : ''}
               </span>
-              <span style={{ color: action.color, fontWeight: 600, flexShrink: 0 }}>{action.label}</span>
+              <span style={{ color: action.color, fontWeight: 600, flexShrink: 0 }}>{action.labelKey ? t(action.labelKey) : action.label}</span>
               {/* duration_ms + provider_code ẩn khỏi user view */}
             </div>
 
@@ -1387,6 +1409,7 @@ function ClientItemLogPanel({ itemKey }: { itemKey: string }) {
 }
 
 function UnlockRotateButton({ itemKey }: { itemKey: string }) {
+  const { t } = useTranslation()
   const unlock = useUnlockRotate()
 
   return (
@@ -1403,7 +1426,11 @@ function UnlockRotateButton({ itemKey }: { itemKey: string }) {
       }}
     >
       <RefreshCw size={11} />
-      {unlock.isPending ? 'Đang gỡ...' : unlock.isSuccess ? 'Đã gỡ lock' : 'Gỡ lock xoay'}
+      {unlock.isPending
+        ? t('historyOrder.itemLog.unlocking')
+        : unlock.isSuccess
+          ? t('historyOrder.itemLog.unlocked')
+          : t('historyOrder.itemLog.unlock')}
     </button>
   )
 }

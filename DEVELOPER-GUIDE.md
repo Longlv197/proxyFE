@@ -5155,3 +5155,15 @@ So sánh 5 đối thủ (Proxyv6, TMProxy, 9Proxy, Decodo, IPRoyal) → thêm ph
 - Key mới `checkProxyPage.*` trong 5 file locale (vi, en, cn, ko, ja).
 - Còn lại: lý do lỗi từng proxy ("sai mật khẩu", "quá thời gian chờ"…) do BE `ProxyCheckService` trả về tiếng Việt, chưa dịch.
 **Files:** `src/views/Client/CheckProxy/{CheckProxyForm,CheckProxyTable}.tsx`, `src/hooks/apis/useProxyCheck.ts`, `src/locales/{vi,en,cn,ko,ja}.json`
+
+#### 13.N+48 Trang Lịch sử đơn hàng (/[lang]/history-order): đa ngôn ngữ i18n (21/12/2026)
+
+**Sửa:**
+- `HistoryOrderPage`: tiêu đề, ô tìm kiếm, lọc trạng thái, banner đơn chờ, cột bảng, gợi ý dưới trạng thái, phân trang → `t()`. Bỏ chữ "còn" bị lặp ("Còn lại: còn 3d").
+- `OrderDetail` (modal chi tiết đơn): thẻ thông tin, tab, bảng proxy, copy/xuất, lịch sử gia hạn, panel gia hạn (`RenewalInlinePanel`), log xoay/gỡ lock → `t()`.
+- Nhãn trạng thái đơn hiển thị cho khách lấy từ `historyOrder.status.<mã>`; `ORDER_STATUS_LABELS` giữ nguyên (admin còn dùng), chỉ dùng để biết mã nào hợp lệ. Tương tự `historyOrder.rotationMode.*` cho `ROTATION_MODE_LABELS`.
+- Dùng chung: `PackageUsage` (`packageUsage.*`) và `ProxyDetailModal` modal xoay IP (`proxyDetailModal.*`) — nên trang Đơn proxy xoay cũng được dịch phần modal này.
+- `page.tsx`: tiêu đề tab theo ngôn ngữ (`generateMetadata` đọc `historyOrder.pageTitle`).
+- Bỏ qua code chết: `DetaiProxy`, `TimeProxyDie`, `ResidentialPackageBox`, `DownloadProxyModal`.
+- Còn lại: thông báo lỗi/lý do từ BE (toast `message`, `renewInfo.reason`, `rotation_note`, log message) vẫn theo ngôn ngữ BE trả về.
+**Files:** `src/views/Client/HistoryOrder/{HistoryOrderPage,OrderDetail}.tsx`, `src/components/PackageUsage.tsx`, `src/views/Client/OrderRotatingProxy/ProxyDetailModal.tsx`, `src/app/[lang]/(private)/(client)/history-order/page.tsx`, `src/locales/{vi,en,cn,ko,ja}.json`

@@ -31,6 +31,7 @@ import LinearProgress from '@mui/material/LinearProgress'
 import Pagination from '@mui/material/Pagination'
 
 import { useQueryClient } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
 
 import CustomTextField from '@core/components/mui/TextField'
 import CustomIconButton from '@core/components/mui/IconButton'
@@ -50,6 +51,7 @@ const inputSx = {
 }
 
 export default function HistoryOrderPage() {
+  const { t, i18n } = useTranslation()
   const [open, setOpen] = useState(false)
   const [selectedOrder, setSelectedOrder] = useState<any | null>(null)
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 })
@@ -99,13 +101,14 @@ export default function HistoryOrderPage() {
     const days = Math.floor(diff / (1000 * 60 * 60 * 24))
     const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))
 
-    if (days > 0) return `còn ${days}d ${hours}h`
-
-    return `còn ${hours}h`
+    return days > 0 ? `${days}d ${hours}h` : `${hours}h`
   }
 
   const getStatusBadge = (status: string) => {
-    const label = ORDER_STATUS_LABELS[status] || 'Không xác định'
+    const label = ORDER_STATUS_LABELS[status]
+      ? t(`historyOrder.status.${status}`)
+      : t('historyOrder.status.unknown')
+
     const color = (ORDER_STATUS_COLORS[status] || 'default') as any
 
     return <Chip label={label} size='small' color={color} />
@@ -118,7 +121,7 @@ export default function HistoryOrderPage() {
     () => [
       {
         accessorKey: 'order_code',
-        header: 'Sản phẩm',
+        header: t('historyOrder.list.colProduct'),
         minSize: 180,
         cell: ({ row }: { row: any }) => {
           const o = row.original
@@ -135,7 +138,7 @@ export default function HistoryOrderPage() {
         }
       },
       {
-        header: 'Thông tin đơn hàng',
+        header: t('historyOrder.list.colInfo'),
         minSize: 200,
         cell: ({ row }: { row: any }) => {
           const o = row.original
@@ -146,14 +149,14 @@ export default function HistoryOrderPage() {
           return (
             <div style={{ lineHeight: 1.6, fontSize: '12px', color: '#64748b' }}>
               <div>
-                Số lượng: <span style={{ fontWeight: 600, color: isMissing ? '#EF4444' : '#374151' }}>
+                {t('historyOrder.list.quantity')} <span style={{ fontWeight: 600, color: isMissing ? '#EF4444' : '#374151' }}>
                   {isMissing ? `${delivered}/${qty}` : qty}
                 </span>
               </div>
-              {o.buy_at && <div>Ngày mua: {formatDateTimeLocal(o.buy_at)}</div>}
-              {o.expired_at && <div>Hết hạn: {formatDateTimeLocal(o.expired_at)}</div>}
+              {o.buy_at && <div>{t('historyOrder.list.buyAt', { date: formatDateTimeLocal(o.buy_at) })}</div>}
+              {o.expired_at && <div>{t('historyOrder.list.expiredAt', { date: formatDateTimeLocal(o.expired_at) })}</div>}
               {remaining && (
-                <div style={{ color: '#16a34a', fontWeight: 600, fontSize: '12px' }}>Còn lại: {remaining}</div>
+                <div style={{ color: '#16a34a', fontWeight: 600, fontSize: '12px' }}>{t('historyOrder.list.remaining', { time: remaining })}</div>
               )}
               {/* Gói GB: hiện ngay ở DANH SÁCH, không bắt mở từng đơn mới biết gói nào sắp hết */}
               <PackageUsage data={o.package_usage} />
@@ -162,23 +165,23 @@ export default function HistoryOrderPage() {
         }
       },
       {
-        header: 'Trạng thái',
+        header: t('historyOrder.list.colStatus'),
         size: 150,
         cell: ({ row }: { row: any }) => {
           const status = Number(row.original.status)
           const isPending = PENDING_STATUSES.includes(status)
 
           const hint: Record<number, string> = {
-            0: 'Vui lòng chờ...',
-            1: 'Vui lòng chờ...',
-            4: 'Gia hạn để tiếp tục',
-            5: 'Liên hệ hỗ trợ',
-            6: 'Đã hoàn vào tài khoản',
-            8: 'Đã hoàn vào tài khoản',
-            9: 'Vui lòng chờ...',
-            10: 'Vui lòng chờ...',
-            11: 'Vui lòng chờ...',
-            12: 'Liên hệ hỗ trợ',
+            0: t('historyOrder.list.hintWait'),
+            1: t('historyOrder.list.hintWait'),
+            4: t('historyOrder.list.hintRenew'),
+            5: t('historyOrder.list.hintContact'),
+            6: t('historyOrder.list.hintRefunded'),
+            8: t('historyOrder.list.hintRefunded'),
+            9: t('historyOrder.list.hintWait'),
+            10: t('historyOrder.list.hintWait'),
+            11: t('historyOrder.list.hintWait'),
+            12: t('historyOrder.list.hintContact'),
           }
 
           return (
@@ -203,21 +206,21 @@ export default function HistoryOrderPage() {
           const isActive = [2, 3].includes(status)
           const isPending = [0, 1, 10, 11].includes(status)
 
-          if (isPending) return <span style={{ fontSize: '11px', color: '#94a3b8' }}>Đang xử lý...</span>
+          if (isPending) return <span style={{ fontSize: '11px', color: '#94a3b8' }}>{t('historyOrder.list.processing')}</span>
 
           return (
             <span style={{
               fontSize: '12px', fontWeight: 600, color: isActive ? '#16a34a' : '#64748b',
               display: 'flex', alignItems: 'center', gap: 4,
             }}>
-              {isActive ? 'Xem sản phẩm' : 'Chi tiết'} <Eye size={13} />
+              {isActive ? t('historyOrder.list.viewProduct') : t('historyOrder.list.details')} <Eye size={13} />
             </span>
           )
         }
       },
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [fmtVND]
+    [fmtVND, i18n.language]
   )
 
   const table = useReactTable({
@@ -251,14 +254,14 @@ export default function HistoryOrderPage() {
                 <div className='page-icon'>
                   <List size={17} />
                 </div>
-                <h5 className='mb-0 font-semibold' style={{ whiteSpace: 'nowrap' }}>Đơn hàng của tôi</h5>
+                <h5 className='mb-0 font-semibold' style={{ whiteSpace: 'nowrap' }}>{t('historyOrder.list.title')}</h5>
               </div>
             </div>
             {/* Row 2: Search + Filter — full width, wrap trên mobile */}
             <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', padding: '0 16px 12px', borderBottom: '1px solid #f1f5f9' }}>
               <TextField
                 size='small'
-                placeholder='Tìm mã đơn, dịch vụ...'
+                placeholder={t('historyOrder.list.searchPlaceholder')}
                 value={searchText}
                 onChange={e => setSearchText(e.target.value)}
                 onKeyDown={e => { if (e.key === 'Enter') handleSearch() }}
@@ -289,9 +292,9 @@ export default function HistoryOrderPage() {
                 sx={{ flex: '0 0 auto', minWidth: 140, ...inputSx }}
                 slotProps={{ select: { displayEmpty: true } }}
               >
-                <MenuItem value='all'>Tất cả trạng thái</MenuItem>
-                {Object.entries(ORDER_STATUS_LABELS).map(([value, label]) => (
-                  <MenuItem key={value} value={value}>{label}</MenuItem>
+                <MenuItem value='all'>{t('historyOrder.list.allStatuses')}</MenuItem>
+                {Object.keys(ORDER_STATUS_LABELS).map(value => (
+                  <MenuItem key={value} value={value}>{t(`historyOrder.status.${value}`)}</MenuItem>
                 ))}
               </CustomTextField>
               <Button
@@ -301,7 +304,7 @@ export default function HistoryOrderPage() {
                 startIcon={isFetching ? <Loader2 size={15} style={{ animation: 'spin 1s linear infinite' }} /> : <Search size={15} />}
                 sx={{ height: 36, borderRadius: '8px', fontSize: '13px', textTransform: 'none', whiteSpace: 'nowrap', px: 2, flexShrink: 0, background: 'var(--primary-gradient, var(--primary-hover))', '&:hover': { opacity: 0.9 } }}
               >
-                Tìm kiếm
+                {t('historyOrder.list.search')}
               </Button>
             </div>
 
@@ -325,7 +328,7 @@ export default function HistoryOrderPage() {
                 </div>
                 <div style={{ flex: 1 }}>
                   <div style={{ fontSize: '13px', fontWeight: 600, color: '#1e40af' }}>
-                    {pendingCount} đơn hàng đang chờ xử lý
+                    {t('historyOrder.list.pendingBanner', { count: pendingCount })}
                   </div>
                 </div>
                 {isFetching && (
@@ -365,7 +368,7 @@ export default function HistoryOrderPage() {
                         <div className='loader'>
                           <span></span><span></span><span></span>
                         </div>
-                        <p className='loading-text'>Đang tải dữ liệu...</p>
+                        <p className='loading-text'>{t('historyOrder.list.loading')}</p>
                       </div>
                     </td>
                   </tr>
@@ -374,7 +377,7 @@ export default function HistoryOrderPage() {
                     <td colSpan={columns.length} className='py-10 text-center'>
                       <div className='flex flex-col items-center justify-center'>
                         <Image src='/images/no-data.png' alt='No data' width={160} height={160} />
-                        <p className='mt-4' style={{ color: '#94a3b8' }}>Không có đơn hàng</p>
+                        <p className='mt-4' style={{ color: '#94a3b8' }}>{t('historyOrder.list.empty')}</p>
                       </div>
                     </td>
                   </tr>
@@ -419,7 +422,7 @@ export default function HistoryOrderPage() {
             <div className='pagination-wrapper'>
               <div className='pagination-info'>
                 <div className='page-size-select'>
-                  <span className='text-sm text-gray'>Hiển thị</span>
+                  <span className='text-sm text-gray'>{t('historyOrder.list.show')}</span>
                   <div className='page-size-select-wrapper'>
                     <select
                       value={table.getState().pagination.pageSize}
@@ -439,9 +442,9 @@ export default function HistoryOrderPage() {
                 </div>
                 <div>
                   {totalRows > 0 ? (
-                    <span>{startRow} - {endRow} của {totalRows} đơn</span>
+                    <span>{t('historyOrder.list.rowsRange', { start: startRow, end: endRow, total: totalRows })}</span>
                   ) : (
-                    <span>Không có dữ liệu</span>
+                    <span>{t('historyOrder.list.noData')}</span>
                   )}
                 </div>
               </div>

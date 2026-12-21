@@ -1,5 +1,7 @@
 'use client'
 
+import { useTranslation } from 'react-i18next'
+
 /**
  * Dung lượng + hạn còn lại của gói GB (proxy tính theo dung lượng, không theo số proxy).
  *
@@ -38,6 +40,8 @@ const sapHet = (d: PackageUsageData) => {
 }
 
 const PackageUsage = ({ data, variant = 'inline' }: Props) => {
+  const { t } = useTranslation()
+
   if (!data) return null
 
   const coTran = data.limit_mb != null && data.limit_mb > 0
@@ -48,7 +52,7 @@ const PackageUsage = ({ data, variant = 'inline' }: Props) => {
 
   const dongSo = (
     <>
-      <span style={{ color: '#64748b' }}>Dung lượng: </span>
+      <span style={{ color: '#64748b' }}>{t('packageUsage.capacity')}</span>
       <strong style={{ color: canh ? '#dc2626' : '#334155' }}>
         {gb(data.used_mb)}
         {coTran ? `/${gb(data.limit_mb as number)}` : ''} GB
@@ -56,7 +60,7 @@ const PackageUsage = ({ data, variant = 'inline' }: Props) => {
       {coTran && <span style={{ color: '#94a3b8' }}> ({phanTram}%)</span>}
       {data.days_left != null && (
         <span style={{ color: data.days_left <= 3 ? '#dc2626' : '#64748b' }}>
-          {' · còn '}<strong>{data.days_left}</strong> ngày
+          {t('packageUsage.daysLeftPrefix')}<strong>{data.days_left}</strong>{t('packageUsage.daysLeftSuffix')}
         </span>
       )}
     </>
@@ -76,13 +80,13 @@ const PackageUsage = ({ data, variant = 'inline' }: Props) => {
         border: `1px solid ${canh ? '#fecaca' : '#bae6fd'}`
       }}>
         <div style={{ fontSize: 12 }}>
-          <span style={{ fontWeight: 600, color: canh ? '#991b1b' : '#0c4a6e' }}>Gói GB: </span>
+          <span style={{ fontWeight: 600, color: canh ? '#991b1b' : '#0c4a6e' }}>{t('packageUsage.gbPackage')}</span>
           {dongSo}
         </div>
         {thanh}
         {data.synced_at && (
           <div style={{ fontSize: 10.5, color: '#94a3b8', marginTop: 4 }}>
-            Cập nhật lúc {data.synced_at} · 30 phút/lần
+            {t('packageUsage.updatedAt', { time: data.synced_at })}
           </div>
         )}
       </div>
